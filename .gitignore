@@ -18,3 +18,4 @@ dist-ssr
 .tmp*
 .shot*
 .crop*
+server/data/*.json
