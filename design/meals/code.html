@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface-variant":"#414941","surface-tint":"#3a6844","primary-container":"#2f5d3a","on-surface":"#1a1c1a","on-tertiary-container":"#becbc0","on-secondary-fixed-variant":"#2d4e3a","secondary-fixed-dim":"#aacfb5","secondary":"#446650","surface-container":"#edeeea","outline-variant":"#c1c9be","primary":"#164525","on-background":"#1a1c1a","on-primary":"#ffffff","outline":"#717970","primary-fixed":"#bbefc1","inverse-primary":"#a0d3a7","error":"#ba1a1a","surface-container-low":"#f3f4f0","inverse-on-surface":"#f0f1ed","surface-bright":"#f9faf6","surface-dim":"#d9dad6","on-secondary":"#ffffff","on-secondary-container":"#4a6c56","on-tertiary-fixed":"#131e17","on-tertiary-fixed-variant":"#3e4a42","tertiary-fixed":"#d9e6db","tertiary-container":"#4a564e","error-container":"#ffdad6","surface-variant":"#e2e3df","surface-container-lowest":"#ffffff","tertiary":"#333f37","surface-container-highest":"#e2e3df","secondary-container":"#c6ecd0","inverse-surface":"#2e312f","secondary-fixed":"#c6ecd0","on-primary-container":"#a1d4a8","surface":"#f9faf6","on-tertiary":"#ffffff","background":"#f9faf6","on-secondary-fixed":"#002111","surface-container-high":"#e8e9e4","on-primary-fixed":"#00210b","on-error":"#ffffff","tertiary-fixed-dim":"#bdcabf","on-primary-fixed-variant":"#22502e","on-error-container":"#93000a","primary-fixed-dim":"#a0d3a7"},borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},spacing:{"gutter":"1.5rem","space-xl":"2rem","margin-mobile":"1rem","margin":"2rem","space-xs":"0.25rem","space-2xl":"3rem","gutter-sm":"1rem","space-md":"1rem","space-sm":"0.5rem","space-lg":"1.5rem"},fontFamily:{"label-xs":["Inter"],"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Manrope"],"headline-lg-mobile":["Manrope"],"label-sm":["Inter"],"body-sm":["Inter"],"display":["Manrope"],"headline-md":["Manrope"],"metric-xl":["Manrope"],"body-md":["Inter"],"headline-sm":["Manrope"]},fontSize:{"label-xs":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"display":["44px",{"lineHeight":"52px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"metric-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 w-full px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm shrink-0"><div class="w-10 h-10 rounded-DEFAULT bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span></div><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">VitalSync</span></div><nav class="hidden xl:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-full shadow-[0_2px_10px_rgba(22,69,37,0.03)]" data-active-classes="bg-primary-container text-on-primary font-label-md text-label-md"><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="overview" href="#">Overview</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="workouts" href="#">Workouts</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="nutrition" href="#">Nutrition</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="sleep" href="#">Sleep</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="analytics" href="#">Analytics</a><a aria-current="page" class="px-space-md py-space-sm rounded-full transition-all bg-primary-container text-on-primary font-label-md text-label-md" data-path="ai-coach" href="#">AI Coach</a></nav><div class="flex items-center gap-space-sm shrink-0"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-md text-outline text-[20px] pointer-events-none">search</span><input class="h-11 pl-10 pr-space-md rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all w-48 lg:w-60" placeholder="Search activities..." type="text"/></div><button aria-label="Settings" class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">settings</span></button><button aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center shadow-sm"><span class="font-label-xs text-label-xs font-bold text-on-secondary-fixed">RF</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-200px)]"><div class="max-w-7xl mx-auto px-margin py-space-xl"><div class="flex flex-col w-full">
+<!-- Dynamic active state setter for App Shell top navigation -->
+<script>
+    (function () {
+      const navLinks = document.querySelectorAll('header nav a[data-path]');
+      navLinks.forEach((link) => {
+        if (link.getAttribute('data-path') === 'nutrition') {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md bg-primary-container text-on-primary shadow-sm transition-all';
+        } else {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all';
+        }
+      });
+    })();
+  </script>
+<!-- Content Container -->
+<div class="flex flex-col gap-space-xl">
+<!-- 1. Header Section: Title & Date Selector -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-xs text-label-xs tracking-wider uppercase text-primary font-semibold">Dietary Intelligence</span>
+</div>
+<h1 class="font-display text-display text-primary tracking-tight">Nutrition</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Track what you eat today and balance metabolic energy.</p>
+</div>
+<!-- Date Selector Pill Group -->
+<div class="flex items-center gap-space-xs bg-surface-container-lowest p-1.5 rounded-full shadow-sm">
+<button aria-label="Previous day" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-space-xs px-space-sm py-1 cursor-pointer">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_today</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold select-none">17 September 2026</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</div>
+<button aria-label="Next day" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 2. Top Row: 4 KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Card 1: Calories -->
+<div class="bg-surface-container-lowest p-space-lg rounded-[20px] shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Calories</span>
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-xs text-label-xs font-semibold">
+            303 kcal left
+          </span>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl text-on-surface font-bold">1,847</span>
+<span class="font-body-sm text-body-sm text-outline">/ 2,150 kcal</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-700" style="width: 86%;"></div>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-outline">
+<span class="font-label-xs text-label-xs">Target: 2,150 kcal</span>
+<span class="font-label-xs text-label-xs font-semibold text-primary">86%</span>
+</div>
+</div>
+<!-- Card 2: Protein -->
+<div class="bg-surface-container-lowest p-space-lg rounded-[20px] shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Protein</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">fitness_center</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl text-on-surface font-bold">96</span>
+<span class="font-body-sm text-body-sm text-outline">g</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-700" style="width: 80%;"></div>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-outline">
+<span class="font-label-xs text-label-xs">Target: 120 g</span>
+<span class="font-label-xs text-label-xs font-semibold text-primary">80%</span>
+</div>
+</div>
+<!-- Card 3: Carbs -->
+<div class="bg-surface-container-lowest p-space-lg rounded-[20px] shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Carbs</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">grain</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl text-on-surface font-bold">210</span>
+<span class="font-body-sm text-body-sm text-outline">g</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-secondary rounded-full transition-all duration-700" style="width: 87%;"></div>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-outline">
+<span class="font-label-xs text-label-xs">Target: 240 g</span>
+<span class="font-label-xs text-label-xs font-semibold text-secondary">87%</span>
+</div>
+</div>
+<!-- Card 4: Fat -->
+<div class="bg-surface-container-lowest p-space-lg rounded-[20px] shadow-sm flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Fat</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-amber-700">
+<span class="material-symbols-outlined text-[18px]">opacity</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl text-on-surface font-bold">58</span>
+<span class="font-body-sm text-body-sm text-outline">g</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-amber-600 rounded-full transition-all duration-700" style="width: 89%;"></div>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-outline">
+<span class="font-label-xs text-label-xs">Target: 65 g</span>
+<span class="font-label-xs text-label-xs font-semibold text-amber-700">89%</span>
+</div>
+</div>
+</div>
+<!-- 3. Main Section: 2 Columns (Log a Meal vs Today's Meals) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Column: "Log a Meal" Card (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-xl rounded-[20px] shadow-sm flex flex-col gap-space-lg">
+<div>
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Log a Meal</h2>
+<span class="material-symbols-outlined text-outline">restaurant</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Add your foods and track daily macronutrients</p>
+</div>
+<!-- Meal Type Pills -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-xs text-label-xs font-semibold uppercase tracking-wider text-outline">Meal Type</span>
+<div class="grid grid-cols-4 gap-space-xs p-1 bg-surface-container-low rounded-full">
+<button class="py-2 rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center transition-all" type="button">Breakfast</button>
+<button class="py-2 rounded-full font-label-sm text-label-sm bg-primary-container text-on-primary font-semibold text-center shadow-sm transition-all" type="button">Lunch</button>
+<button class="py-2 rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center transition-all" type="button">Dinner</button>
+<button class="py-2 rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center transition-all" type="button">Snack</button>
+</div>
+</div>
+<!-- Food Form Elements -->
+<form class="flex flex-col gap-space-md" onsubmit="event.preventDefault();">
+<!-- Food Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="food-name">Food Name</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-space-md bg-surface-container-low text-on-surface rounded-full font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-[inset_0_0_0_1px_rgba(113,121,112,0.15)] focus:shadow-[inset_0_0_0_2px_#2f5d3a] transition-all" id="food-name" placeholder="e.g. Avocado Toast" type="text" value="Grilled Chicken Salad"/>
+<span class="material-symbols-outlined absolute right-3.5 text-outline text-[18px]">search</span>
+</div>
+</div>
+<!-- Calories with EXPLICIT ERROR STATE -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm font-semibold text-error" for="food-calories">Calories (kcal)</label>
+<span class="font-label-xs text-label-xs text-error font-medium">Invalid input</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-space-md bg-error-container/30 text-error rounded-full font-body-sm text-body-sm focus:outline-none shadow-[inset_0_0_0_2px_#ba1a1a] transition-all pr-10" id="food-calories" type="text" value="-150"/>
+<span class="material-symbols-outlined absolute right-3.5 text-error text-[20px]">error</span>
+</div>
+<div class="flex items-center gap-1.5 text-error">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span class="font-body-sm text-body-sm text-error">Calories must be a positive number</span>
+</div>
+</div>
+<!-- 3-Column Macro Inputs -->
+<div class="grid grid-cols-3 gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="macro-protein">Protein (g)</label>
+<input class="w-full h-11 px-space-md bg-surface-container-low text-on-surface rounded-full font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest shadow-[inset_0_0_0_1px_rgba(113,121,112,0.15)] focus:shadow-[inset_0_0_0_2px_#2f5d3a] transition-all" id="macro-protein" type="number" value="32"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="macro-carbs">Carbs (g)</label>
+<input class="w-full h-11 px-space-md bg-surface-container-low text-on-surface rounded-full font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest shadow-[inset_0_0_0_1px_rgba(113,121,112,0.15)] focus:shadow-[inset_0_0_0_2px_#2f5d3a] transition-all" id="macro-carbs" type="number" value="14"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="macro-fat">Fat (g)</label>
+<input class="w-full h-11 px-space-md bg-surface-container-low text-on-surface rounded-full font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest shadow-[inset_0_0_0_1px_rgba(113,121,112,0.15)] focus:shadow-[inset_0_0_0_2px_#2f5d3a] transition-all" id="macro-fat" type="number" value="8"/>
+</div>
+</div>
+<!-- Date & Time Row -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-md h-11 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-outline text-[18px]">calendar_month</span>
+<span class="font-body-sm text-body-sm text-on-surface truncate">Sep 17, 2026</span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md h-11 bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined text-outline text-[18px]">schedule</span>
+<span class="font-body-sm text-body-sm text-on-surface">1:15 PM</span>
+</div>
+</div>
+<!-- Primary Submit Button -->
+<button class="mt-space-xs w-full h-11 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-sm hover:shadow active:scale-[0.99] transition-all" type="submit">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Add Meal</span>
+</button>
+</form>
+<!-- Quick barcode helper pill -->
+<div class="flex items-center justify-between p-space-md bg-surface-container-low rounded-[16px]">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Barcode Scanning</span>
+<span class="font-label-xs text-label-xs text-outline">Sync ingredients via VitalSync Mobile</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">arrow_forward</span>
+</div>
+</div>
+<!-- Right Column: Today's Meals & Detailed Logs (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<div class="bg-surface-container-lowest p-space-xl rounded-[20px] shadow-sm flex flex-col gap-space-lg">
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-space-xs">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">Today's Meals</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">4 meals recorded today</p>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-full">
+<span class="font-label-xs text-label-xs text-outline uppercase font-semibold">Total:</span>
+<span class="font-label-md text-label-md text-primary font-bold">1,847 kcal</span>
+</div>
+</div>
+<!-- Group 1: Breakfast -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between bg-surface-container-low/60 px-space-md py-2 rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">wb_twilight</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Breakfast</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">460 kcal</span>
+</div>
+<!-- Breakfast Items -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">breakfast_dining</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Oatmeal with Blueberries &amp; Chia</span>
+<span class="font-label-xs text-label-xs text-outline">P: 14g · C: 68g · F: 9g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">410 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">coffee</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Black Coffee &amp; Whey Protein</span>
+<span class="font-label-xs text-label-xs text-outline">P: 24g · C: 2g · F: 1g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">110 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 2: Lunch -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between bg-surface-container-low/60 px-space-md py-2 rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">light_mode</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Lunch</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">620 kcal</span>
+</div>
+<!-- Lunch Items -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">lunch_dining</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Grilled Chicken Breast with Quinoa</span>
+<span class="font-label-xs text-label-xs text-outline">P: 42g · C: 45g · F: 12g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">490 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">egg_alt</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Greek Yogurt &amp; Honey</span>
+<span class="font-label-xs text-label-xs text-outline">P: 15g · C: 18g · F: 4g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">160 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 3: Dinner -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between bg-surface-container-low/60 px-space-md py-2 rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">bedtime</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Dinner</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">580 kcal</span>
+</div>
+<!-- Dinner Items -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">set_meal</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Pan-seared Salmon &amp; Asparagus</span>
+<span class="font-label-xs text-label-xs text-outline">P: 38g · C: 8g · F: 22g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">420 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">nutrition</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Roasted Sweet Potato Wedges</span>
+<span class="font-label-xs text-label-xs text-outline">P: 3g · C: 34g · F: 5g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">180 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 4: Snacks -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between bg-surface-container-low/60 px-space-md py-2 rounded-xl">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">cookie</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Snacks</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">197 kcal</span>
+</div>
+<!-- Snack Items -->
+<div class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low/40 transition-colors">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[20px]">spa</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Almonds &amp; Dark Chocolate (85%)</span>
+<span class="font-label-xs text-label-xs text-outline">P: 5g · C: 12g · F: 14g</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-label-md text-label-md text-on-surface font-semibold">197 kcal</span>
+<div class="flex items-center gap-1 text-outline">
+<button aria-label="Edit item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+<button aria-label="Delete item" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-surface-container hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. Macro Split & Distribution Card -->
+<div class="bg-surface-container-lowest p-space-xl rounded-[20px] shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-xl">
+<div class="flex flex-col gap-space-xs max-w-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-xs text-label-xs text-primary font-semibold uppercase tracking-wider">Macronutrient Ratio</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-tight">Macro Split</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Caloric distribution vs target ratios. Balanced composition supports sustained glycemic stability throughout the day.</p>
+<div class="flex items-center gap-space-xs mt-space-sm p-space-sm bg-secondary-fixed/30 rounded-full w-fit">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-sm text-label-sm text-on-secondary-fixed-variant font-medium">On target with daily metabolic profile</span>
+</div>
+</div>
+<!-- Donut Chart & Legend -->
+<div class="flex flex-col sm:flex-row items-center gap-space-xl">
+<!-- SVG Donut Chart -->
+<div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<!-- Background Ring -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#edeeea" stroke-width="12"></circle>
+<!-- Protein 30% (Forest Green #2f5d3a) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#2f5d3a" stroke-dasharray="71.6 238.76" stroke-dashoffset="0" stroke-width="12"></circle>
+<!-- Carbs 45% (Secondary Sage #8FB39A / #446650) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#446650" stroke-dasharray="107.4 238.76" stroke-dashoffset="-71.6" stroke-width="12"></circle>
+<!-- Fat 25% (Warm Golden Amber #D99B4B) -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#D99B4B" stroke-dasharray="59.7 238.76" stroke-dashoffset="-179" stroke-width="12"></circle>
+</svg>
+<div class="absolute flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">100%</span>
+<span class="font-label-xs text-label-xs text-outline">Target</span>
+</div>
+</div>
+<!-- Legend Items -->
+<div class="flex flex-col gap-space-sm min-w-[200px]">
+<div class="flex items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Protein</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-bold">96g</span>
+<span class="font-label-xs text-label-xs text-outline">30%</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Carbohydrates</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-bold">210g</span>
+<span class="font-label-xs text-label-xs text-outline">45%</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-amber-600"></span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Lipids &amp; Fat</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-bold">58g</span>
+<span class="font-label-xs text-label-xs text-outline">25%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Ask AI Coach Pill Button -->
+<aside aria-label="VitalSync AI Assistant" class="fixed bottom-6 right-6 z-50">
+<button class="group flex items-center gap-space-sm px-space-lg py-3 rounded-full bg-primary text-on-primary shadow-xl hover:bg-primary-container hover:scale-105 active:scale-95 transition-all" type="button">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">smart_toy</span>
+</div>
+<span class="font-label-md text-label-md font-semibold tracking-wide">Ask AI Coach</span>
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-ping"></span>
+</button>
+</aside>
+</div></div></main><footer class="w-full bg-surface-container-low mt-space-2xl"><div class="max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left"><p class="font-body-sm text-body-sm text-on-surface-variant tracking-normal">© 2026 VitalSync Health. All physiological data is encrypted and HIPAA-compliant.</p><div class="flex flex-wrap items-center justify-center gap-space-lg"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="privacy-protocol" href="#">Privacy Protocol</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="device-integration" href="#">Device Integration</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="api-diagnostics" href="#">API Diagnostics</a></div></div></footer></body></html>

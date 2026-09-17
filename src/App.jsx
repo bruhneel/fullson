@@ -1,0 +1,71 @@
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import PublicLayout from './layouts/PublicLayout.jsx';
+import AppLayout from './layouts/AppLayout.jsx';
+import { ProtectedRoute, GuestRoute } from './components/RouteGuards.jsx';
+
+import Landing from './pages/Landing.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Workouts from './pages/Workouts.jsx';
+import Meals from './pages/Meals.jsx';
+import Water from './pages/Water.jsx';
+import Sleep from './pages/Sleep.jsx';
+import Weight from './pages/Weight.jsx';
+import Goals from './pages/Goals.jsx';
+import Analytics from './pages/Analytics.jsx';
+import AiCoach from './pages/AiCoach.jsx';
+import Profile from './pages/Profile.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+// Dev-only component gallery. In production `import.meta.env.DEV` is false, so the branch
+// and its lazy import are dead-code-eliminated — the chunk is never emitted or routed.
+const DevComponents = import.meta.env.DEV ? lazy(() => import('./pages/DevComponents.jsx')) : null;
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Public shell: landing + guest-only auth pages */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Landing />} />
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+      </Route>
+
+      {/* Authenticated app shell */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/workouts" element={<Workouts />} />
+          <Route path="/meals" element={<Meals />} />
+          <Route path="/water" element={<Water />} />
+          <Route path="/sleep" element={<Sleep />} />
+          <Route path="/weight" element={<Weight />} />
+          <Route path="/goals" element={<Goals />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/ai-coach" element={<AiCoach />} />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
+      </Route>
+
+      {/* Dev-only component gallery */}
+      {import.meta.env.DEV && DevComponents && (
+        <Route
+          path="/dev/components"
+          element={
+            <Suspense fallback={null}>
+              <DevComponents />
+            </Suspense>
+          }
+        />
+      )}
+
+      {/* Legacy/typo redirect + catch-all */}
+      <Route path="/home" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}

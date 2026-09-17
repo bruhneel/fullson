@@ -1,0 +1,17 @@
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
+
+// Gate for authenticated pages: bounce guests to /login, remembering where they were.
+export function ProtectedRoute() {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
+  return <Outlet />;
+}
+
+// Gate for /login and /register: send already-authenticated users to the dashboard.
+export function GuestRoute() {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
+  return <Outlet />;
+}

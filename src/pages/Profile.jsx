@@ -1,0 +1,211 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { LogOut, Palette, ShieldCheck, SlidersHorizontal, User } from 'lucide-react';
+import { updateProfile, updatePassword } from '../api/userApi.js';
+import { profileSchema, targetsSchema, passwordChangeSchema } from '../schemas/authSchemas.js';
+import { useAuth } from '../hooks/useAuth.js';
+import { useTheme } from '../hooks/useTheme.js';
+import { GENDERS, GOALS } from '../utils/options.js';
+import PageHeader from '../components/PageHeader.jsx';
+import PasswordInput from '../components/auth/PasswordInput.jsx';
+import PasswordStrength from '../components/auth/PasswordStrength.jsx';
+import { Button, Card, ConfirmDialog, Input, PillTabs, Select } from '../components/ui/index.js';
+import { cn } from '../utils/cn.js';
+
+const MENU = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'targets', label: 'Daily Targets', icon: SlidersHorizontal },
+  { id: 'password', label: 'Password', icon: ShieldCheck },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+];
+
+function initials(name) {
+  if (!name) return 'VS';
+  return name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+}
+
+export default function Profile() {
+  const { user, updateUser, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const navigate = useNavigate();
+  const [section, setSection] = useState('profile');
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
+  const profileForm = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user?.name || '', email: user?.email || '', age: user?.age ?? '',
+      gender: user?.gender || '', heightCm: user?.heightCm ?? '', weightKg: user?.weightKg ?? '', goal: user?.goal || '',
+    },
+  });
+  const targetsForm = useForm({
+    resolver: zodResolver(targetsSchema),
+    defaultValues: {
+      waterMl: user?.dailyTargets?.waterMl ?? '', calories: user?.dailyTargets?.calories ?? '',
+      sleepHours: user?.dailyTargets?.sleepHours ?? '', targetWeightKg: user?.targetWeightKg ?? '',
+    },
+  });
+  const passwordForm = useForm({
+    resolver: zodResolver(passwordChangeSchema),
+    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+  });
+
+  const saveProfile = async (v) => {
+    try {
+      const updated = await updateProfile(v);
+      updateUser(updated);
+      toast.success('Profile updated');
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not update profile');
+    }
+  };
+  const saveTargets = async (v) => {
+    try {
+      const patch = { dailyTargets: { waterMl: v.waterMl, calories: v.calories, sleepHours: v.sleepHours }, targetWeightKg: v.targetWeightKg };
+      const updated = await updateProfile(patch);
+      updateUser(updated);
+      toast.success('Daily targets saved');
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not save targets');
+    }
+  };
+  const savePassword = async (v) => {
+    try {
+      await updatePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
+      toast.success('Password updated');
+      passwordForm.reset();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not update password');
+    }
+  };
+
+  const pf = profileForm.register;
+  const tf = targetsForm.register;
+  const wf = passwordForm.register;
+
+  return (
+    <div className="space-y-gutter">
+      <PageHeader title="Profile & Settings" subtitle="Manage your health details, biometric parameters and account security." />
+
+      <div className="grid gap-gutter lg:grid-cols-3">
+        {/* Left: identity + menu */}
+        <Card className="space-y-5 lg:col-span-1">
+          <div className="flex flex-col items-center gap-2 text-center">
+            <span className="grid h-20 w-20 place-items-center rounded-full bg-primary-deep text-headline-md font-semibold text-on-primary">{initials(user?.name)}</span>
+            <div>
+              <p className="font-display text-headline-sm text-ink">{user?.name}</p>
+              <p className="text-body-sm text-muted">{user?.email}</p>
+            </div>
+            <span className="rounded-full bg-sage-mist px-3 py-1 text-label-xs text-accent">VitalSync member</span>
+          </div>
+
+          <nav className="space-y-1">
+            {MENU.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSection(id)}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-label-md transition-colors',
+                  section === id ? 'bg-sage-soft text-accent font-semibold' : 'text-ink hover:bg-sage-mist',
+                )}
+              >
+                <Icon size={16} className={section === id ? 'text-accent' : 'text-muted'} /> {label}
+              </button>
+            ))}
+            <button type="button" onClick={() => setConfirmLogout(true)} className="flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-label-md text-danger hover:bg-danger/10">
+              <LogOut size={16} /> Logout
+            </button>
+          </nav>
+        </Card>
+
+        {/* Right: active section */}
+        <div className="lg:col-span-2">
+          {section === 'profile' && (
+            <Card title="Profile details">
+              <form onSubmit={profileForm.handleSubmit(saveProfile)} className="space-y-4" noValidate>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input label="Full name" error={profileForm.formState.errors.name?.message} {...pf('name')} />
+                  <Input label="Email address" type="email" error={profileForm.formState.errors.email?.message} {...pf('email')} />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Input label="Age" type="number" error={profileForm.formState.errors.age?.message} {...pf('age')} />
+                  <Select label="Gender" placeholder="Select" options={GENDERS} error={profileForm.formState.errors.gender?.message} {...pf('gender')} />
+                  <Input label="Height (cm)" type="number" error={profileForm.formState.errors.heightCm?.message} {...pf('heightCm')} />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input label="Weight (kg)" type="number" step="0.1" error={profileForm.formState.errors.weightKg?.message} {...pf('weightKg')} />
+                  <Select label="Fitness goal" placeholder="Select" options={GOALS} error={profileForm.formState.errors.goal?.message} {...pf('goal')} />
+                </div>
+                <div className="flex justify-end">
+                  <Button type="submit" loading={profileForm.formState.isSubmitting}>Save changes</Button>
+                </div>
+              </form>
+            </Card>
+          )}
+
+          {section === 'targets' && (
+            <Card title="Daily targets">
+              <form onSubmit={targetsForm.handleSubmit(saveTargets)} className="space-y-4" noValidate>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input label="Water (ml)" type="number" error={targetsForm.formState.errors.waterMl?.message} {...tf('waterMl')} />
+                  <Input label="Calories (kcal)" type="number" error={targetsForm.formState.errors.calories?.message} {...tf('calories')} />
+                  <Input label="Sleep (hours)" type="number" step="0.1" error={targetsForm.formState.errors.sleepHours?.message} {...tf('sleepHours')} />
+                  <Input label="Target weight (kg)" type="number" step="0.1" error={targetsForm.formState.errors.targetWeightKg?.message} {...tf('targetWeightKg')} />
+                </div>
+                <p className="text-body-sm text-muted">These drive the goals on your Dashboard, Water, Nutrition, Sleep and Weight pages.</p>
+                <div className="flex justify-end">
+                  <Button type="submit" loading={targetsForm.formState.isSubmitting}>Save targets</Button>
+                </div>
+              </form>
+            </Card>
+          )}
+
+          {section === 'password' && (
+            <Card title="Change password">
+              <form onSubmit={passwordForm.handleSubmit(savePassword)} className="space-y-4" noValidate>
+                <PasswordInput label="Current password" autoComplete="current-password" error={passwordForm.formState.errors.currentPassword?.message} {...wf('currentPassword')} />
+                <div className="space-y-1.5">
+                  <PasswordInput label="New password" autoComplete="new-password" helper="Min 8 characters, 1 uppercase, 1 number, 1 special character" error={passwordForm.formState.errors.newPassword?.message} {...wf('newPassword')} />
+                  <PasswordStrength value={passwordForm.watch('newPassword')} />
+                </div>
+                <PasswordInput label="Confirm new password" autoComplete="new-password" error={passwordForm.formState.errors.confirmPassword?.message} {...wf('confirmPassword')} />
+                <div className="flex justify-end">
+                  <Button type="submit" loading={passwordForm.formState.isSubmitting}>Update password</Button>
+                </div>
+              </form>
+            </Card>
+          )}
+
+          {section === 'appearance' && (
+            <Card title="Appearance">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-label-md text-ink">Theme</p>
+                  <p className="text-body-sm text-muted">Switch between light and dark. Saved to this device.</p>
+                </div>
+                <PillTabs
+                  value={theme}
+                  onChange={setTheme}
+                  tabs={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+                />
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={confirmLogout}
+        onClose={() => setConfirmLogout(false)}
+        title="Log out?"
+        message="You’ll need to sign in again to access your dashboard."
+        confirmLabel="Log out"
+        onConfirm={() => { logout(); navigate('/login', { replace: true }); }}
+      />
+    </div>
+  );
+}

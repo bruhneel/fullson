@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VitalSync - AI-Powered Personal Fitness &amp; Wellness Tracker</title>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              bg: '#E5E7E2',
+              card: '#F0F1ED',
+              cardLight: '#FAFAFA',
+              dark: '#1D211E',
+              forest: '#2F5D3A',
+              forestDark: '#23472C',
+              sage: '#89A894',
+              sageLight: '#BACDC1',
+              muted: '#768278',
+              line: '#DCE0DC'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          borderRadius: {
+            '2.5xl': '20px',
+            '3xl': '24px',
+            '4xl': '32px'
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(28, 39, 30, 0.04)',
+            'card': '0 2px 10px rgba(0, 0, 0, 0.02)',
+            'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="custom-layout">
+    /* Screen viewport locking for clean dashboard fit */
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      background-color: #E5E7E2;
+      color: #1D211E;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle custom scrollbar if display scales below 900px height */
+    @media (max-height: 860px) {
+      body {
+        overflow-y: auto;
+      }
+    }
+
+    /* Custom Glassmorphism for floating anatomy badges */
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -5px rgba(35, 71, 44, 0.08);
+    }
+
+    /* Pulse animation for anatomy interactive hotspots */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.4); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+      animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+    }
+  </style>
+</head>
+<body class="w-full h-full flex flex-col p-4 md:px-6 md:py-3.5 max-w-[1560px] mx-auto justify-between select-none">
+<!-- BEGIN: TopHeader -->
+<header class="w-full flex items-center justify-between py-1.5 shrink-0" data-purpose="header-navigation">
+<!-- Brand Logo -->
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-brand-forest flex items-center justify-center text-white shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+</svg>
+</div>
+<span class="text-xl font-bold tracking-tight text-brand-dark">VitalSync</span>
+</div>
+<!-- Center Navigation Pill Container -->
+<nav class="hidden md:flex items-center bg-[#D8DCD5]/65 p-1 rounded-full border border-black/[0.04] text-[13px] font-medium text-brand-muted">
+<a class="px-5 py-1.5 rounded-full bg-brand-forest text-white font-semibold transition shadow-sm" href="#">Overview</a>
+<a class="px-4 py-1.5 rounded-full hover:text-brand-dark transition" href="#">Workouts</a>
+<a class="px-4 py-1.5 rounded-full hover:text-brand-dark transition" href="#">Nutrition</a>
+<a class="px-4 py-1.5 rounded-full hover:text-brand-dark transition" href="#">Sleep</a>
+<a class="px-4 py-1.5 rounded-full hover:text-brand-dark transition" href="#">Analytics</a>
+<a class="px-4 py-1.5 rounded-full hover:text-brand-dark transition flex items-center gap-1" href="#">
+        AI Coach
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-brand-forest animate-ping"></span>
+</a>
+</nav>
+<!-- Right Controls: Search, Settings, Notifications, User Avatar -->
+<div class="flex items-center gap-2.5">
+<!-- Search Input Pill -->
+<div class="relative hidden sm:block">
+<svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="bg-brand-card pl-9 pr-4 py-1.5 text-xs rounded-full border border-black/[0.04] placeholder:text-brand-muted focus:outline-none focus:ring-1 focus:ring-brand-forest w-44" placeholder="Search activities..." type="text"/>
+</div>
+<!-- Settings Icon Button -->
+<button class="w-8 h-8 rounded-full bg-brand-card border border-black/[0.04] flex items-center justify-center text-brand-muted hover:text-brand-dark hover:bg-white transition" title="Settings">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Notification Bell with Dot Badge -->
+<button class="relative w-8 h-8 rounded-full bg-brand-card border border-black/[0.04] flex items-center justify-center text-brand-muted hover:text-brand-dark hover:bg-white transition" title="Notifications">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E5594C] ring-2 ring-[#E5E7E2]"></span>
+</button>
+<!-- User Profile Monogram Avatar -->
+<div class="flex items-center gap-2 pl-1 cursor-pointer">
+<div class="w-8 h-8 rounded-full bg-[#CFD7CE] text-brand-forest border border-white/80 flex items-center justify-center font-bold text-xs shadow-sm">
+          RF
+        </div>
+</div>
+</div>
+</header>
+<!-- END: TopHeader -->
+<!-- BEGIN: MainDashboardContent -->
+<main class="w-full flex-1 grid grid-cols-12 gap-5 py-2.5 items-stretch min-h-0" data-purpose="dashboard-grid">
+<!-- ============================================== -->
+<!-- LEFT COLUMN: Health Overview & Daily Trackers  -->
+<!-- ============================================== -->
+<section class="col-span-12 lg:col-span-4 flex flex-col justify-between gap-3.5 h-full" data-purpose="left-column">
+<!-- Greeting Header -->
+<div class="pt-1">
+<h1 class="text-2xl font-black tracking-tight text-brand-dark">Welcome, Rudra!</h1>
+<p class="text-xs font-medium text-brand-muted mt-0.5">Today's health Overview</p>
+</div>
+<!-- Nutrition Balance Card -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft flex flex-col justify-between flex-1">
+<div class="flex items-center justify-between text-xs mb-1">
+<span class="font-bold text-brand-dark text-sm">Nutrition Balance</span>
+<button class="text-brand-muted font-medium hover:text-brand-dark flex items-center gap-0.5 text-xs">
+            Today <svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<div class="flex items-end justify-between my-2">
+<div>
+<span class="text-[10px] uppercase tracking-wider text-brand-muted font-medium block">Total Calories</span>
+<div class="flex items-baseline gap-1">
+<span class="text-3xl font-extrabold text-brand-dark tracking-tight">1847</span>
+<span class="text-xs font-normal text-brand-muted">/kcal</span>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] uppercase tracking-wider text-brand-muted font-medium block">Remaining</span>
+<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold text-brand-forest bg-[#DEE5DE]">303</span>
+</div>
+</div>
+<!-- Vertical Pill Graphic Array representing intake batches -->
+<div class="pt-2">
+<div class="flex items-center justify-between gap-1.5 h-11 px-1">
+<div class="w-3.5 h-10 bg-brand-forest rounded-full"></div>
+<div class="w-3.5 h-8 bg-brand-forest rounded-full"></div>
+<div class="w-3.5 h-11 bg-brand-forestDark rounded-full"></div>
+<div class="w-3.5 h-9 bg-brand-forest rounded-full"></div>
+<div class="w-3.5 h-11 bg-brand-forestDark rounded-full"></div>
+<div class="w-3.5 h-10 bg-brand-forest rounded-full"></div>
+<div class="w-3.5 h-11 bg-brand-forestDark rounded-full"></div>
+<div class="w-3.5 h-8 bg-brand-forest rounded-full"></div>
+<div class="w-3.5 h-6 bg-brand-sageLight rounded-full"></div>
+<div class="w-3.5 h-9 bg-brand-sageLight rounded-full"></div>
+<div class="w-3.5 h-5 bg-white/70 rounded-full border border-black/5"></div>
+<div class="w-3.5 h-4 bg-white/60 rounded-full border border-black/5"></div>
+</div>
+<div class="flex justify-between text-[11px] font-semibold text-brand-muted mt-2 px-1">
+<span>0</span>
+<span>2150</span>
+</div>
+</div>
+</div>
+<!-- Health Stats Card -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft">
+<div class="flex items-center justify-between text-xs mb-3">
+<span class="font-bold text-brand-dark text-sm">Health Stats</span>
+<button class="text-brand-muted font-medium hover:text-brand-dark flex items-center gap-0.5 text-xs">
+            Today <svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<!-- Water Metric -->
+<div class="bg-white/60 rounded-2xl p-2.5 border border-black/[0.02]">
+<div class="flex items-center gap-1 text-[11px] font-medium text-brand-muted mb-1">
+<span>Water</span>
+<svg class="w-3 h-3 text-sky-500 fill-current" viewbox="0 0 20 20"><path d="M10 2s5 6.5 5 10a5 5 0 01-10 0c0-3.5 5-10 5-10z"></path></svg>
+</div>
+<span class="text-sm font-bold text-brand-dark">2400<span class="text-[10px] font-medium text-brand-muted">ml</span></span>
+</div>
+<!-- Calories Metric -->
+<div class="bg-white/60 rounded-2xl p-2.5 border border-black/[0.02]">
+<div class="flex items-center gap-1 text-[11px] font-medium text-brand-muted mb-1">
+<span>Calories</span>
+<svg class="w-3 h-3 text-amber-500 fill-current" viewbox="0 0 20 20"><path d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.144 2.1-1.144 3.452 0 .16.012.316.035.467A4.982 4.982 0 007 6c0 2.21 1.79 4 4 4s4-1.79 4-4a4.98 4.98 0 00-2.605-4.447z"></path></svg>
+</div>
+<span class="text-sm font-bold text-brand-dark">248<span class="text-[10px] font-medium text-brand-muted">G</span></span>
+</div>
+<!-- Weight Metric -->
+<div class="bg-white/60 rounded-2xl p-2.5 border border-black/[0.02]">
+<div class="flex items-center gap-1 text-[11px] font-medium text-brand-muted mb-1">
+<span>Weight</span>
+<svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+</div>
+<span class="text-sm font-bold text-brand-dark">68<span class="text-[10px] font-medium text-brand-muted">Kg</span></span>
+</div>
+</div>
+</div>
+<!-- Steps Tracker Card -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft">
+<div class="flex items-center justify-between text-xs mb-1">
+<span class="font-bold text-brand-dark text-sm">Steps Tracker</span>
+<span class="text-[10px] text-brand-muted font-medium">Daily Goal 10,000 Steps</span>
+</div>
+<div class="flex items-baseline gap-1 my-1">
+<span class="text-2xl font-extrabold text-brand-dark">15,465</span>
+<span class="text-xs font-normal text-brand-muted">Steps</span>
+</div>
+<!-- Goal Progress Bar with Gradient Track -->
+<div class="w-full h-3.5 bg-white/70 rounded-full p-0.5 border border-black/5 mt-2">
+<div class="h-full rounded-full bg-gradient-to-r from-brand-sage via-brand-forest to-brand-forestDark" style="width: 82%;"></div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- CENTER COLUMN: 3D Anatomical Zone & Progress   -->
+<!-- ============================================== -->
+<section class="col-span-12 lg:col-span-4 flex flex-col justify-between gap-3.5 h-full relative" data-purpose="center-anatomy-column">
+<!-- Hero Anatomy Body Container with Hotspot Overlays -->
+<div class="relative w-full flex-1 rounded-3xl bg-transparent flex items-center justify-center min-h-[360px] overflow-visible">
+<!-- Clean Vector Musculoskeletal Anatomy Body Silhouette -->
+<div class="relative w-full h-full max-h-[420px] flex items-center justify-center">
+<svg class="h-full w-auto max-w-[290px] drop-shadow-md select-none pointer-events-none" fill="none" viewbox="0 0 300 500" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="skinGrad" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#E2725B"></stop>
+<stop offset="50%" stop-color="#C24E39"></stop>
+<stop offset="100%" stop-color="#8F3020"></stop>
+</lineargradient>
+<lineargradient id="muscleGrad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#DE6049"></stop>
+<stop offset="100%" stop-color="#AA3422"></stop>
+</lineargradient>
+<filter height="120%" id="shadowFilter" width="120%" x="-10%" y="-10%">
+<fedropshadow dx="0" dy="6" flood-color="#4F1A12" flood-opacity="0.12" stddeviation="6"></fedropshadow>
+</filter>
+</defs>
+<!-- Anatomical Head -->
+<g filter="url(#shadowFilter)">
+<ellipse cx="150" cy="45" fill="url(#skinGrad)" rx="20" ry="24"></ellipse>
+<path d="M142 40 C145 42, 155 42, 158 40" fill="none" stroke="#FFEAE6" stroke-linecap="round" stroke-width="1.5"></path>
+<ellipse cx="150" cy="56" fill="#8F3020" rx="10" ry="7"></ellipse>
+<path d="M140 68 L160 68 L165 84 L135 84 Z" fill="url(#skinGrad)"></path>
+<!-- Trapezius & Neck fibers -->
+<path d="M135 84 C118 88, 96 106, 88 118 L108 126 C120 108, 134 94, 142 90 Z" fill="url(#muscleGrad)"></path>
+<path d="M165 84 C182 88, 204 106, 212 118 L192 126 C180 108, 166 94, 158 90 Z" fill="url(#muscleGrad)"></path>
+<!-- Deltoids -->
+<path d="M84 120 C72 135, 68 158, 72 178 C79 178, 92 165, 96 142 Z" fill="url(#skinGrad)"></path>
+<path d="M216 120 C228 135, 232 158, 228 178 C221 178, 208 165, 204 142 Z" fill="url(#skinGrad)"></path>
+<!-- Pectorals -->
+<path d="M102 124 C120 120, 146 122, 148 148 C148 160, 126 166, 102 156 Z" fill="url(#muscleGrad)" stroke="#E57A66" stroke-width="1"></path>
+<path d="M198 124 C180 120, 154 122, 152 148 C152 160, 174 166, 198 156 Z" fill="url(#muscleGrad)" stroke="#E57A66" stroke-width="1"></path>
+<!-- Abdominal Core / 6-Pack -->
+<rect fill="#D3543F" height="11" rx="3" width="12" x="136" y="162"></rect>
+<rect fill="#D3543F" height="11" rx="3" width="12" x="152" y="162"></rect>
+<rect fill="#C54834" height="12" rx="3" width="13" x="135" y="176"></rect>
+<rect fill="#C54834" height="12" rx="3" width="13" x="152" y="176"></rect>
+<rect fill="#B33E2B" height="13" rx="3" width="13" x="135" y="191"></rect>
+<rect fill="#B33E2B" height="13" rx="3" width="13" x="152" y="191"></rect>
+<rect fill="#A23523" height="12" rx="3" width="11" x="137" y="207"></rect>
+<rect fill="#A23523" height="12" rx="3" width="11" x="152" y="207"></rect>
+<!-- Obliques & Torso Flanks -->
+<path d="M98 162 C96 182, 108 214, 126 226 L124 210 C114 198, 110 180, 108 162 Z" fill="url(#muscleGrad)"></path>
+<path d="M202 162 C204 182, 192 214, 174 226 L176 210 C186 198, 190 180, 192 162 Z" fill="url(#muscleGrad)"></path>
+<!-- Biceps & Forearms -->
+<path d="M72 178 C65 198, 62 225, 58 245 C64 246, 75 235, 80 216 Z" fill="url(#skinGrad)"></path>
+<path d="M228 178 C235 198, 238 225, 242 245 C236 246, 225 235, 220 216 Z" fill="url(#skinGrad)"></path>
+<path d="M58 245 C52 268, 48 295, 45 315 C50 318, 59 310, 68 288 Z" fill="url(#muscleGrad)"></path>
+<path d="M242 245 C248 268, 252 295, 255 315 C250 318, 241 310, 232 288 Z" fill="url(#muscleGrad)"></path>
+<!-- Hands -->
+<ellipse cx="42" cy="328" fill="#BA4633" rx="7" ry="12"></ellipse>
+<ellipse cx="258" cy="328" fill="#BA4633" rx="7" ry="12"></ellipse>
+<!-- Pelvis / Hips -->
+<path d="M125 226 C134 232, 166 232, 175 226 C182 246, 170 264, 150 268 C130 264, 118 246, 125 226 Z" fill="#9C2F1E"></path>
+<!-- Quadriceps -->
+<path d="M120 256 C110 286, 106 332, 118 368 C128 370, 139 346, 144 316 C144 286, 136 264, 120 256 Z" fill="url(#skinGrad)"></path>
+<path d="M180 256 C190 286, 194 332, 182 368 C172 370, 161 346, 156 316 C156 286, 164 264, 180 256 Z" fill="url(#skinGrad)"></path>
+<path d="M138 274 C146 295, 148 335, 144 366 C149 367, 152 367, 156 366 C152 335, 154 295, 162 274 Z" fill="#C54834"></path>
+<!-- Knees & Calves -->
+<ellipse cx="132" cy="382" fill="#8F3020" rx="9" ry="7"></ellipse>
+<ellipse cx="168" cy="382" fill="#8F3020" rx="9" ry="7"></ellipse>
+<!-- Lower Legs -->
+<path d="M124 390 C118 416, 120 448, 125 470 C130 470, 138 454, 140 426 Z" fill="url(#muscleGrad)"></path>
+<path d="M176 390 C182 416, 180 448, 175 470 C170 470, 162 454, 160 426 Z" fill="url(#muscleGrad)"></path>
+<!-- Feet Base -->
+<ellipse cx="126" cy="478" fill="#752215" rx="8" ry="5"></ellipse>
+<ellipse cx="174" cy="478" fill="#752215" rx="8" ry="5"></ellipse>
+</g>
+</svg>
+</div>
+<!-- ================= Floating Glassmorphism Badges ================= -->
+<!-- Hotspot 1: Sleep (Upper Left) -->
+<div class="absolute left-2 top-10 glass-pill px-3 py-1.5 rounded-2xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-blue-500/15 text-blue-600 flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<span class="text-[9px] uppercase tracking-wider text-brand-muted font-bold block">Sleep</span>
+<span class="text-xs font-bold text-brand-dark leading-none">7.2 <span class="text-[9px] font-medium">h</span></span>
+</div>
+<span class="w-2 h-2 rounded-full bg-blue-500 ml-1 ring-2 ring-white"></span>
+</div>
+<!-- Dot on Head/Brain Anchor -->
+<div class="absolute top-[48px] left-[50%] -translate-x-[4px] w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-white pulse-dot z-0"></div>
+<!-- Hotspot 2: Water Goal (Upper Right) -->
+<div class="absolute right-2 top-12 glass-pill px-3 py-1.5 rounded-2xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 cursor-pointer">
+<span class="w-2 h-2 rounded-full bg-sky-400 mr-0.5 ring-2 ring-white"></span>
+<div>
+<span class="text-[9px] uppercase tracking-wider text-brand-muted font-bold block">Water Goal</span>
+<span class="text-xs font-bold text-brand-dark leading-none">80%</span>
+</div>
+<div class="w-6 h-6 rounded-full bg-sky-500/15 text-sky-600 flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5 fill-current" viewbox="0 0 20 20"><path d="M10 2s5 6.5 5 10a5 5 0 01-10 0c0-3.5 5-10 5-10z"></path></svg>
+</div>
+</div>
+<!-- Dot on Chest/Thorax Anchor -->
+<div class="absolute top-[138px] left-[50%] translate-x-[18px] w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white pulse-dot z-0"></div>
+<!-- Hotspot 3: Recovery Score (Center Right) -->
+<div class="absolute right-0 top-[175px] glass-pill px-3 py-1.5 rounded-2xl flex items-center gap-2 z-10 transition-all hover:scale-105 cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+</div>
+<div>
+<span class="text-[9px] uppercase tracking-wider text-brand-muted font-bold block">Recovery Score</span>
+<span class="text-xs font-bold text-brand-dark leading-none">85<span class="text-[9px] font-medium">%</span></span>
+</div>
+</div>
+<!-- Hotspot 4: Workout Load (Lower Left / Quad) -->
+<div class="absolute left-2 top-[245px] glass-pill px-3 py-1.5 rounded-2xl flex items-center gap-2 z-10 transition-all hover:scale-105 cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<span class="text-[9px] uppercase tracking-wider text-brand-muted font-bold block">Workout Load</span>
+<span class="text-xs font-bold text-brand-dark leading-none">95<span class="text-[9px] font-medium">%</span></span>
+</div>
+<span class="w-2 h-2 rounded-full bg-amber-500 ml-1 ring-2 ring-white"></span>
+</div>
+<!-- Dot on Thigh Anchor -->
+<div class="absolute top-[260px] left-[50%] -translate-x-[20px] w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white pulse-dot z-0"></div>
+</div>
+<!-- Progress Statistics Card (Beneath Figure) -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft">
+<div class="flex items-center justify-between text-xs mb-2">
+<span class="font-bold text-brand-dark text-sm">Progress Statistics</span>
+<button class="text-brand-muted font-medium hover:text-brand-dark flex items-center gap-0.5 text-xs">
+            Weekly <svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<div class="flex items-center justify-between mb-3">
+<span class="text-3xl font-extrabold text-brand-dark tracking-tight">86<span class="text-xl font-bold">%</span></span>
+<span class="text-xs text-brand-muted font-medium max-w-[120px] text-right">Of the weekly plan completed</span>
+</div>
+<!-- 2-Row Matrix of Habit Dots (Completed vs Pending) -->
+<div class="space-y-1.5 pt-1">
+<div class="flex items-center justify-between px-1">
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-brand-sage"></span>
+</div>
+<div class="flex items-center justify-between px-1">
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-brand-sage"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-brand-forest"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-brand-sage"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-brand-sage"></span>
+</div>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- RIGHT COLUMN: Activity Trend & Workouts        -->
+<!-- ============================================== -->
+<section class="col-span-12 lg:col-span-4 flex flex-col justify-between gap-3.5 h-full" data-purpose="right-column">
+<!-- Date & Range Pill Controls -->
+<div class="flex items-center justify-between gap-2.5">
+<div class="flex items-center gap-2 bg-brand-card px-3.5 py-1.5 rounded-full border border-black/[0.04] text-xs font-semibold text-brand-dark">
+<svg class="w-4 h-4 text-brand-muted" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="18" rx="2" ry="2" stroke-width="2" width="18" x="3" y="4"></rect>
+<line stroke-width="2" x1="16" x2="16" y1="2" y2="6"></line>
+<line stroke-width="2" x1="8" x2="8" y1="2" y2="6"></line>
+<line stroke-width="2" x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+<span>Date: 17 September 2026</span>
+</div>
+<div class="flex items-center gap-1.5 bg-brand-card pl-3.5 pr-1.5 py-1 rounded-full border border-black/[0.04] text-xs font-semibold text-brand-dark cursor-pointer">
+<span>Weekly</span>
+<div class="w-6 h-6 rounded-full bg-brand-dark text-white flex items-center justify-center">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Today's Activity Card (Chart & Days Row) -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft flex flex-col justify-between">
+<div class="flex items-center justify-between text-xs mb-1">
+<span class="font-bold text-brand-dark text-sm">Today's Activity</span>
+<button class="text-brand-muted font-medium hover:text-brand-dark flex items-center gap-0.5 text-xs">
+            Weekly <svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<!-- Spline Activity Chart with Tooltip -->
+<div class="relative w-full h-24 my-2">
+<!-- Active Tooltip Tag -->
+<div class="absolute left-[54%] top-1 -translate-x-1/2 -translate-y-1 bg-brand-dark text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md z-10 flex items-center gap-1">
+<span>1K /km</span>
+</div>
+<svg class="w-full h-full overflow-visible" fill="none" viewbox="0 0 320 80">
+<!-- Subtle dashed guide line -->
+<line stroke="#D3D7CE" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="320" y1="40" y2="40"></line>
+<!-- Smooth Spline Path -->
+<path d="M 10 48 Q 40 22, 70 45 T 140 40 T 180 25 T 230 46 T 300 38" fill="none" stroke="#2F5D3A" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Data Points -->
+<circle cx="20" cy="46" fill="#2F5D3A" r="3"></circle>
+<circle cx="68" cy="45" fill="#2F5D3A" r="3"></circle>
+<circle cx="118" cy="38" fill="#2F5D3A" r="3"></circle>
+<!-- Active Selected Day Point -->
+<circle cx="178" cy="25" fill="#2F5D3A" r="5"></circle>
+<circle cx="178" cy="25" fill="white" r="2"></circle>
+<circle cx="228" cy="46" fill="#BACDC1" r="3"></circle>
+<circle cx="278" cy="39" fill="#BACDC1" r="3"></circle>
+</svg>
+</div>
+<!-- Days Selector Row with Status Badges -->
+<div class="grid grid-cols-7 gap-1 text-center pt-1 border-t border-black/[0.04]">
+<!-- Sun -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">S</span>
+<span class="w-6 h-6 rounded-full bg-brand-forest text-white flex items-center justify-center text-[10px]">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+</span>
+</div>
+<!-- Mon -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">M</span>
+<span class="w-6 h-6 rounded-full bg-brand-forest text-white flex items-center justify-center text-[10px]">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+</span>
+</div>
+<!-- Tue -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">T</span>
+<span class="w-6 h-6 rounded-full bg-brand-forest text-white flex items-center justify-center text-[10px]">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+</span>
+</div>
+<!-- Wed (Active Today) -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] font-bold text-brand-forest">W</span>
+<span class="w-6 h-6 rounded-full bg-brand-forest text-white flex items-center justify-center text-[10px] ring-2 ring-brand-forest ring-offset-2 ring-offset-[#F0F1ED]">
+<svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></svg>
+</span>
+</div>
+<!-- Thu -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">T</span>
+<span class="w-6 h-6 rounded-full bg-white/70 text-brand-muted flex items-center justify-center text-[10px] font-bold border border-black/5">25</span>
+</div>
+<!-- Fri -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">F</span>
+<span class="w-6 h-6 rounded-full bg-white/70 text-brand-muted flex items-center justify-center text-[10px] font-bold border border-black/5">26</span>
+</div>
+<!-- Sat -->
+<div class="flex flex-col items-center gap-1">
+<span class="text-[10px] text-brand-muted font-medium">S</span>
+<span class="w-6 h-6 rounded-full bg-white/70 text-brand-muted flex items-center justify-center text-[10px] font-bold border border-black/5">27</span>
+</div>
+</div>
+</div>
+<!-- Upcoming Workouts Card -->
+<div class="bg-brand-card rounded-3xl p-4 border border-black/[0.03] shadow-soft flex-1 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<div>
+<span class="font-bold text-brand-dark text-sm block">Upcoming Workouts</span>
+<span class="text-[10px] text-brand-muted font-medium">Your Scheduled Sessions</span>
+</div>
+<button class="text-xs font-semibold text-brand-dark hover:text-brand-forest flex items-center gap-0.5">
+            View All <svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" fill-rule="evenodd"></path></svg>
+</button>
+</div>
+<!-- Workouts List (4 sleek rows) -->
+<div class="space-y-2">
+<!-- Workout 1: Strength Training -->
+<div class="flex items-center justify-between p-2 rounded-2xl bg-white/65 hover:bg-white transition border border-black/[0.02]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-[#F0EBE1] text-[#93753E] flex items-center justify-center">
+<!-- Dumbbell Icon -->
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 7h2m12 0h2M3 10h4m10 0h4M4 17h2m12 0h2M7 5v14M17 5v14M7 12h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-xs font-bold text-brand-dark">Strength Training</h4>
+<p class="text-[10px] text-brand-muted font-medium">45 min</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] font-bold text-brand-dark block">Today</span>
+<span class="text-[10px] text-brand-muted">4:00 PM</span>
+</div>
+</div>
+<!-- Workout 2: Cycling Session -->
+<div class="flex items-center justify-between p-2 rounded-2xl bg-white/65 hover:bg-white transition border border-black/[0.02]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-[#E2ECF5] text-[#3E7B9D] flex items-center justify-center">
+<!-- Bicycle Icon -->
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="5.5" cy="17.5" r="3.5" stroke-width="2"></circle>
+<circle cx="18.5" cy="17.5" r="3.5" stroke-width="2"></circle>
+<path d="M15 6h-3l-3 7h6.5l2-4H12M8 17.5l4-7.5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-xs font-bold text-brand-dark">Cycling Session</h4>
+<p class="text-[10px] text-brand-muted font-medium">30 min</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] font-bold text-brand-dark block">Today</span>
+<span class="text-[10px] text-brand-muted">6:30 PM</span>
+</div>
+</div>
+<!-- Workout 3: Swimming -->
+<div class="flex items-center justify-between p-2 rounded-2xl bg-white/65 hover:bg-white transition border border-black/[0.02]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-[#E0F2EE] text-[#2F8569] flex items-center justify-center">
+<!-- Swimming / Water Wave Icon -->
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M2 12c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 17c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M15 7a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-xs font-bold text-brand-dark">Swimming</h4>
+<p class="text-[10px] text-brand-muted font-medium">40 min</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] font-bold text-brand-dark block">Tomorrow</span>
+<span class="text-[10px] text-brand-muted">7:00 AM</span>
+</div>
+</div>
+<!-- Workout 4: Yoga Class -->
+<div class="flex items-center justify-between p-2 rounded-2xl bg-white/65 hover:bg-white transition border border-black/[0.02]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-[#EDE7F4] text-[#7A4EA5] flex items-center justify-center">
+<!-- Lotus / Meditation Icon -->
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v16m-8-8c4 0 6 6 8 8 2-2 4-8 8-8s-4 8-8 8c-4 0-8-8-8-8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-xs font-bold text-brand-dark">Yoga Class</h4>
+<p class="text-[10px] text-brand-muted font-medium">60 min</p>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] font-bold text-brand-dark block">Tomorrow</span>
+<span class="text-[10px] text-brand-muted">6:00 PM</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- END: MainDashboardContent -->
+<!-- BEGIN: FloatingActionButton -->
+<!-- Bottom-right AI Coach Floating Pill Button -->
+<aside class="fixed bottom-5 right-7 z-30" data-purpose="floating-ai-coach">
+<button class="flex items-center gap-2.5 px-4 py-2.5 bg-brand-forest hover:bg-brand-forestDark text-white text-xs font-bold rounded-full shadow-lg shadow-brand-forest/20 hover:shadow-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+<svg class="w-4 h-4 text-emerald-300 animate-spin" fill="none" stroke="currentColor" style="animation-duration: 6s;" viewbox="0 0 24 24">
+<path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Ask AI Coach</span>
+</button>
+</aside>
+<!-- END: FloatingActionButton -->
+</body></html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface-variant":"#414941","surface-tint":"#3a6844","primary-container":"#2f5d3a","on-surface":"#1a1c1a","on-tertiary-container":"#becbc0","on-secondary-fixed-variant":"#2d4e3a","secondary-fixed-dim":"#aacfb5","secondary":"#446650","surface-container":"#edeeea","outline-variant":"#c1c9be","primary":"#164525","on-background":"#1a1c1a","on-primary":"#ffffff","outline":"#717970","primary-fixed":"#bbefc1","inverse-primary":"#a0d3a7","error":"#ba1a1a","surface-container-low":"#f3f4f0","inverse-on-surface":"#f0f1ed","surface-bright":"#f9faf6","surface-dim":"#d9dad6","on-secondary":"#ffffff","on-secondary-container":"#4a6c56","on-tertiary-fixed":"#131e17","on-tertiary-fixed-variant":"#3e4a42","tertiary-fixed":"#d9e6db","tertiary-container":"#4a564e","error-container":"#ffdad6","surface-variant":"#e2e3df","surface-container-lowest":"#ffffff","tertiary":"#333f37","surface-container-highest":"#e2e3df","secondary-container":"#c6ecd0","inverse-surface":"#2e312f","secondary-fixed":"#c6ecd0","on-primary-container":"#a1d4a8","surface":"#f9faf6","on-tertiary":"#ffffff","background":"#f9faf6","on-secondary-fixed":"#002111","surface-container-high":"#e8e9e4","on-primary-fixed":"#00210b","on-error":"#ffffff","tertiary-fixed-dim":"#bdcabf","on-primary-fixed-variant":"#22502e","on-error-container":"#93000a","primary-fixed-dim":"#a0d3a7"},borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},spacing:{"gutter":"1.5rem","space-xl":"2rem","margin-mobile":"1rem","margin":"2rem","space-xs":"0.25rem","space-2xl":"3rem","gutter-sm":"1rem","space-md":"1rem","space-sm":"0.5rem","space-lg":"1.5rem"},fontFamily:{"label-xs":["Inter"],"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Manrope"],"headline-lg-mobile":["Manrope"],"label-sm":["Inter"],"body-sm":["Inter"],"display":["Manrope"],"headline-md":["Manrope"],"metric-xl":["Manrope"],"body-md":["Inter"],"headline-sm":["Manrope"]},fontSize:{"label-xs":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"display":["44px",{"lineHeight":"52px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"metric-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 w-full px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm shrink-0"><div class="w-10 h-10 rounded-DEFAULT bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span></div><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">VitalSync</span></div><nav class="hidden xl:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-full shadow-[0_2px_10px_rgba(22,69,37,0.03)]" data-active-classes="bg-primary-container text-on-primary font-label-md text-label-md"><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="overview" href="#">Overview</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="workouts" href="#">Workouts</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="nutrition" href="#">Nutrition</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="sleep" href="#">Sleep</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="analytics" href="#">Analytics</a><a aria-current="page" class="px-space-md py-space-sm rounded-full transition-all bg-primary-container text-on-primary font-label-md text-label-md" data-path="ai-coach" href="#">AI Coach</a></nav><div class="flex items-center gap-space-sm shrink-0"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-md text-outline text-[20px] pointer-events-none">search</span><input class="h-11 pl-10 pr-space-md rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all w-48 lg:w-60" placeholder="Search activities..." type="text"/></div><button aria-label="Settings" class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">settings</span></button><button aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center shadow-sm"><span class="font-label-xs text-label-xs font-bold text-on-secondary-fixed">RF</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-200px)]"><div class="max-w-7xl mx-auto px-margin py-space-xl"><div class="flex flex-col w-full space-y-space-xl">
+<script>
+    (function highlightSleepTab() {
+      const navLinks = document.querySelectorAll('nav[data-active-classes] a');
+      navLinks.forEach(link => {
+        if (link.getAttribute('data-path') === 'sleep' || link.textContent.trim() === 'Sleep') {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all shadow-sm';
+        } else {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all';
+        }
+      });
+    })();
+  </script>
+<!-- 1. Header Section -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-space-xs">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed/50 text-primary font-label-xs text-label-xs tracking-wider uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+        Circadian Recovery &amp; Sleep Hygiene
+      </div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Sleep</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Rest is part of the plan. Monitor biological recovery, stages, and consistency.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">sync_saved_locally</span>
+<span>Oura &amp; Apple Health Synced</span>
+</div>
+<div class="relative">
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-lowest shadow-sm text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors" id="range-toggle-btn">
+<span class="material-symbols-outlined text-[18px] text-secondary">date_range</span>
+<span id="range-label">Weekly</span>
+<span class="material-symbols-outlined text-[18px] text-outline">expand_more</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 2. Top Row KPI Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Card 1: Last Night -->
+<div class="p-space-lg rounded-lg bg-surface-container-lowest shadow-sm flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Last Night</span>
+<div class="w-9 h-9 rounded-full bg-secondary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">bedtime</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl font-bold text-on-surface">7h 12m</span>
+</div>
+<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed/60 text-primary font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+<span>+24m vs baseline</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Weekly Average -->
+<div class="p-space-lg rounded-lg bg-surface-container-lowest shadow-sm flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Weekly Average</span>
+<div class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">avg_pace</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl font-bold text-on-surface">6h 48m</span>
+</div>
+<div class="mt-2 flex items-center gap-2">
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 85%;"></div>
+</div>
+<span class="font-label-xs text-label-xs text-outline shrink-0">Target: 8h</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Sleep Quality -->
+<div class="p-space-lg rounded-lg bg-surface-container-lowest shadow-sm flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Sleep Quality</span>
+<div class="w-9 h-9 rounded-full bg-secondary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">hotel_class</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-xl text-metric-xl font-bold text-on-surface">4<span class="text-on-surface-variant font-headline-sm text-headline-sm font-normal">/5</span></span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Restorative</span>
+</div>
+<div class="mt-2 flex items-center gap-1.5">
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3.5 h-3.5 rounded-full bg-surface-container-highest inline-block"></span>
+<span class="ml-1 font-label-xs text-label-xs text-outline">High HRV</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Consistency -->
+<div class="p-space-lg rounded-lg bg-surface-container-lowest shadow-sm flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Consistency</span>
+<div class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">timelapse</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-metric-xl text-metric-xl font-bold text-on-surface">82%</span>
+</div>
+<div class="mt-2 flex items-center gap-1 font-label-xs text-label-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+<span>&lt; 30m bedtime variance</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Main Middle Grid (Log Sleep ~40% vs Sleep Trend ~60%) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Card: Log Sleep (~40% -> 5 cols desktop) -->
+<div class="lg:col-span-5 rounded-lg bg-surface-container-lowest shadow-sm p-space-xl flex flex-col">
+<div class="flex items-start justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Log Sleep</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Record your rest session and subjective quality</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs font-medium">Manual or Auto</span>
+</div>
+<form class="mt-space-lg space-y-space-md" id="sleep-log-form">
+<!-- Date Input -->
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Sleep Date</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-[18px] pointer-events-none">calendar_today</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all" id="log-date" type="text" value="Sep 17, 2026"/>
+</div>
+</div>
+<!-- Times: Bedtime & Wake Time -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Bedtime</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">nights_stay</span>
+<input class="w-full h-11 pl-9 pr-3 rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all" id="log-bedtime" type="text" value="11:15 PM"/>
+</div>
+</div>
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Wake Time</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">wb_sunny</span>
+<input class="w-full h-11 pl-9 pr-3 rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all" id="log-waketime" type="text" value="06:27 AM"/>
+</div>
+</div>
+</div>
+<!-- Auto Calculated Box -->
+<div class="p-3.5 rounded-DEFAULT bg-secondary-fixed/30 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">bed</span>
+</div>
+<div>
+<span class="block font-label-xs text-label-xs text-on-secondary-fixed-variant uppercase tracking-wider font-semibold">Auto-calculated</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary" id="calculated-duration">Duration: 7h 12m</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-xs text-label-xs text-primary font-medium shadow-sm">Verified</span>
+</div>
+<!-- Sleep Quality Selector -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sleep Quality (1 - 5)</label>
+<span class="font-label-xs text-label-xs text-primary font-semibold" id="quality-status-text">4 · Very Restorative</span>
+</div>
+<div class="grid grid-cols-5 gap-2" id="quality-selector">
+<button class="quality-pill h-11 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface hover:bg-surface-container transition-all flex items-center justify-center" data-score="1" type="button">1</button>
+<button class="quality-pill h-11 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface hover:bg-surface-container transition-all flex items-center justify-center" data-score="2" type="button">2</button>
+<button class="quality-pill h-11 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface hover:bg-surface-container transition-all flex items-center justify-center" data-score="3" type="button">3</button>
+<button class="quality-pill h-11 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold transition-all flex items-center justify-center shadow-sm" data-score="4" type="button">4</button>
+<button class="quality-pill h-11 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface hover:bg-surface-container transition-all flex items-center justify-center" data-score="5" type="button">5</button>
+</div>
+</div>
+<!-- Optional Notes -->
+<div class="space-y-1">
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Context &amp; Micro-factors</label>
+<textarea class="w-full p-3 rounded-DEFAULT bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all resize-none" id="sleep-notes" placeholder="Add notes on dreams, caffeine cutoff, room temperature (e.g. 67°F), or sleep interruptions..." rows="2"></textarea>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-11 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-medium flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[0.99] active:scale-[0.97]" id="save-sleep-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Save Sleep</span>
+</button>
+<div class="pt-1 flex items-center justify-center gap-1.5 text-outline font-label-xs text-label-xs">
+<span class="material-symbols-outlined text-[14px]">watch</span>
+<span>Continuously cross-referenced with Apple Health biometrics</span>
+</div>
+</form>
+</div>
+<!-- Right Card: Sleep Trend (~60% -> 7 cols desktop) -->
+<div class="lg:col-span-7 rounded-lg bg-surface-container-lowest shadow-sm p-space-xl flex flex-col justify-between">
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Sleep Trend</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Last 7 days duration vs 8h target benchmark</p>
+</div>
+<div class="flex items-center gap-4 text-outline font-label-xs text-label-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-full bg-primary-container/80 inline-block"></span>
+<span class="text-on-surface-variant font-medium">Sleep Duration</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-0.5 bg-outline inline-block border-t border-dashed border-outline"></span>
+<span>8h Target</span>
+</div>
+</div>
+</div>
+<!-- High-fidelity SVG Smooth Spline Chart -->
+<div class="mt-6 relative w-full overflow-hidden">
+<div class="flex items-center justify-between text-outline font-label-xs text-label-xs mb-1">
+<span>Duration (hrs)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs">Sep 11 – Sep 17</span>
+</div>
+<div class="w-full h-64 relative">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 620 220">
+<defs>
+<lineargradient id="sleepCurveGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#2f5d3a" stop-opacity="0.28"></stop>
+<stop offset="70%" stop-color="#2f5d3a" stop-opacity="0.05"></stop>
+<stop offset="100%" stop-color="#2f5d3a" stop-opacity="0.0"></stop>
+</lineargradient>
+<filter height="140%" id="softGlow" width="140%" x="-20%" y="-20%">
+<fedropshadow dx="0" dy="4" flood-color="#164525" flood-opacity="0.15" stddeviation="4"></fedropshadow>
+</filter>
+</defs>
+<!-- Horizontal Grid Guidelines: 10h, 8h (target), 6h, 4h -->
+<!-- 10h at y=25 -->
+<line stroke="#edeeea" stroke-width="1" x1="40" x2="600" y1="25" y2="25"></line>
+<text fill="#717970" font-family="Inter" font-size="10" text-anchor="end" x="32" y="29">10h</text>
+<!-- 8h at y=75 (Target Benchmark) -->
+<line stroke="#717970" stroke-dasharray="4 4" stroke-width="1.5" x1="40" x2="600" y1="75" y2="75"></line>
+<text fill="#164525" font-family="Inter" font-size="10" font-weight="600" text-anchor="end" x="32" y="79">8h</text>
+<!-- 6h at y=125 -->
+<line stroke="#edeeea" stroke-width="1" x1="40" x2="600" y1="125" y2="125"></line>
+<text fill="#717970" font-family="Inter" font-size="10" text-anchor="end" x="32" y="129">6h</text>
+<!-- 4h at y=175 -->
+<line stroke="#edeeea" stroke-width="1" x1="40" x2="600" y1="175" y2="175"></line>
+<text fill="#717970" font-family="Inter" font-size="10" text-anchor="end" x="32" y="179">4h</text>
+<!-- Target Pill badge at right -->
+<rect fill="#edeeea" height="18" rx="9" width="75" x="525" y="65"></rect>
+<text fill="#414941" font-family="Inter" font-size="9.5" font-weight="600" text-anchor="middle" x="562" y="77">Target: 8h 00m</text>
+<!-- Data Points:
+                   Thu 11: 7.2h -> y=95, x=65
+                   Fri 12: 6.8h -> y=105, x=150
+                   Sat 13: 8.4h -> y=65,  x=235
+                   Sun 14: 7.8h -> y=80,  x=320
+                   Mon 15: 6.5h -> y=112, x=405
+                   Tue 16: 7.0h -> y=100, x=490
+                   Wed 17: 7.2h -> y=95,  x=575
+              -->
+<!-- Area Fill Under Curve -->
+<path d="M 65 95 C 105 102, 115 105, 150 105 C 190 105, 195 65, 235 65 C 275 65, 280 80, 320 80 C 360 80, 370 112, 405 112 C 445 112, 455 100, 490 100 C 530 100, 540 95, 575 95 L 575 200 L 65 200 Z" fill="url(#sleepCurveGradient)"></path>
+<!-- Main Spline Stroke -->
+<path d="M 65 95 C 105 102, 115 105, 150 105 C 190 105, 195 65, 235 65 C 275 65, 280 80, 320 80 C 360 80, 370 112, 405 112 C 445 112, 455 100, 490 100 C 530 100, 540 95, 575 95" fill="none" filter="url(#softGlow)" stroke="#2f5d3a" stroke-linecap="round" stroke-width="3"></path>
+<!-- Data Point Nodes -->
+<!-- Thu -->
+<circle cx="65" cy="95" fill="#ffffff" r="4" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#717970" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle" x="65" y="85">7.2h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="65" y="215">Thu 11</text>
+<!-- Fri -->
+<circle cx="150" cy="105" fill="#ffffff" r="4" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#717970" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle" x="150" y="95">6.8h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="150" y="215">Fri 12</text>
+<!-- Sat -->
+<circle cx="235" cy="65" fill="#ffffff" r="4.5" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#164525" font-family="Inter" font-size="10.5" font-weight="600" text-anchor="middle" x="235" y="55">8.4h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="235" y="215">Sat 13</text>
+<!-- Sun -->
+<circle cx="320" cy="80" fill="#ffffff" r="4" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#717970" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle" x="320" y="70">7.8h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="320" y="215">Sun 14</text>
+<!-- Mon -->
+<circle cx="405" cy="112" fill="#ffffff" r="4" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#717970" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle" x="405" y="102">6.5h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="405" y="215">Mon 15</text>
+<!-- Tue -->
+<circle cx="490" cy="100" fill="#ffffff" r="4" stroke="#2f5d3a" stroke-width="2.5"></circle>
+<text fill="#717970" font-family="Inter" font-size="10" font-weight="500" text-anchor="middle" x="490" y="90">7.0h</text>
+<text fill="#717970" font-family="Inter" font-size="11" text-anchor="middle" x="490" y="215">Tue 16</text>
+<!-- Wed (Today - Active Highlighted) -->
+<line opacity="0.6" stroke="#2f5d3a" stroke-dasharray="2 3" stroke-width="1.2" x1="575" x2="575" y1="35" y2="195"></line>
+<circle cx="575" cy="95" fill="#2f5d3a" r="7"></circle>
+<circle cx="575" cy="95" fill="#ffffff" r="3.5"></circle>
+<!-- Tooltip callout above Today node -->
+<g transform="translate(525, 20)">
+<rect fill="#164525" height="24" rx="12" width="90" x="0" y="0"></rect>
+<text fill="#ffffff" font-family="Inter" font-size="11" font-weight="600" text-anchor="middle" x="45" y="16">Today · 7h 12m</text>
+</g>
+<text fill="#164525" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle" x="575" y="215">Wed 17</text>
+</svg>
+</div>
+</div>
+</div>
+<!-- Bottom Summary Metric Chips -->
+<div class="mt-6 pt-4 border-t-0 grid grid-cols-1 sm:grid-cols-3 gap-space-sm bg-surface-container-low/70 p-space-md rounded-DEFAULT">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+</div>
+<div>
+<span class="block font-label-xs text-label-xs text-outline font-medium">Deep Sleep Avg</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">1h 45m</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shadow-sm">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</div>
+<div>
+<span class="block font-label-xs text-label-xs text-outline font-medium">REM Sleep Avg</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">1h 55m</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary-container shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<div>
+<span class="block font-label-xs text-label-xs text-outline font-medium">Resting HR</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">52 <span class="font-body-sm text-body-sm text-outline font-normal">bpm</span></span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Bottom Card: Sleep History Table -->
+<section class="rounded-lg bg-surface-container-lowest shadow-sm p-space-xl flex flex-col space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Sleep History</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Verified circadian logs and wearable telemetry records</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">filter_list</span>
+<input class="h-9 pl-9 pr-3 rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest transition-all w-44" id="history-search" placeholder="Filter records..." type="text"/>
+</div>
+<button class="h-9 px-3.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-xs text-label-xs flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export</span>
+</button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto -mx-space-xl px-space-xl">
+<table class="w-full text-left border-collapse min-w-[700px]">
+<thead>
+<tr class="bg-surface-container-low/50 text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 rounded-l-full">Date</th>
+<th class="py-3 px-4">Bedtime</th>
+<th class="py-3 px-4">Wake Time</th>
+<th class="py-3 px-4">Duration</th>
+<th class="py-3 px-4">Quality Score</th>
+<th class="py-3 px-4 text-right rounded-r-full">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-transparent font-body-md text-body-md text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-3.5 px-4 font-label-md text-label-md font-semibold text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+              Wed, Sep 17
+            </td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">11:15 PM</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">06:27 AM</td>
+<td class="py-3.5 px-4 font-semibold text-primary">7h 12m</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-xs text-label-xs font-semibold">Optimal</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button aria-label="Edit record" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button aria-label="Delete record" class="w-8 h-8 rounded-full hover:bg-error-container hover:text-error flex items-center justify-center text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-3.5 px-4 font-label-md text-label-md font-semibold text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+              Tue, Sep 16
+            </td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">11:40 PM</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">06:45 AM</td>
+<td class="py-3.5 px-4 font-semibold text-primary">7h 05m</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs font-semibold">Restorative</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button aria-label="Edit record" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button aria-label="Delete record" class="w-8 h-8 rounded-full hover:bg-error-container hover:text-error flex items-center justify-center text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-3.5 px-4 font-label-md text-label-md font-semibold text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+              Mon, Sep 15
+            </td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">10:50 PM</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">07:15 AM</td>
+<td class="py-3.5 px-4 font-semibold text-primary">8h 25m</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-xs text-label-xs font-semibold">Deep Rest</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button aria-label="Edit record" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button aria-label="Delete record" class="w-8 h-8 rounded-full hover:bg-error-container hover:text-error flex items-center justify-center text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-3.5 px-4 font-label-md text-label-md font-semibold text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+              Sun, Sep 14
+            </td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">12:05 AM</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">08:20 AM</td>
+<td class="py-3.5 px-4 font-semibold text-primary">8h 15m</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs font-semibold">Moderate</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button aria-label="Edit record" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button aria-label="Delete record" class="w-8 h-8 rounded-full hover:bg-error-container hover:text-error flex items-center justify-center text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors group">
+<td class="py-3.5 px-4 font-label-md text-label-md font-semibold text-on-surface flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+              Sat, Sep 13
+            </td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">11:10 PM</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-label-sm text-label-sm">06:30 AM</td>
+<td class="py-3.5 px-4 font-semibold text-primary">7h 20m</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-xs text-label-xs font-semibold">Restorative</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button aria-label="Edit record" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button aria-label="Delete record" class="w-8 h-8 rounded-full hover:bg-error-container hover:text-error flex items-center justify-center text-outline transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination / Summary row -->
+<div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-outline font-label-sm text-label-sm">
+<span>Showing 5 of 30 records</span>
+<div class="inline-flex items-center gap-2">
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-sm text-label-sm transition-colors flex items-center gap-1" disabled="">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+<span>Previous</span>
+</button>
+<div class="flex items-center gap-1">
+<span class="w-7 h-7 rounded-full bg-primary-container text-on-primary font-label-xs text-label-xs flex items-center justify-center font-bold">1</span>
+<span class="w-7 h-7 rounded-full hover:bg-surface-container text-on-surface-variant font-label-xs text-label-xs flex items-center justify-center cursor-pointer">2</span>
+<span class="w-7 h-7 rounded-full hover:bg-surface-container text-on-surface-variant font-label-xs text-label-xs flex items-center justify-center cursor-pointer">3</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-sm text-label-sm transition-colors flex items-center gap-1">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Floating 'Ask AI Coach' bottom trigger matching VitalSync brand -->
+<div class="fixed bottom-6 right-8 z-40">
+<button class="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary shadow-xl hover:scale-105 active:scale-95 transition-all" id="ai-coach-fab">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+</div>
+<span class="font-label-md text-label-md font-semibold tracking-wide">Ask AI Coach</span>
+<span class="w-2 h-2 rounded-full bg-primary-fixed animate-ping"></span>
+</button>
+</div>
+<script>
+    // Quality Button Selector Interaction
+    const qualityPills = document.querySelectorAll('.quality-pill');
+    const qualityStatusText = document.getElementById('quality-status-text');
+    const qualityLabels = {
+      '1': '1 · Poor / Fragmented',
+      '2': '2 · Restless',
+      '3': '3 · Average',
+      '4': '4 · Very Restorative',
+      '5': '5 · Exceptional Deep Rest'
+    };
+
+    qualityPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        qualityPills.forEach(p => {
+          p.className = 'quality-pill h-11 rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface hover:bg-surface-container transition-all flex items-center justify-center';
+        });
+        pill.className = 'quality-pill h-11 rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-bold transition-all flex items-center justify-center shadow-sm';
+        const score = pill.getAttribute('data-score');
+        if (qualityStatusText && qualityLabels[score]) {
+          qualityStatusText.textContent = qualityLabels[score];
+        }
+      });
+    });
+
+    // Auto Duration Calculation mock
+    const bedtimeInput = document.getElementById('log-bedtime');
+    const waketimeInput = document.getElementById('log-waketime');
+    const durationDisplay = document.getElementById('calculated-duration');
+
+    function updateDurationMock() {
+      if (durationDisplay) {
+        durationDisplay.textContent = 'Duration: 7h 12m';
+      }
+    }
+    bedtimeInput?.addEventListener('input', updateDurationMock);
+    waketimeInput?.addEventListener('input', updateDurationMock);
+
+    // Save Sleep Button feedback
+    const saveBtn = document.getElementById('save-sleep-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">done_all</span><span>Logged Successfully!</span>';
+        saveBtn.classList.remove('bg-primary-container');
+        saveBtn.classList.add('bg-primary');
+        setTimeout(() => {
+          saveBtn.innerHTML = originalHtml;
+          saveBtn.classList.remove('bg-primary');
+          saveBtn.classList.add('bg-primary-container');
+        }, 2200);
+      });
+    }
+
+    // AI Coach FAB trigger toast
+    const aiFab = document.getElementById('ai-coach-fab');
+    if (aiFab) {
+      aiFab.addEventListener('click', () => {
+        aiFab.classList.add('ring-4', 'ring-secondary-fixed');
+        setTimeout(() => {
+          aiFab.classList.remove('ring-4', 'ring-secondary-fixed');
+        }, 1200);
+      });
+    }
+  </script>
+</div></div></main><footer class="w-full bg-surface-container-low mt-space-2xl"><div class="max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left"><p class="font-body-sm text-body-sm text-on-surface-variant tracking-normal">© 2026 VitalSync Health. All physiological data is encrypted and HIPAA-compliant.</p><div class="flex flex-wrap items-center justify-center gap-space-lg"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="privacy-protocol" href="#">Privacy Protocol</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="device-integration" href="#">Device Integration</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="api-diagnostics" href="#">API Diagnostics</a></div></div></footer></body></html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VitalSync - Register</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              DEFAULT: '#2F5D3A',
+              hover: '#244b2e',
+              light: '#eef4ef',
+              dark: '#1e3d26',
+            },
+            surface: {
+              DEFAULT: '#F8FAF7',
+              container: '#EDF1EC',
+              card: '#FFFFFF',
+            },
+            sage: {
+              50: '#F4F7F4',
+              100: '#E6ECE5',
+              200: '#CDDBCD',
+              300: '#A7BFA7',
+              400: '#7E9F7E',
+              500: '#5B805C',
+              600: '#436845',
+              700: '#2F5D3A',
+              800: '#22462A',
+              900: '#152C1A',
+            },
+            danger: {
+              DEFAULT: '#DC2626',
+              surface: '#FEF2F2',
+              border: '#F87171',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: #F8FAF7;
+      color: #1A241D;
+    }
+    .custom-gradient {
+      background: radial-gradient(circle at 20% 20%, rgba(205, 219, 205, 0.35) 0%, transparent 60%),
+                  radial-gradient(circle at 80% 80%, rgba(30, 61, 38, 0.85) 0%, transparent 70%),
+                  linear-gradient(155deg, #3A6D47 0%, #22482C 55%, #162F1D 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .grid-pattern {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-0 m-0 overflow-x-hidden selection:bg-primary-light selection:text-primary">
+<!-- Fullscreen Main Container -->
+<main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-surface">
+<!-- LEFT PANEL: Brand Narrative & Anatomical/Bio Visuals (5 or 6 cols) -->
+<section class="lg:col-span-5 xl:col-span-6 relative flex flex-col justify-between p-8 sm:p-12 lg:p-16 custom-gradient text-white overflow-hidden shadow-2xl z-10">
+<!-- Ambient Grid & Glow Elements -->
+<div class="absolute inset-0 grid-pattern pointer-events-none opacity-60"></div>
+<div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-10 right-0 w-80 h-80 rounded-full bg-emerald-600/30 blur-3xl pointer-events-none"></div>
+<!-- Top Brand Logo -->
+<header class="relative z-10 flex items-center gap-3">
+<div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg transition-transform hover:scale-105">
+<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+<path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.28"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
+            VitalSync
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">AI</span>
+</span>
+<span class="text-[11px] font-medium tracking-wider uppercase text-emerald-200/75">Clinical Physiological Intelligence</span>
+</div>
+</header>
+<!-- Center Hero Graphic & Value Proposition -->
+<div class="relative z-10 my-auto py-10 flex flex-col items-start max-w-xl">
+<!-- Eyebrow Pill -->
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-card text-emerald-100 text-xs font-semibold tracking-wide mb-6">
+<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Integrated Bio-Sensing &amp; Autonomous Coaching
+        </div>
+<h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-5">
+          Your health,<br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-green-100 to-white">understood.</span>
+</h1>
+<p class="text-emerald-100/85 text-base sm:text-lg leading-relaxed font-normal mb-8 max-w-md">
+          Continuous biometric telemetry, real-time metabolic pacing, and hyper-personalized AI recovery insights engineered for longevity.
+        </p>
+<!-- Subtle Anatomy & Biometric Telemetry Graphic Illustration -->
+<div class="w-full relative glass-card rounded-3xl p-6 border border-white/15 overflow-hidden shadow-2xl">
+<!-- Wireframe Grid Background inside Card -->
+<div class="absolute inset-0 bg-gradient-to-br from-white/[0.04] to-transparent pointer-events-none"></div>
+<div class="flex items-center justify-between gap-4 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-emerald-400/20 flex items-center justify-center text-emerald-300">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div>
+<div class="text-xs font-semibold text-white">Full-Body Bio-Map</div>
+<div class="text-[11px] text-emerald-200/70">Autonomous Nervous System &amp; Musculoskeletal Load</div>
+</div>
+</div>
+<span class="text-[11px] font-mono font-medium px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">98.4% Sync</span>
+</div>
+<!-- Anatomical Silhouette Placeholder with Telemetry Nodes -->
+<div class="relative w-full h-44 rounded-2xl bg-black/20 border border-white/10 flex items-center justify-center overflow-hidden">
+<!-- Soft radial aura around figure -->
+<div class="absolute w-36 h-36 rounded-full bg-emerald-500/20 blur-2xl"></div>
+<!-- Stylized Minimalist Anatomical Silhouette Graphic -->
+<svg class="h-40 w-auto opacity-75 text-emerald-200" fill="none" stroke="currentColor" viewbox="0 0 200 300">
+<!-- Head -->
+<circle class="text-emerald-300" cx="100" cy="35" r="18" stroke-width="2.5"></circle>
+<!-- Neck & Traps -->
+<path d="M92 53v10M108 53v10M78 68c8-5 16-6 22-6s14 1 22 6" stroke-width="2"></path>
+<!-- Torso / Core -->
+<path d="M78 68l-8 45 10 32 10 25h20l10-25 10-32-8-45" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<!-- Spine & Rib lines -->
+<line opacity="0.6" stroke-dasharray="3 3" stroke-width="1.5" x1="100" x2="100" y1="62" y2="165"></line>
+<path d="M86 85c8 4 20 4 28 0M84 102c9 4 23 4 32 0M86 119c8 3 20 3 28 0" opacity="0.5" stroke-width="1.2"></path>
+<!-- Arms -->
+<path d="M70 70l-22 36-12 40" stroke-linecap="round" stroke-width="2.2"></path>
+<path d="M130 70l22 36 12 40" stroke-linecap="round" stroke-width="2.2"></path>
+<!-- Legs -->
+<path d="M90 170l-8 55-8 55" stroke-linecap="round" stroke-width="2.2"></path>
+<path d="M110 170l8 55 8 55" stroke-linecap="round" stroke-width="2.2"></path>
+</svg>
+<!-- Floating Sensor Nodes with Pulses -->
+<!-- Chest Node (Heart Rate) -->
+<div class="absolute top-12 left-[48%] -translate-x-1/2 flex items-center gap-1.5 group cursor-default">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500 border border-white"></span>
+</span>
+<div class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md border border-white/20 text-[10px] text-white font-mono flex items-center gap-1 shadow-sm">
+<span class="text-rose-400 font-bold">♥</span> 64 bpm
+              </div>
+</div>
+<!-- Recovery Core Node -->
+<div class="absolute top-24 right-8 flex items-center gap-1.5">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+</span>
+<div class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md border border-white/20 text-[10px] text-emerald-200 font-mono shadow-sm">
+                Recovery 94%
+              </div>
+</div>
+<!-- Muscular Load Node -->
+<div class="absolute bottom-6 left-6 flex items-center gap-1.5">
+<span class="relative flex h-2.5 w-2.5">
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400"></span>
+</span>
+<div class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md border border-white/20 text-[10px] text-amber-200 font-mono shadow-sm">
+                Hydration Optimal
+              </div>
+</div>
+</div>
+<!-- Bottom Micro-metric Bar -->
+<div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-emerald-100/80">
+<span class="flex items-center gap-1.5 font-medium">
+<svg class="w-3.5 h-3.5 text-emerald-300" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path>
+</svg>
+              Encrypted Telemetry Engine
+            </span>
+<span class="font-mono text-[11px] text-emerald-300">v2.4.9 ACTIVE</span>
+</div>
+</div>
+</div>
+<!-- Left Bottom Compliance Footer -->
+<footer class="relative z-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-emerald-200/70">
+<span>© 2026 VitalSync Health Inc.</span>
+<div class="flex items-center gap-4">
+<span class="hover:text-white transition-colors cursor-pointer">HIPAA Compliant</span>
+<span class="w-1 h-1 rounded-full bg-emerald-400/40"></span>
+<span class="hover:text-white transition-colors cursor-pointer">End-to-End Encrypted</span>
+</div>
+</footer>
+</section>
+<!-- RIGHT PANEL: Centered Login Form Card -->
+<section class="lg:col-span-7 xl:col-span-6 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-20 relative bg-surface min-h-[640px]">
+<!-- Subtle Background Accents -->
+<div class="absolute top-10 right-10 w-72 h-72 bg-emerald-100/50 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-10 left-10 w-64 h-64 bg-emerald-50/60 rounded-full blur-2xl pointer-events-none"></div>
+<!-- Main Login Container Card -->
+<div class="w-full max-w-[460px] bg-white rounded-[28px] p-7 sm:p-9 shadow-[0_12px_40px_rgba(26,36,29,0.06)] border border-[#E6ECE5] relative z-10 max-h-[88vh] overflow-y-auto pr-2">
+<!-- Header Badge & Titles -->
+<div class="mb-6">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-primary text-xs font-semibold mb-3 border border-emerald-100">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm-1 9a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1zm0-5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" fill-rule="evenodd"></path>
+</svg>
+      Biometric Registration
+    </div>
+<h2 class="text-3xl font-extrabold text-[#152C1A] tracking-tight mb-1.5">Create your account</h2>
+<p class="text-sm text-stone-500 font-medium">Start tracking in under a minute</p>
+</div>
+<!-- 2-Step Progress Indicator -->
+<div class="mb-7 bg-emerald-50/60 rounded-2xl p-3 border border-emerald-100 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold shadow-sm">
+        1
+      </div>
+<div>
+<div class="text-xs font-bold text-[#152C1A] leading-tight">Account</div>
+<div class="text-[10px] text-stone-500 font-medium">Credentials</div>
+</div>
+</div>
+<div class="flex-1 mx-3 h-0.5 bg-emerald-200"></div>
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold shadow-sm">
+        2
+      </div>
+<div>
+<div class="text-xs font-bold text-[#152C1A] leading-tight">Body Profile</div>
+<div class="text-[10px] text-stone-500 font-medium">Baseline Sync</div>
+</div>
+</div>
+</div>
+<!-- Registration Form -->
+<form class="space-y-6" onsubmit="event.preventDefault();">
+<!-- STEP 1: ACCOUNT CREDENTIALS -->
+<div class="space-y-4">
+<div class="flex items-center gap-2 pb-1 border-b border-stone-100">
+<span class="text-xs font-bold uppercase tracking-wider text-primary">1. Account Credentials</span>
+</div>
+<!-- Full Name -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="fullname">Full Name</label>
+<div class="relative rounded-2xl shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="block w-full pl-11 pr-4 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all placeholder-stone-400" id="fullname" name="fullname" placeholder="e.g. Asif Rahman" type="text" value="Asif Rahman"/>
+</div>
+</div>
+<!-- Email Address (Normal valid state) -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="email">Email Address</label>
+<div class="relative rounded-2xl shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="block w-full pl-11 pr-4 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all placeholder-stone-400" id="email" name="email" placeholder="name@example.com" type="email" value="asif.wellness@domain.com"/>
+</div>
+</div>
+<!-- Password with strength bar -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700" for="password">Password</label>
+<span class="text-[11px] text-stone-400 font-medium">Strong</span>
+</div>
+<div class="relative rounded-2xl shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input class="block w-full pl-11 pr-12 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all placeholder-stone-400" id="password" name="password" placeholder="Create password" type="password" value="••••••••••••"/>
+<button class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-stone-600 focus:outline-none transition-colors" title="Toggle password visibility" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+<!-- Password strength bar (3/4 active green) -->
+<div class="grid grid-cols-4 gap-1.5 mt-2">
+<div class="h-1.5 rounded-full bg-primary"></div>
+<div class="h-1.5 rounded-full bg-primary"></div>
+<div class="h-1.5 rounded-full bg-primary"></div>
+<div class="h-1.5 rounded-full bg-stone-200"></div>
+</div>
+<p class="mt-1.5 text-[11px] text-stone-500 font-medium">Min 8 characters, 1 uppercase, 1 number, 1 special character</p>
+</div>
+<!-- Confirm Password (Error state as requested) -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700" for="confirm-password">Confirm Password</label>
+<span class="text-[11px] font-semibold text-danger flex items-center gap-1">
+<svg class="w-3 h-3" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path>
+</svg>
+            Mismatch
+          </span>
+</div>
+<div class="relative rounded-2xl shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-danger/80">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24">
+<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<input aria-describedby="confirm-password-error" aria-invalid="true" class="block w-full pl-11 pr-10 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-red-50/40 border-2 border-danger focus:ring-4 focus:ring-red-100 focus:border-danger focus:outline-none transition-all placeholder-stone-400" id="confirm-password" name="confirm-password" placeholder="Confirm password" type="password" value="••••••••"/>
+<div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-danger">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<p class="mt-1.5 text-xs font-semibold text-danger flex items-center gap-1.5" id="confirm-password-error">
+<svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+          Passwords do not match
+        </p>
+</div>
+</div>
+<!-- STEP 2: BODY PROFILE & BASELINE -->
+<div class="space-y-4 pt-1">
+<div class="flex items-center gap-2 pb-1 border-b border-stone-100">
+<span class="text-xs font-bold uppercase tracking-wider text-primary">2. Body Profile &amp; Baseline</span>
+</div>
+<!-- Age and Gender side-by-side -->
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="age">Age</label>
+<input class="block w-full px-3.5 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all" id="age" name="age" placeholder="29" type="number" value="29"/>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="gender">Gender</label>
+<select class="block w-full px-3.5 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all cursor-pointer" id="gender" name="gender">
+<option selected="" value="male">Male</option>
+<option value="female">Female</option>
+<option value="other">Other</option>
+<option value="prefer_not_to_say">Prefer not to say</option>
+</select>
+</div>
+</div>
+<!-- Height and Weight side-by-side -->
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="height">Height</label>
+<input class="block w-full px-3.5 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all" id="height" name="height" placeholder="178 cm" type="text" value="178 cm"/>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5" for="weight">Weight</label>
+<input class="block w-full px-3.5 py-3 rounded-2xl text-stone-900 text-sm font-medium bg-[#F8FAF7] border border-[#D9DFD8] focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-primary focus:outline-none transition-all" id="weight" name="weight" placeholder="71.5 kg" type="text" value="71.5 kg"/>
+</div>
+</div>
+<!-- Fitness Goal selector (4 pills in 2x2 grid) -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">Fitness Goal</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 px-3 rounded-xl border border-stone-200 text-stone-700 bg-white hover:bg-stone-50 text-xs font-semibold transition-all text-center" type="button">
+            Lose Weight
+          </button>
+<button class="py-2 px-3 rounded-xl border border-stone-200 text-stone-700 bg-white hover:bg-stone-50 text-xs font-semibold transition-all text-center" type="button">
+            Maintain
+          </button>
+<button class="py-2 px-3 rounded-xl bg-primary text-white border border-primary shadow-sm text-xs font-semibold transition-all text-center flex items-center justify-center gap-1.5" type="button">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path>
+</svg>
+            Gain Muscle
+          </button>
+<button class="py-2 px-3 rounded-xl border border-stone-200 text-stone-700 bg-white hover:bg-stone-50 text-xs font-semibold transition-all text-center" type="button">
+            General Fitness
+          </button>
+</div>
+</div>
+</div>
+<!-- SUBMIT CTA BUTTON -->
+<div class="pt-2">
+<button class="w-full py-4 px-6 rounded-2xl bg-primary hover:bg-primary-hover active:bg-primary-dark text-white font-bold text-sm tracking-wide shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-[0.99] transition-all flex items-center justify-center gap-2" type="submit">
+<span>Create Account</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</form>
+<!-- FOOTER TEXT: Log In Link -->
+<div class="text-center pt-5 mt-6 border-t border-stone-100">
+<p class="text-xs text-stone-500 font-medium">
+      Already have an account? 
+      <a class="text-primary font-bold hover:text-primary-hover hover:underline ml-1 transition-colors" href="#">Log in</a>
+</p>
+</div>
+</div>
+<!-- Micro security note at bottom right -->
+<div class="mt-6 flex items-center gap-2 text-[11px] text-stone-400">
+<svg class="w-3.5 h-3.5 text-primary" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path>
+</svg>
+<span>256-bit TLS encrypted authentication channel</span>
+</div>
+</section>
+</main>
+</body>
+</html>

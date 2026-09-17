@@ -1,0 +1,185 @@
+import { Link } from 'react-router-dom';
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from 'recharts';
+import { ChevronRight, Droplet, Dumbbell, Scale } from 'lucide-react';
+import { getDashboard } from '../api/dashboardApi.js';
+import { useFetch } from '../hooks/useFetch.js';
+import { useAuth } from '../hooks/useAuth.js';
+import { Button, Card, Loader } from '../components/ui/index.js';
+import BodyFigure from '../components/BodyFigure.jsx';
+import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+
+function CardLink({ to, children }) {
+  return (
+    <Link to={to} className="flex items-center gap-1 text-label-sm text-accent hover:underline">
+      {children} <ChevronRight size={14} />
+    </Link>
+  );
+}
+
+function StatTile({ to, icon: Icon, label, value, unit }) {
+  const inner = (
+    <div className="rounded-card bg-sage-mist/60 p-4">
+      <div className="mb-2 flex items-center gap-2 text-muted">
+        <Icon size={16} className="text-accent" />
+        <span className="text-label-sm">{label}</span>
+      </div>
+      <p className="tnum font-display text-headline-sm text-ink">
+        {value}
+        {unit && <span className="ml-1 text-body-sm text-muted">{unit}</span>}
+      </p>
+    </div>
+  );
+  return to ? (
+    <Link to={to} className="block transition-transform hover:-translate-y-0.5">
+      {inner}
+    </Link>
+  ) : (
+    inner
+  );
+}
+
+export default function Dashboard() {
+  const { user } = useAuth();
+  const { data, loading, error, refetch } = useFetch(getDashboard, []);
+  const firstName = user?.name?.split(' ')[0] || 'there';
+
+  if (loading) return <Loader block label="Loading your dashboard…" />;
+  if (error) {
+    return (
+      <Card className="mx-auto mt-10 max-w-md text-center">
+        <p className="mb-3 text-body-md text-danger">Couldn’t load your dashboard.</p>
+        <Button onClick={refetch}>Retry</Button>
+      </Card>
+    );
+  }
+
+  const { nutrition, healthStats, steps, activity, progress, badges, upcoming } = data;
+  const stepPct = Math.min(100, Math.round((steps.value / steps.goal) * 100));
+
+  return (
+    <div className="space-y-gutter">
+      <header>
+        <h1 className="font-display text-headline-lg text-ink">Welcome back, {firstName}!</h1>
+        <p className="text-body-md text-muted">Today’s health overview</p>
+      </header>
+
+      <div className="grid gap-gutter lg:grid-cols-3">
+        {/* Left column */}
+        <div className="space-y-gutter">
+          <Card title="Nutrition Balance" action={<CardLink to="/meals">Today</CardLink>}>
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="tnum font-display text-metric-xl text-ink">
+                  {nutrition.consumed.toLocaleString()}
+                </p>
+                <p className="text-body-sm text-muted">kcal consumed</p>
+              </div>
+              <span className="rounded-full bg-sage-soft px-3 py-1 text-label-sm text-accent">
+                {nutrition.remaining} left
+              </span>
+            </div>
+            <div className="mt-4 h-24">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={nutrition.bars} barCategoryGap={3}>
+                  <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} />
+                  <Bar dataKey="value" fill={CHART.green} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <Card title="Health Stats" action={<span className="text-label-sm text-muted">Today</span>}>
+            <div className="grid grid-cols-3 gap-3">
+              <StatTile to="/water" icon={Droplet} label="Water" value={healthStats.water.value} unit={healthStats.water.unit} />
+              <StatTile icon={Dumbbell} label="Burned" value={healthStats.caloriesBurned.value} unit={healthStats.caloriesBurned.unit} />
+              <StatTile to="/weight" icon={Scale} label="Weight" value={healthStats.weight.value} unit={healthStats.weight.unit} />
+            </div>
+          </Card>
+
+          <Card title="Steps Tracker">
+            <p className="tnum font-display text-metric-xl text-ink">{steps.value.toLocaleString()}</p>
+            <p className="text-body-sm text-muted">of {steps.goal.toLocaleString()} steps</p>
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-sage-mist">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${stepPct}%` }} />
+            </div>
+          </Card>
+        </div>
+
+        {/* Center: body figure + progress */}
+        <div className="space-y-gutter">
+          <Card title="Body Overview">
+            <BodyFigure metrics={badges} />
+          </Card>
+
+          <Card title="Progress Statistics" action={<CardLink to="/goals">Goals</CardLink>}>
+            <div className="flex items-center gap-4">
+              <p className="tnum font-display text-metric-xl text-primary">{progress.percent}%</p>
+              <p className="text-body-sm text-muted">of your weekly plan completed</p>
+            </div>
+            <div className="mt-4 flex gap-2">
+              {Array.from({ length: 7 }, (_, i) => (
+                <span
+                  key={i}
+                  className={`h-3 w-3 rounded-full ${
+                    i < Math.round((progress.percent / 100) * 7) ? 'bg-primary' : 'bg-sage-mist'
+                  }`}
+                />
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        {/* Right column */}
+        <div className="space-y-gutter">
+          <Card title="Today’s Activity" action={<span className="text-label-sm text-muted">This week</span>}>
+            <div className="h-40">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={activity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="act" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={CHART.green} stopOpacity={0.35} />
+                      <stop offset="100%" stopColor={CHART.green} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} min`, 'Active']} />
+                  <Area type="monotone" dataKey="value" stroke={CHART.green} strokeWidth={2.5} fill="url(#act)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <Card
+            title="Upcoming Workouts"
+            action={<CardLink to="/workouts">View all</CardLink>}
+          >
+            <ul className="divide-y divide-ink/[0.06]">
+              {upcoming.map((w) => (
+                <li key={w.id} className="flex items-center justify-between py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-sage-mist text-accent">
+                      <Dumbbell size={16} />
+                    </span>
+                    <div>
+                      <p className="text-label-md text-ink">{w.name}</p>
+                      <p className="text-body-sm text-muted">{w.when}</p>
+                    </div>
+                  </div>
+                  <span className="tnum text-body-sm text-muted">{w.time}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

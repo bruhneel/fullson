@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-surface-variant":"#414941","surface-tint":"#3a6844","primary-container":"#2f5d3a","on-surface":"#1a1c1a","on-tertiary-container":"#becbc0","on-secondary-fixed-variant":"#2d4e3a","secondary-fixed-dim":"#aacfb5","secondary":"#446650","surface-container":"#edeeea","outline-variant":"#c1c9be","primary":"#164525","on-background":"#1a1c1a","on-primary":"#ffffff","outline":"#717970","primary-fixed":"#bbefc1","inverse-primary":"#a0d3a7","error":"#ba1a1a","surface-container-low":"#f3f4f0","inverse-on-surface":"#f0f1ed","surface-bright":"#f9faf6","surface-dim":"#d9dad6","on-secondary":"#ffffff","on-secondary-container":"#4a6c56","on-tertiary-fixed":"#131e17","on-tertiary-fixed-variant":"#3e4a42","tertiary-fixed":"#d9e6db","tertiary-container":"#4a564e","error-container":"#ffdad6","surface-variant":"#e2e3df","surface-container-lowest":"#ffffff","tertiary":"#333f37","surface-container-highest":"#e2e3df","secondary-container":"#c6ecd0","inverse-surface":"#2e312f","secondary-fixed":"#c6ecd0","on-primary-container":"#a1d4a8","surface":"#f9faf6","on-tertiary":"#ffffff","background":"#f9faf6","on-secondary-fixed":"#002111","surface-container-high":"#e8e9e4","on-primary-fixed":"#00210b","on-error":"#ffffff","tertiary-fixed-dim":"#bdcabf","on-primary-fixed-variant":"#22502e","on-error-container":"#93000a","primary-fixed-dim":"#a0d3a7"},borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},spacing:{"gutter":"1.5rem","space-xl":"2rem","margin-mobile":"1rem","margin":"2rem","space-xs":"0.25rem","space-2xl":"3rem","gutter-sm":"1rem","space-md":"1rem","space-sm":"0.5rem","space-lg":"1.5rem"},fontFamily:{"label-xs":["Inter"],"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Manrope"],"headline-lg-mobile":["Manrope"],"label-sm":["Inter"],"body-sm":["Inter"],"display":["Manrope"],"headline-md":["Manrope"],"metric-xl":["Manrope"],"body-md":["Inter"],"headline-sm":["Manrope"]},fontSize:{"label-xs":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0em","fontWeight":"400"}],"display":["44px",{"lineHeight":"52px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"metric-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 w-full px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm shrink-0"><div class="w-10 h-10 rounded-DEFAULT bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span></div><span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">VitalSync</span></div><nav class="hidden xl:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-full shadow-[0_2px_10px_rgba(22,69,37,0.03)]" data-active-classes="bg-primary-container text-on-primary font-label-md text-label-md"><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="overview" href="#">Overview</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="workouts" href="#">Workouts</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="nutrition" href="#">Nutrition</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="sleep" href="#">Sleep</a><a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="analytics" href="#">Analytics</a><a aria-current="page" class="px-space-md py-space-sm rounded-full transition-all bg-primary-container text-on-primary font-label-md text-label-md" data-path="ai-coach" href="#">AI Coach</a></nav><div class="flex items-center gap-space-sm shrink-0"><div class="relative hidden md:flex items-center"><span class="material-symbols-outlined absolute left-space-md text-outline text-[20px] pointer-events-none">search</span><input class="h-11 pl-10 pr-space-md rounded-full bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 transition-all w-48 lg:w-60" placeholder="Search activities..." type="text"/></div><button aria-label="Settings" class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">settings</span></button><button aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center shadow-sm"><span class="font-label-xs text-label-xs font-bold text-on-secondary-fixed">RF</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-200px)]"><div class="max-w-7xl mx-auto px-margin py-space-xl"><div class="flex flex-col w-full">
+<!-- Interactive Header Script for Nav Pill State & Local Interactions -->
+<script>
+    // Ensure "Workouts" nav pill is visibly active in the global shell
+    document.addEventListener('DOMContentLoaded', () => {
+      const navLinks = document.querySelectorAll('header nav a');
+      navLinks.forEach(link => {
+        if (link.getAttribute('data-path') === 'workouts' || link.textContent.trim() === 'Workouts') {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md bg-primary-container text-on-primary font-semibold shadow-sm transition-all';
+        } else {
+          link.className = 'px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all';
+        }
+      });
+    });
+  </script>
+<!-- Page Header / Contextual Overview -->
+<header class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pb-space-lg">
+<div class="space-y-space-xs max-w-2xl">
+<div class="flex items-center gap-space-xs text-primary font-label-xs uppercase tracking-wider">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        Telemetry Synchronized
+      </div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Log &amp; Track Workouts</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Record new training sessions, monitor exertion metrics, and review your historical training logs.</p>
+</div>
+<!-- Quick Telemetry & Status Badges -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-lowest shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant leading-none">Weekly Target</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">4 of 5 Completed</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-lowest shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">sync_saved_locally</span>
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant leading-none">Garmin &amp; Apple Health</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Synced 12m ago</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Bi-Column Dashboard -->
+<main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- LEFT COLUMN: Log New Workout Form (5 Cols on large screens) -->
+<section class="lg:col-span-5 bg-surface-container-lowest rounded-lg p-space-lg shadow-sm flex flex-col gap-space-lg">
+<!-- Card Title & Reset Action -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">fitness_center</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Session Details</h2>
+<p class="font-label-xs text-label-xs text-on-surface-variant">Manual telemetry override</p>
+</div>
+</div>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center gap-space-xs" onclick="document.getElementById('workoutForm').reset();" type="reset">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+          Reset
+        </button>
+</div>
+<form class="flex flex-col gap-space-lg" id="workoutForm" onsubmit="event.preventDefault();">
+<!-- 1. Workout Activity Type Selection -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Activity Type</label>
+<div class="grid grid-cols-3 sm:grid-cols-4 gap-space-xs">
+<button class="workout-type-btn active flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-primary-container text-on-primary transition-all gap-1 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px]">weight</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Strength</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">directions_bike</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Cycling</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">directions_run</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Running</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">pool</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Swimming</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">HIIT</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">self_improvement</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Yoga</span>
+</button>
+<button class="workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1" type="button">
+<span class="material-symbols-outlined text-[20px]">nordic_walking</span>
+<span class="font-label-xs text-label-xs text-center truncate w-full">Walking</span>
+</button>
+<div class="relative">
+<select class="w-full h-full appearance-none bg-surface-container-low text-on-surface font-label-xs text-label-xs rounded-DEFAULT p-space-sm text-center focus:outline-none cursor-pointer">
+<option value="custom">More...</option>
+<option value="rowing">Rowing</option>
+<option value="pilates">Pilates</option>
+<option value="boxing">Boxing</option>
+</select>
+<span class="material-symbols-outlined absolute right-1 top-2 text-[14px] pointer-events-none text-outline">expand_more</span>
+</div>
+</div>
+</div>
+<!-- 2. Duration Stepper & Rapid Chips -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="durationInput">Duration</label>
+<span class="font-label-xs text-label-xs text-on-surface-variant">Active minutes</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container-low rounded-full px-space-sm h-11 flex-1">
+<button class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="adjustDuration(-5)" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<input class="w-full text-center bg-transparent font-headline-sm text-headline-sm font-bold text-on-surface focus:outline-none" id="durationInput" max="600" min="1" type="number" value="45"/>
+<button class="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface hover:text-primary transition-colors" onclick="adjustDuration(5)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<span class="font-label-md text-label-md font-medium text-on-surface-variant">min</span>
+</div>
+<!-- Quick Duration Presets -->
+<div class="flex items-center gap-space-xs pt-1">
+<button class="px-space-sm py-0.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant font-label-xs text-label-xs transition-colors" onclick="setDuration(15)" type="button">+15m</button>
+<button class="px-space-sm py-0.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant font-label-xs text-label-xs transition-colors" onclick="setDuration(30)" type="button">+30m</button>
+<button class="px-space-sm py-0.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant font-label-xs text-label-xs transition-colors" onclick="setDuration(45)" type="button">+45m</button>
+<button class="px-space-sm py-0.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant font-label-xs text-label-xs transition-colors" onclick="setDuration(60)" type="button">+60m</button>
+</div>
+</div>
+<!-- 3. Target Intensity Zone Selector -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Physiological Intensity</label>
+<div class="grid grid-cols-4 gap-space-xs text-center">
+<button class="intensity-btn py-2 px-1 rounded-DEFAULT bg-surface-container-low text-on-surface flex flex-col items-center transition-all hover:bg-surface-container" type="button">
+<span class="font-label-xs text-label-xs font-semibold">Z1-2</span>
+<span class="text-[10px] text-on-surface-variant">Low</span>
+</button>
+<button class="intensity-btn py-2 px-1 rounded-DEFAULT bg-surface-container-low text-on-surface flex flex-col items-center transition-all hover:bg-surface-container" type="button">
+<span class="font-label-xs text-label-xs font-semibold">Z3</span>
+<span class="text-[10px] text-on-surface-variant">Moderate</span>
+</button>
+<button class="intensity-btn active py-2 px-1 rounded-DEFAULT bg-primary text-on-primary flex flex-col items-center shadow-sm" type="button">
+<span class="font-label-xs text-label-xs font-semibold">Z4</span>
+<span class="text-[10px] text-on-primary-container">High</span>
+</button>
+<button class="intensity-btn py-2 px-1 rounded-DEFAULT bg-surface-container-low text-on-surface flex flex-col items-center transition-all hover:bg-surface-container" type="button">
+<span class="font-label-xs text-label-xs font-semibold">Z5</span>
+<span class="text-[10px] text-on-surface-variant">Max Effort</span>
+</button>
+</div>
+</div>
+<!-- 4. Energy Expenditure & Calculation Hint -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="caloriesInput">Energy Burned</label>
+<span class="font-label-xs text-label-xs text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span> Sensor Calculated
+            </span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-11 pl-space-md pr-16 bg-surface-container-low rounded-full font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container transition-all" id="caloriesInput" type="number" value="380"/>
+<span class="absolute right-space-md font-label-sm text-label-sm font-semibold text-on-surface-variant">kcal</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">insights</span>
+            Est. ~380 kcal based on your Garmin sensor telemetry &amp; body mass (78kg).
+          </p>
+</div>
+<!-- 5. Date & Time Inputs -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Date</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant pointer-events-none">calendar_today</span>
+<input class="w-full h-11 pl-10 pr-space-sm bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface focus:outline-none" type="date" value="2026-09-17"/>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Time</label>
+<button class="font-label-xs text-label-xs text-primary font-semibold hover:underline" onclick="setNowTime()" type="button">Now</button>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant pointer-events-none">schedule</span>
+<input class="w-full h-11 pl-10 pr-space-sm bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface focus:outline-none" id="timeInput" type="time" value="16:30"/>
+</div>
+</div>
+</div>
+<!-- 6. Heart Rate Biometrics -->
+<div class="grid grid-cols-2 gap-space-sm p-space-sm rounded-DEFAULT bg-surface-container-low">
+<div>
+<span class="font-label-xs text-label-xs text-on-surface-variant block">Avg Heart Rate</span>
+<div class="flex items-baseline gap-1 mt-1">
+<input class="w-14 bg-transparent font-headline-sm text-headline-sm font-bold text-on-surface focus:outline-none" type="number" value="142"/>
+<span class="font-label-xs text-label-xs text-on-surface-variant">bpm</span>
+</div>
+</div>
+<div>
+<span class="font-label-xs text-label-xs text-on-surface-variant block">Peak Heart Rate</span>
+<div class="flex items-baseline gap-1 mt-1">
+<input class="w-14 bg-transparent font-headline-sm text-headline-sm font-bold text-on-surface focus:outline-none" type="number" value="168"/>
+<span class="font-label-xs text-label-xs text-on-surface-variant">bpm</span>
+</div>
+</div>
+</div>
+<!-- 7. Perceived Exertion (RPE 1-10) -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Perceived Exertion (RPE)</label>
+<span class="font-label-sm text-label-sm font-bold text-primary" id="rpeValue">8 / 10 (Very Hard)</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container rounded-lg cursor-pointer" id="rpeSlider" max="10" min="1" oninput="updateRPE(this.value)" type="range" value="8"/>
+<div class="flex justify-between text-[11px] text-on-surface-variant font-label-xs">
+<span>1 Light</span>
+<span>5 Moderate</span>
+<span>10 Maximum</span>
+</div>
+</div>
+<!-- 8. Workout Session Notes -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="workoutNotes">Subjective Notes</label>
+<textarea class="w-full p-space-sm bg-surface-container-low rounded-DEFAULT font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface-container transition-all resize-none" id="workoutNotes" placeholder="Felt strong on leg press, slight lower back tightness on set 4..." rows="2"></textarea>
+</div>
+<!-- Submission Controls -->
+<div class="flex flex-col sm:flex-row gap-space-xs pt-space-xs">
+<button class="flex-1 h-11 px-space-md rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-sm transition-all active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+            Save Workout Log
+          </button>
+<button class="h-11 px-space-md rounded-full bg-secondary-fixed hover:bg-secondary-fixed-dim text-on-secondary-fixed-variant font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+            Save &amp; Sync Wearable
+          </button>
+</div>
+</form>
+</section>
+<!-- RIGHT COLUMN: Workout History & Detailed Sessions (7 Cols on large screens) -->
+<section class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Top Overview Stats Strip for Workouts -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-lowest p-space-md rounded-lg shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant">Total Duration</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-metric-xl text-headline-sm font-bold text-on-surface">5h 20m</span>
+</div>
+<span class="text-[11px] font-label-xs text-primary font-medium">+14% vs last week</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant">Avg Intensity</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-metric-xl text-headline-sm font-bold text-on-surface">7.8</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">/10 RPE</span>
+</div>
+<span class="text-[11px] font-label-xs text-secondary font-medium">Optimal progression</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-xs text-label-xs text-on-surface-variant">Total Energy</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-metric-xl text-headline-sm font-bold text-on-surface">2,840</span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">kcal</span>
+</div>
+<span class="text-[11px] font-label-xs text-primary font-medium">Goal 92% Met</span>
+</div>
+</div>
+<!-- History Header & Search/Filters -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Recent Workouts</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">5 sessions recorded in September</p>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="relative">
+<select class="h-9 px-3 pr-8 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface appearance-none focus:outline-none cursor-pointer">
+<option>All Types</option>
+<option>Strength</option>
+<option>Cardio</option>
+<option>Recovery</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2 text-[16px] pointer-events-none text-outline">expand_more</span>
+</div>
+<div class="relative">
+<select class="h-9 px-3 pr-8 rounded-full bg-surface-container-low font-label-sm text-label-sm text-on-surface appearance-none focus:outline-none cursor-pointer">
+<option>This Month</option>
+<option>Past 7 Days</option>
+<option>Past 90 Days</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2 text-[16px] pointer-events-none text-outline">calendar_month</span>
+</div>
+</div>
+</div>
+<!-- Filter Search Bar -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">search</span>
+<input class="w-full h-10 pl-10 pr-space-md bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container" placeholder="Search workout notes, exercises, or tags..." type="text"/>
+</div>
+</div>
+<!-- List of Rich Past Workout Session Cards -->
+<div class="flex flex-col gap-space-sm">
+<!-- Workout 1: Strength Training -->
+<article class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm group">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-secondary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">fitness_center</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Upper Body Hypertrophy</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-xs text-label-xs text-on-surface-variant font-medium">Strength</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Today, Sep 17 · 4:00 PM</p>
+</div>
+</div>
+<!-- Action buttons -->
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" title="Edit log">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete record">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Telemetry Badges Strip -->
+<div class="flex flex-wrap items-center gap-space-xs font-label-xs text-label-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-primary">timer</span> 45 min
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-error">local_fire_department</span> 380 kcal
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">speed</span> High (Zone 4)
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">favorite</span> Avg 138 bpm
+            </span>
+</div>
+<!-- Qualitative Session Memo -->
+<div class="p-space-xs px-space-sm rounded-DEFAULT bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0">notes</span>
+<p class="truncate">Bench press PR 95kg. Good chest pump. Deliberate warm-up reduced rotator cuff fatigue.</p>
+</div>
+</article>
+<!-- Workout 2: Outdoor Cycling -->
+<article class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm group">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-secondary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">directions_bike</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Hill Sprints &amp; Tempo</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-xs text-label-xs text-on-surface-variant font-medium">Cycling</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Yesterday, Sep 16 · 6:30 PM</p>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" title="Edit log">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete record">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs font-label-xs text-label-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-primary">timer</span> 32 min
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-error">local_fire_department</span> 310 kcal
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">speed</span> Moderate (Zone 3)
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">favorite</span> Avg 146 bpm
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">straighten</span> 14.2 km
+            </span>
+</div>
+</article>
+<!-- Workout 3: Swimming -->
+<article class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm group">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-secondary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">pool</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Freestyle Drills &amp; Endurance</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-xs text-label-xs text-on-surface-variant font-medium">Swimming</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sep 15 · 7:00 AM</p>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" title="Edit log">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete record">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs font-label-xs text-label-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-primary">timer</span> 40 min
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-error">local_fire_department</span> 340 kcal
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">speed</span> Moderate (Zone 3)
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">favorite</span> Avg 128 bpm
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">waves</span> 32 Laps (1,600m)
+            </span>
+</div>
+</article>
+<!-- Workout 4: Yoga Recovery -->
+<article class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm group">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-secondary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">self_improvement</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Vinyasa Active Recovery</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-xs text-label-xs text-on-surface-variant font-medium">Yoga &amp; Mobility</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sep 14 · 6:00 PM</p>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" title="Edit log">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete record">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs font-label-xs text-label-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-primary">timer</span> 60 min
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-error">local_fire_department</span> 185 kcal
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">spa</span> Low (Zone 1)
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">favorite</span> Avg 98 bpm
+            </span>
+</div>
+<div class="p-space-xs px-space-sm rounded-DEFAULT bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0">notes</span>
+<p class="truncate">Focused on thoracic spine opening &amp; deep hamstring stretches post leg day.</p>
+</div>
+</article>
+<!-- Workout 5: HIIT Conditioning -->
+<article class="p-space-md bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all flex flex-col gap-space-sm group">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-DEFAULT bg-secondary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">bolt</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-semibold">High Intensity Conditioning</h4>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low font-label-xs text-label-xs text-on-surface-variant font-medium">HIIT</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sep 12 · 5:15 PM</p>
+</div>
+</div>
+<div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+<button class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" title="Edit log">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-8 h-8 rounded-full hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete record">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs font-label-xs text-label-xs">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-primary">timer</span> 25 min
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px] text-error">local_fire_department</span> 290 kcal
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span> Maximum Effort (Zone 5)
+            </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">favorite</span> Avg 165 bpm
+            </span>
+</div>
+</article>
+</div>
+<!-- Pagination / Load Older Sessions -->
+<div class="flex items-center justify-center pt-space-xs">
+<button class="px-space-lg py-space-sm rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium transition-colors flex items-center gap-space-xs" type="button">
+<span>Load Older Sessions</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Floating Ask AI Coach Button (Matching SCREEN_2 & SCREEN_4) -->
+<aside class="fixed bottom-6 right-6 z-40">
+<button aria-label="Ask AI Coach" class="h-12 px-space-md rounded-full bg-primary-container text-on-primary font-label-md text-label-md font-semibold flex items-center gap-space-xs shadow-xl hover:scale-105 transition-all duration-200 active:scale-95 group" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-primary group-hover:rotate-12 transition-transform">smart_toy</span>
+<span>Ask AI Coach</span>
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+</button>
+</aside>
+<!-- Vanilla JavaScript for Form Interactivity -->
+<script>
+    function adjustDuration(amount) {
+      const input = document.getElementById('durationInput');
+      const val = parseInt(input.value) || 0;
+      input.value = Math.max(5, val + amount);
+      calculateCalories();
+    }
+
+    function setDuration(val) {
+      document.getElementById('durationInput').value = val;
+      calculateCalories();
+    }
+
+    function setNowTime() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('timeInput').value = `${hours}:${minutes}`;
+    }
+
+    function updateRPE(val) {
+      const rpeLabel = document.getElementById('rpeValue');
+      let text = '';
+      if (val <= 3) text = `${val} / 10 (Easy)`;
+      else if (val <= 5) text = `${val} / 10 (Moderate)`;
+      else if (val <= 7) text = `${val} / 10 (Vigorous)`;
+      else if (val <= 9) text = `${val} / 10 (Very Hard)`;
+      else text = `${val} / 10 (Max Effort)`;
+      rpeLabel.textContent = text;
+      calculateCalories();
+    }
+
+    function calculateCalories() {
+      const duration = parseInt(document.getElementById('durationInput').value) || 30;
+      const rpe = parseInt(document.getElementById('rpeSlider').value) || 7;
+      // Formula estimation: duration * factor * intensity coefficient
+      const estimated = Math.round(duration * (4 + (rpe * 0.65)));
+      const calInput = document.getElementById('caloriesInput');
+      if (calInput) {
+        calInput.value = estimated;
+      }
+    }
+
+    // Toggle button active states for workout activity types
+    document.querySelectorAll('.workout-type-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.workout-type-btn').forEach(b => {
+          b.className = 'workout-type-btn flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-surface-container-low text-on-surface hover:bg-surface-container transition-all gap-1';
+        });
+        this.className = 'workout-type-btn active flex flex-col items-center justify-center p-space-sm rounded-DEFAULT bg-primary-container text-on-primary transition-all gap-1 shadow-sm';
+      });
+    });
+
+    // Toggle button active states for intensity zones
+    document.querySelectorAll('.intensity-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.intensity-btn').forEach(b => {
+          b.className = 'intensity-btn py-2 px-1 rounded-DEFAULT bg-surface-container-low text-on-surface flex flex-col items-center transition-all hover:bg-surface-container';
+          const sub = b.querySelector('span:last-child');
+          if (sub) sub.className = 'text-[10px] text-on-surface-variant';
+        });
+        this.className = 'intensity-btn active py-2 px-1 rounded-DEFAULT bg-primary text-on-primary flex flex-col items-center shadow-sm';
+        const activeSub = this.querySelector('span:last-child');
+        if (activeSub) activeSub.className = 'text-[10px] text-on-primary-container';
+      });
+    });
+  </script>
+</div></div></main><footer class="w-full bg-surface-container-low mt-space-2xl"><div class="max-w-7xl mx-auto px-margin py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-lg text-center md:text-left"><p class="font-body-sm text-body-sm text-on-surface-variant tracking-normal">© 2026 VitalSync Health. All physiological data is encrypted and HIPAA-compliant.</p><div class="flex flex-wrap items-center justify-center gap-space-lg"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="privacy-protocol" href="#">Privacy Protocol</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="device-integration" href="#">Device Integration</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" data-path="api-diagnostics" href="#">API Diagnostics</a></div></div></footer></body></html>
