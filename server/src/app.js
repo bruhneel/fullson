@@ -7,6 +7,14 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
+import usersRoutes from './routes/users.js';
+import exercisesRoutes from './routes/exercises.js';
+import routinesRoutes from './routes/routines.js';
+import sessionsRoutes from './routes/sessions.js';
+import { mealsRouter, waterRouter, sleepRouter, weightRouter } from './routes/logs.js';
+import goalsRoutes from './routes/goals.js';
+import dashboardRoutes from './routes/dashboard.js';
+import analyticsRoutes from './routes/analytics.js';
 
 export const app = express();
 
@@ -18,6 +26,17 @@ if (env.isDev) app.use(morgan('dev'));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/exercises', exercisesRoutes);
+app.use('/api/routines', routinesRoutes);
+app.use('/api/workouts', sessionsRoutes);
+app.use('/api/meals', mealsRouter);
+app.use('/api/water', waterRouter);
+app.use('/api/sleep', sleepRouter);
+app.use('/api/weight', weightRouter);
+app.use('/api/goals', goalsRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

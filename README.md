@@ -76,7 +76,15 @@ record is scoped to the authenticated user (another user's id → 404); auth rou
 (20 / 15 min); CORS allows only `CLIENT_URL`. All weights are stored in kg.
 
 **Implemented so far:** `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`,
-`GET /api/auth/me`. The rest of the table below is the contract the remaining steps implement.
+`GET /api/auth/me`, `PUT /api/users/me`, `PUT /api/users/me/password`, `GET /api/exercises[?search&muscle&equipment]`,
+`GET /api/exercises/:id`, `GET /api/exercises/:id/history`, `/api/routines` CRUD + `POST /api/routines/:id/duplicate`,
+`/api/workouts` CRUD + `GET /api/workouts/last`, `/api/meals` · `/api/water` · `/api/sleep` · `/api/weight` CRUD,
+`/api/goals` CRUD (enriched list), `GET /api/dashboard`, `GET /api/analytics/summary`. Remaining: `POST /api/ai/chat`.
+
+**Seed** (`npm run seed`): upserts the 43-exercise library (ids stable), wipes both demo accounts and all their
+records, then recreates each with 2 routines (user-made PPL + AI Upper/Lower), 8 weeks of logs — 27 progressive
+strength sessions (PRs computed in date order) + ~21 cardio sessions, ~190 meals, 112 water entries, 56 nights of
+sleep, 19 weigh-ins — and 6 goals spanning in-progress / completed / overdue.
 
 ## Demo accounts (mock mode)
 
@@ -126,16 +134,24 @@ Auth is wired; the rest are added per module. All authenticated requests send
 | POST | `/api/auth/register` | `{ name, email, password, confirmPassword?, age, gender, heightCm, weightKg, goal }` | `201 { token, user }` · 409 duplicate email |
 | POST | `/api/auth/login` | `{ email, password }` | `{ token, user }` · 401 bad credentials |
 | GET | `/api/auth/me` | Bearer token | `user` |
-| GET | `/api/dashboard` | — | `{ nutrition, healthStats, steps, activity, progress, badges, upcoming }` |
-| GET/POST | `/api/workouts` · `/api/workouts/:id` (PUT/DELETE) | `session` (see **Sessions** below) | session · `[session]` |
-| GET/POST | `/api/routines` · `/api/routines/:id` (PUT/DELETE) | `routine` (see **Routines** below) | routine · `[routine]` |
-| GET/POST | `/api/meals` · `/api/meals/:id` (PUT/DELETE) | `{ date, type, name, calories, proteinG, carbsG, fatG }` | meal · `[meal]` |
-| GET/POST | `/api/water` · `/api/water/:id` (PUT/DELETE) | `{ date, amountMl }` | entry · `[entry]` |
-| GET/POST | `/api/sleep` · `/api/sleep/:id` (PUT/DELETE) | `{ date, bedtime, wakeTime, durationH, quality, notes? }` | entry · `[entry]` |
-| GET/POST | `/api/weight` · `/api/weight/:id` (PUT/DELETE) | `{ date, weightKg }` | entry · `[entry]` |
-| GET/POST | `/api/goals` · `/api/goals/:id` (PUT/DELETE) | `{ type, title, targetValue, unit, deadline, current?, createdAt }` | goal · `[goal]` |
-| PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` | updated `user` |
-| PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` (400 if current is wrong) |
+| GET | `/api/dashboard` | — | `{ nutrition: { consumed, goal, remaining, bars[14] }, healthStats: { water: { value, unit, goal }, caloriesBurned, weight }, steps: { value, goal }, activity[7] ({ label, value } minutes), progress: { percent, completed, total }, badges: { sleep, waterGoal, recovery, workoutLoad }, upcoming: [{ id, name, when, time }] }` — `upcoming` = next routine days with the user's usual start time (`null` if none logged) |
+| GET | `/api/exercises` | query `search` (name contains), `muscle` (exact, case-insensitive), `equipment` (`Barbell\|Dumbbell\|Cable\|Machine\|Bodyweight\|Kettlebell\|Other`) | `[{ id, name, primaryMuscle, muscles[], equipment, category }]` |
+| GET | `/api/exercises/:id` | — | exercise · 404 |
+| GET | `/api/exercises/:id/history` | — | `{ exercise, bestSet: { weightKg, reps, e1rm, date }\|null, e1rmSeries: [{ date, e1rm }] (oldest→newest), sessions: [{ sessionId, date, name, sets: [{ type, weightKg, reps }], volumeKg, bestSet }] (newest first) }` — the caller's sessions only; warm-ups and unticked sets excluded; e1RM = Epley `weight × (1 + reps/30)` |
+| GET | `/api/workouts` | query `from`, `to` (YYYY-MM-DD), `type`; optional `page` (≥1) + `limit` (1–100, default 20) | `[session]` newest first — or `{ items, total, page, limit, pages }` when `page` is given |
+| GET | `/api/workouts/last` | query `exercise` (name) | `{ sessionId, date, name, sets: [{ type, weightKg, reps }], bestSet }` from the most recent session containing it, or `null` |
+| POST / GET / PUT / DELETE | `/api/workouts` · `/api/workouts/:id` | `session` (see **Sessions** below) | `201` session · session · session · `{ id }` |
+| GET/POST | `/api/routines` · `/api/routines/:id` (GET/PUT/DELETE) | `routine` (see **Routines** below) | `201` routine · `[routine]` newest first · PUT = full replace (day `id`s preserved when sent) · DELETE `{ id }` |
+| POST | `/api/routines/:id/duplicate` | — | `201` copy named `"<name> (copy)"`, `source: "user"`, fresh day ids |
+| GET/POST | `/api/meals` · `/api/meals/:id` (PUT/DELETE) | `{ date, type: Breakfast\|Lunch\|Dinner\|Snack, name, calories (0–10000), proteinG, carbsG, fatG (0–1000) }` | meal · `[meal]` |
+| GET/POST | `/api/water` · `/api/water/:id` (PUT/DELETE) | `{ date, amountMl (1–5000) }` | entry · `[entry]` |
+| GET/POST | `/api/sleep` · `/api/sleep/:id` (PUT/DELETE) | `{ date, bedtime, wakeTime, quality (1–5), notes? }` — `durationH` is derived server-side (wraps past midnight) | entry (with `durationH`) · `[entry]` |
+| GET/POST | `/api/weight` · `/api/weight/:id` (PUT/DELETE) | `{ date, weightKg (30–300) }` | entry · `[entry]` |
+
+All four log lists accept `?from=YYYY-MM-DD&to=YYYY-MM-DD` and return newest first.
+| GET/POST | `/api/goals` · `/api/goals/:id` (PUT/DELETE) | `{ type, title, targetValue (0.1–1000000), unit, deadline, current? (custom only; dropped for other types) }` — POST requires `deadline > today`, PUT does not; `createdAt` is set by the server | `201` goal · `[goal + { current, progress, progressReal, status }]` · goal · `{ id }` |
+| PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` (`dailyTargets` merges partially; unknown keys → 400) | updated `user` · 409 email taken |
+| PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` · 400 if current is wrong |
 | GET | `/api/analytics/summary` | query params (see below) | `{ kpis, trend, weekly, workoutSplit, table, meta }` |
 | POST | `/api/ai/chat` | `{ message, history }` | `{ reply, program?, insights? }` |
 
@@ -153,12 +169,15 @@ Common fields: `{ date, type, name, durationMin (1–600), intensity: Low|Medium
 Non-strength sessions may add `distanceM?` (0–100000; Running/Cycling entered in km, Swimming in m) and `laps?` (0–500, Swimming).
 Strength sessions (logged live via `/workouts/active`) add
 `exercises: [{ name, muscles: [string], note?, sets: [{ type: normal|warmup|drop, weightKg (0–500), reps (1–100), done: true }] }]`,
-`volumeKg` (Σ weightKg × reps), `totalSets`, and optional `routineId` / `dayId`. **All weights are stored in kg**; the
-client converts for display/input using the user's `unitPreference` (1 kg = 2.20462 lbs, 1 decimal).
+and optional `routineId` / `dayId`. The **server computes** `volumeKg` (Σ weightKg × reps), `totalSets`, `totalReps` and
+`prs: [{ exercise, weightKg, reps, e1rm, prevE1rm }]` on every save — counting only completed (`done: true`) `normal`/`drop`
+sets; warm-ups and unticked sets never count. A PR is a best working set whose Epley e1RM (`weight × (1 + reps/30)`) beats
+every earlier session's for that exercise. Any `volumeKg`/`totalSets` sent by the client is ignored. **All weights are stored
+in kg**; the client converts for display/input using the user's `unitPreference` (1 kg = 2.20462 lbs, 1 decimal).
 
-**Routines** (`/api/routines`) — `{ name, source: user|ai, goal, daysPerWeek, equipment, durationMin?, createdAt,
-days: [{ id, name, muscles: [string], exercises: [{ name, muscles, sets, reps (e.g. "6-8"), targetKg?, targetReps?, warmup?, rpe? }] }] }`.
-`POST` must return the routine with ids assigned to each day. "Save to My Programs" in the AI Coach posts the
+**Routines** (`/api/routines`) — `{ id, name, source: user|ai (default user), goal, daysPerWeek (1–7), equipment, durationMin? (5–300), createdAt (YYYY-MM-DD),
+days: [{ id, name, muscles: [string], exercises: [{ name, muscles, sets (1–20), reps (string, e.g. "6-8"; numbers are coerced), targetKg? (0–500), targetReps? (1–100), warmup?, rpe? (1–10), restSec? (0–600) }] }] }`.
+`POST` returns the routine with ids assigned to each day; at least one day with one exercise is required. "Save to My Programs" in the AI Coach posts the
 `program` from `/api/ai/chat` with `source: "ai"`; the Workouts › Routines tab and Start New Session › Strength both start a
 routine day in the same Active Workout flow.
 
@@ -175,7 +194,10 @@ minutes/sessions & Calories → totals since `createdAt`; Custom → the manual 
 `kpis = { goalCompletion, streak, avgSleep, avgCalories }`,
 `trend = [{ date, label, value }]`, `weekly = [{ label, value }]`,
 `workoutSplit = [{ name, value }]`, `table = [{ id, date, category, metric, value, unit }]`,
-`meta = { label, unit, category, from, to }`. Filters are mirrored in the page's URL query string.
+`meta = { label, unit, category, from, to }`. Filters are mirrored in the page's URL query string; blank values (`from=`)
+are treated as unset. Server-side every number comes from MongoDB aggregation pipelines (per-day `$group` buckets,
+`$unionWith` across the five log collections for the streak, `$project`ed table rows) — only the ≤ range-length daily
+buckets and the table rows are materialised in JS. `weight` trend values are `null` on days without a weigh-in.
 
 **AI Coach** — `POST /api/ai/chat` with the running `history` (array of `{ role, content, program? }`) returns a
 `reply` string, an optional `program` (a routine body without ids — rendered as a program card with
