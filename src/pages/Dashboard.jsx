@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
   Area,
   AreaChart,
@@ -10,11 +12,45 @@ import {
 } from 'recharts';
 import { ChevronRight, Droplet, Dumbbell, Scale } from 'lucide-react';
 import { getDashboard } from '../api/dashboardApi.js';
+import { waterApi } from '../api/waterApi.js';
+import { todayISO } from '../schemas/logSchemas.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { Button, Card, Loader } from '../components/ui/index.js';
 import BodyFigure from '../components/BodyFigure.jsx';
+import WaterRing from '../components/WaterRing.jsx';
+import { QUICK_WATER } from './Water.jsx';
 import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+
+// Quick-add hydration: optimistic ring update, no navigation.
+function HydrationCard({ value, goal }) {
+  const [ml, setMl] = useState(value);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setMl(value), [value]);
+  const add = async (amount) => {
+    setBusy(true);
+    setMl((v) => v + amount);
+    try {
+      await waterApi.create({ date: todayISO(), amountMl: amount });
+      toast.success(`+${amount} ml logged`);
+    } catch (e) {
+      setMl((v) => v - amount);
+      toast.error(e?.response?.data?.message || e.message || 'Could not log water');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title="Hydration" action={<CardLink to="/log/water">View history</CardLink>}>
+      <WaterRing value={ml} target={goal} size="sm" />
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {QUICK_WATER.map((q) => (
+          <Button key={q} size="sm" disabled={busy} onClick={() => add(q)}>+{q}</Button>
+        ))}
+      </div>
+    </Card>
+  );
+}
 
 function CardLink({ to, children }) {
   return (
@@ -74,7 +110,7 @@ export default function Dashboard() {
       <div className="grid gap-gutter lg:grid-cols-3">
         {/* Left column */}
         <div className="space-y-gutter">
-          <Card title="Nutrition Balance" action={<CardLink to="/meals">Today</CardLink>}>
+          <Card title="Nutrition Balance" action={<CardLink to="/log/nutrition">Today</CardLink>}>
             <div className="flex items-end justify-between">
               <div>
                 <p className="tnum font-display text-metric-xl text-ink">
@@ -98,11 +134,13 @@ export default function Dashboard() {
 
           <Card title="Health Stats" action={<span className="text-label-sm text-muted">Today</span>}>
             <div className="grid grid-cols-3 gap-3">
-              <StatTile to="/water" icon={Droplet} label="Water" value={healthStats.water.value} unit={healthStats.water.unit} />
-              <StatTile icon={Dumbbell} label="Burned" value={healthStats.caloriesBurned.value} unit={healthStats.caloriesBurned.unit} />
-              <StatTile to="/weight" icon={Scale} label="Weight" value={healthStats.weight.value} unit={healthStats.weight.unit} />
+              <StatTile to="/log/water" icon={Droplet} label="Water" value={healthStats.water.value} unit={healthStats.water.unit} />
+              <StatTile to="/log/workouts" icon={Dumbbell} label="Burned" value={healthStats.caloriesBurned.value} unit={healthStats.caloriesBurned.unit} />
+              <StatTile to="/body" icon={Scale} label="Weight" value={healthStats.weight.value} unit={healthStats.weight.unit} />
             </div>
           </Card>
+
+          <HydrationCard value={healthStats.water.value} goal={healthStats.water.goal} />
 
           <Card title="Steps Tracker">
             <p className="tnum font-display text-metric-xl text-ink">{steps.value.toLocaleString()}</p>
@@ -159,7 +197,7 @@ export default function Dashboard() {
 
           <Card
             title="Upcoming Workouts"
-            action={<CardLink to="/workouts">View all</CardLink>}
+            action={<CardLink to="/log/workouts">View all</CardLink>}
           >
             <ul className="divide-y divide-ink/[0.06]">
               {upcoming.map((w) => (

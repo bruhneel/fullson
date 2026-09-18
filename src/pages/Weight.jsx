@@ -68,7 +68,7 @@ export default function Weight() {
 
   return (
     <div className="space-y-gutter">
-      <PageHeader title="Weight & Body Metrics" subtitle="Track your weight trend and body composition over time." />
+      <PageHeader title="Body" subtitle="Track your weight trend and body metrics over time. Your body overview lives on the dashboard." />
 
       {loading ? (
         <Loader block label="Loading entries…" />

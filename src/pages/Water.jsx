@@ -13,37 +13,10 @@ import { fmtDate } from '../utils/format.js';
 import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
 import { isoDaysAgo } from '../mocks/seed.js';
 import PageHeader from '../components/PageHeader.jsx';
+import WaterRing from '../components/WaterRing.jsx';
 import { Button, Card, ChartCard, ConfirmDialog, EmptyState, Input, Loader, Modal } from '../components/ui/index.js';
 
-const QUICK = [250, 500, 750];
-
-// Circular progress ring — fill caps at 100%, but the real percentage is shown in the label.
-function Ring({ value, target }) {
-  const pct = target ? Math.round((value / target) * 100) : 0;
-  const R = 82;
-  const C = 2 * Math.PI * R;
-  const dash = C * (1 - Math.min(100, pct) / 100);
-  const remaining = Math.max(0, target - value);
-  return (
-    <div className="relative mx-auto h-52 w-52">
-      <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
-        <circle cx="100" cy="100" r={R} fill="none" stroke="rgb(var(--c-sage-mist))" strokeWidth="16" />
-        <circle
-          cx="100" cy="100" r={R} fill="none" stroke={CHART.green} strokeWidth="16" strokeLinecap="round"
-          strokeDasharray={C} strokeDashoffset={dash} className="transition-all duration-500"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="tnum font-display text-metric-xl text-ink">{value.toLocaleString()}</p>
-        <p className="text-body-sm text-muted">/ {target.toLocaleString()} ml</p>
-        <p className="mt-1 text-label-sm font-semibold text-accent">
-          {pct >= 100 ? `${pct}% · Goal met` : `${pct}% of goal`}
-        </p>
-        {pct < 100 && <p className="text-label-xs text-muted">{remaining.toLocaleString()} ml to go</p>}
-      </div>
-    </div>
-  );
-}
+export const QUICK_WATER = [250, 500, 750];
 
 export default function Water() {
   const { user } = useAuth();
@@ -88,9 +61,9 @@ export default function Water() {
           <div className="grid gap-gutter lg:grid-cols-2">
             {/* Ring + quick add */}
             <Card title="Daily intake" action={<span className="text-label-sm text-muted">Target {target.toLocaleString()} ml</span>}>
-              <Ring value={today} target={target} />
+              <WaterRing value={today} target={target} />
               <div className="mt-6 grid grid-cols-3 gap-2">
-                {QUICK.map((ml) => (
+                {QUICK_WATER.map((ml) => (
                   <Button key={ml} variant="secondary" disabled={saving} onClick={() => add(ml)}>+{ml}</Button>
                 ))}
               </div>

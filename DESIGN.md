@@ -117,13 +117,15 @@ Tonal layering + soft ambient shadows, no harsh drops.
 | `/login` | login |
 | `/register` | register |
 | `/dashboard` | dashboard *(red anatomical body variant)* |
-| `/workouts` | workouts |
-| `/meals` | meals |
-| `/water` | water *(screen.png authoritative — Stitch mis-links its HTML)* |
-| `/sleep` | sleep |
-| `/weight` | weight |
+| `/log/workouts` | workouts |
+| `/log/workouts/new` | session-start · session-log-cardio |
+| `/log/workouts/active` | active-workout |
+| `/log/nutrition` | meals |
+| `/log/water` | water *(screen.png authoritative — Stitch mis-links its HTML)* |
+| `/log/sleep` | sleep |
+| `/body` | weight |
 | `/goals` | goals |
 | `/analytics` | analytics |
-| `/ai-coach` | ai-coach |
+| `/ai-coach` | ai-coach · ai-coach-program |
 | `/profile` | profile |
 | `*` | not-found |

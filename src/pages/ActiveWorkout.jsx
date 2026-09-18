@@ -48,7 +48,7 @@ export default function ActiveWorkout() {
   if (!session) {
     return (
       <Card className="mx-auto max-w-md">
-        <EmptyState icon={Dumbbell} title="No workout in progress" description="Start a session from the Workouts page." action={<Button size="sm" onClick={() => navigate('/workouts/new')}>Start new session</Button>} />
+        <EmptyState icon={Dumbbell} title="No workout in progress" description="Start a session from the Workouts page." action={<Button size="sm" onClick={() => navigate('/log/workouts/new')}>Start new session</Button>} />
       </Card>
     );
   }
@@ -125,13 +125,13 @@ export default function ActiveWorkout() {
       });
       clearActive();
       toast.success('Workout saved');
-      navigate('/workouts');
+      navigate('/log/workouts');
     } catch (e) {
       setSummary((s) => ({ ...s, saving: false }));
       toast.error(e?.message || 'Could not save workout');
     }
   };
-  const discard = () => { clearActive(); setSession(null); setConfirmDiscard(false); navigate('/workouts'); };
+  const discard = () => { clearActive(); setSession(null); setConfirmDiscard(false); navigate('/log/workouts'); };
 
   const restPct = rest == null ? 0 : Math.min(100, (rest / REST_DEFAULT) * 100);
 

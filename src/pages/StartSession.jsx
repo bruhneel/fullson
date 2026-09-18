@@ -38,7 +38,7 @@ export default function StartSession() {
     }
   };
 
-  const choose = (a) => (a.strength ? setPicker(true) : navigate(`/workouts/new/${a.type}`));
+  const choose = (a) => (a.strength ? setPicker(true) : navigate(`/log/workouts/new/${a.type}`));
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -46,7 +46,7 @@ export default function StartSession() {
         <div className="border-b border-ink/[0.06] p-6">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-label-sm text-muted">Workouts / New</span>
-            <button type="button" onClick={() => navigate('/workouts')} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full bg-sage-mist text-muted hover:text-ink"><X size={16} /></button>
+            <button type="button" onClick={() => navigate('/log/workouts')} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full bg-sage-mist text-muted hover:text-ink"><X size={16} /></button>
           </div>
           <h1 className="font-display text-headline-md text-ink">Start New Session</h1>
           <p className="text-body-sm text-muted">What are you doing today?</p>

@@ -3,17 +3,14 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Bell,
-  Droplet,
   Dumbbell,
   LogOut,
   Menu,
   MessageCircle,
   Moon,
-  Scale,
   Search,
   Settings,
   Sun,
-  Target,
   User,
   X,
 } from 'lucide-react';
@@ -22,21 +19,19 @@ import { useTheme } from '../hooks/useTheme.js';
 import { loadActive } from '../utils/workout.js';
 
 // Primary tabs shown as center pills (desktop) and bottom bar (mobile).
+// NavLink matches prefixes, so /log/water keeps "Log" highlighted.
 const TABS = [
   { to: '/dashboard', label: 'Overview' },
-  { to: '/workouts', label: 'Workouts' },
-  { to: '/meals', label: 'Nutrition' },
-  { to: '/sleep', label: 'Sleep' },
+  { to: '/log', label: 'Log' },
+  { to: '/body', label: 'Body' },
+  { to: '/goals', label: 'Goals' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/ai-coach', label: 'AI Coach' },
 ];
 
-// Secondary destinations, reachable from the avatar dropdown.
+// Account-only items in the avatar dropdown.
 const MENU = [
-  { to: '/profile', label: 'Profile', icon: User },
-  { to: '/water', label: 'Water', icon: Droplet },
-  { to: '/weight', label: 'Weight', icon: Scale },
-  { to: '/goals', label: 'Goals', icon: Target },
+  { to: '/profile', label: 'Profile & Settings', icon: User },
 ];
 
 function pillClass({ isActive }) {
@@ -65,7 +60,7 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef(null);
   // Re-read on every navigation: starting/finishing a workout always changes the route.
-  const active = pathname !== '/workouts/active' ? loadActive() : null;
+  const active = pathname !== '/log/workouts/active' ? loadActive() : null;
 
   // Close the avatar dropdown on any outside click.
   useEffect(() => {
@@ -122,13 +117,13 @@ export default function AppLayout() {
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button
-              type="button"
+            <NavLink
+              to="/profile"
               aria-label="Settings"
               className="hidden h-10 w-10 place-items-center rounded-full bg-sage-mist text-accent md:grid"
             >
               <Settings size={18} />
-            </button>
+            </NavLink>
             <button
               type="button"
               aria-label="Notifications"
@@ -214,7 +209,7 @@ export default function AppLayout() {
       <main className="mx-auto max-w-app px-4 pb-28 pt-6 md:px-margin">
         {active && (
           <NavLink
-            to="/workouts/active"
+            to="/log/workouts/active"
             className="mb-gutter flex items-center justify-between gap-3 rounded-full bg-primary-dark px-5 py-3 text-on-primary shadow-card transition-colors hover:bg-primary"
           >
             <span className="flex items-center gap-2 text-label-md">
@@ -237,14 +232,14 @@ export default function AppLayout() {
 
       {/* Mobile bottom pill nav (primary tabs) */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/[0.06] bg-card lg:hidden">
-        <div className="mx-auto flex max-w-app items-center justify-around px-2 py-2">
-          {TABS.slice(0, 5).map((t) => (
+        <div className="mx-auto flex max-w-app items-center justify-around px-1 py-2">
+          {TABS.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}
               className={({ isActive }) =>
                 [
-                  'rounded-full px-3 py-1.5 text-label-sm',
+                  'whitespace-nowrap rounded-full px-2.5 py-1.5 text-label-sm',
                   isActive ? 'bg-sage-soft text-accent font-semibold' : 'text-muted',
                 ].join(' ')
               }

@@ -15,14 +15,14 @@ export function useStartWorkout() {
   const start = async (routine = null, day = null) => {
     if (loadActive()) {
       toast('Resuming your in-progress workout.');
-      navigate('/workouts/active');
+      navigate('/log/workouts/active');
       return;
     }
     setStarting(true);
     try {
       const sessions = await sessionsApi.list();
       saveActive(buildActiveSession({ routine, day, unit: user?.unitPreference || 'kg', previous: previousByExercise(sessions) }));
-      navigate('/workouts/active');
+      navigate('/log/workouts/active');
     } catch (e) {
       toast.error(e?.message || 'Could not start workout');
     } finally {

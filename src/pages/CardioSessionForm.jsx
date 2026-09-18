@@ -63,11 +63,11 @@ export default function CardioSessionForm() {
   }, [caloriesTouched, durationMin, intensity, user?.weightKg, setValue]);
 
   if (!activity || activity.strength) {
-    return <Card className="mx-auto max-w-md text-center"><p className="text-danger">Unknown activity type.</p><Button className="mt-3" onClick={() => navigate('/workouts/new')}>Pick an activity</Button></Card>;
+    return <Card className="mx-auto max-w-md text-center"><p className="text-danger">Unknown activity type.</p><Button className="mt-3" onClick={() => navigate('/log/workouts/new')}>Pick an activity</Button></Card>;
   }
   if (editId && loadingEdit) return <Loader block label="Loading session…" />;
   if (editId && !loadingEdit && !editing) {
-    return <Card className="mx-auto max-w-md text-center"><p className="text-danger">Session not found.</p><Button className="mt-3" onClick={() => navigate('/workouts')}>Back to workouts</Button></Card>;
+    return <Card className="mx-auto max-w-md text-center"><p className="text-danger">Session not found.</p><Button className="mt-3" onClick={() => navigate('/log/workouts')}>Back to workouts</Button></Card>;
   }
 
   const bumpDuration = (d) => setValue('durationMin', Math.min(600, Math.max(1, (Number(getValues('durationMin')) || 0) + d)), { shouldValidate: true });
@@ -86,7 +86,7 @@ export default function CardioSessionForm() {
       if (editing) await sessionsApi.update(editing.id, payload);
       else await sessionsApi.create(payload);
       toast.success(editing ? 'Session updated' : 'Workout logged');
-      navigate('/workouts');
+      navigate('/log/workouts');
     } catch (e) {
       toast.error(msg(e, 'Could not save session'));
     }
@@ -188,7 +188,7 @@ export default function CardioSessionForm() {
 
           <div className="flex flex-col gap-3 pt-1 sm:flex-row">
             <Button type="submit" loading={isSubmitting} className="flex-1"><Check size={16} /> {editing ? 'Save changes' : 'Save Workout Log'}</Button>
-            <Button type="button" variant="secondary" onClick={() => navigate(editing ? '/workouts' : '/workouts/new')}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={() => navigate(editing ? '/log/workouts' : '/log/workouts/new')}>Cancel</Button>
           </div>
         </form>
       </Card>

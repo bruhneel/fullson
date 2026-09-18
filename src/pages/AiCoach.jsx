@@ -73,7 +73,7 @@ export default function AiCoach() {
       await routinesApi.create({ ...program, source: 'ai' });
       refetchRoutines();
       toast.success((t) => (
-        <span>Saved to My Programs. <Link to="/workouts?tab=routines" onClick={() => toast.dismiss(t.id)} className="font-semibold text-accent underline">View</Link></span>
+        <span>Saved to My Programs. <Link to="/log/workouts?tab=routines" onClick={() => toast.dismiss(t.id)} className="font-semibold text-accent underline">View</Link></span>
       ));
     } catch (e) {
       toast.error(e?.response?.data?.message || e.message || 'Could not save program');

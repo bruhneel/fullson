@@ -44,7 +44,7 @@ function History({ unit }) {
 
   const edit = (r) => {
     if (Array.isArray(r.exercises)) { toast('Strength sessions are logged live — start a new workout to record another.'); return; }
-    navigate(`/workouts/new/${r.type}?edit=${r.id}`);
+    navigate(`/log/workouts/new/${r.type}?edit=${r.id}`);
   };
 
   const columns = [
@@ -106,7 +106,7 @@ function History({ unit }) {
             columns={columns}
             data={shown}
             getRowKey={(r) => r.id}
-            emptyState={<EmptyState icon={Dumbbell} title={typeFilter ? 'No sessions of this type' : 'No workouts yet'} description="Start a new session to see it here." action={!typeFilter && <Button size="sm" onClick={() => navigate('/workouts/new')}>Start new session</Button>} />}
+            emptyState={<EmptyState icon={Dumbbell} title={typeFilter ? 'No sessions of this type' : 'No workouts yet'} description="Start a new session to see it here." action={!typeFilter && <Button size="sm" onClick={() => navigate('/log/workouts/new')}>Start new session</Button>} />}
           />
         </Card>
       </div>
@@ -190,7 +190,7 @@ export default function Workouts() {
       <PageHeader
         title="Workouts"
         subtitle="Log training sessions, run your routines and review your history."
-        action={<Button onClick={() => navigate('/workouts/new')}><Plus size={16} /> Start new session</Button>}
+        action={<Button onClick={() => navigate('/log/workouts/new')}><Plus size={16} /> Start new session</Button>}
       />
       <PillTabs value={tab} onChange={(v) => setParams(v === 'history' ? {} : { tab: v }, { replace: true })} tabs={TABS} />
       {tab === 'history' ? <History unit={user?.unitPreference || 'kg'} /> : <Routines />}

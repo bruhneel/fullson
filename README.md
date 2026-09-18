@@ -133,10 +133,27 @@ minutes/sessions & Calories → totals since `createdAt`; Custom → the manual 
 client shows a neutral "no data" state. Replies are derived from the user's actual data via keyword routing
 (program/split, week summary, workout suggestion, goal progress, sleep, water, fallback). Not medical advice.
 
+## Routes
+
+Top nav: **Overview · Log · Body · Goals · Analytics · AI Coach**. The avatar menu holds only account items.
+
+| Route | Page |
+|---|---|
+| `/` · `/login` · `/register` | Landing, auth |
+| `/dashboard` | Overview (body figure, nutrition, hydration quick-add, activity, goals progress) |
+| `/log` → `/log/workouts` | Log hub with sub-tabs Workouts · Nutrition · Water · Sleep |
+| `/log/workouts` (`?tab=routines`) · `/log/workouts/new` · `/log/workouts/new/:activityType` · `/log/workouts/active` | Workout history/routines, Start New Session, cardio form, Active Workout |
+| `/log/nutrition` · `/log/water` · `/log/sleep` | Meals, hydration, sleep trackers |
+| `/body` | Weight KPIs, trend, entries |
+| `/goals` · `/analytics` · `/ai-coach` · `/profile` | unchanged |
+
+Legacy redirects (query string preserved): `/workouts/*` → `/log/workouts/*`, `/meals` → `/log/nutrition`,
+`/water` → `/log/water`, `/sleep` → `/log/sleep`, `/weight` → `/body`, `/home` → `/dashboard`.
+
 ## Workout flow
 
-`/workouts/new` (Start New Session: All / Recent / Favorites grid) → Strength opens the routine picker
-(Quick Start or a saved routine day) → `/workouts/active`; any other type → `/workouts/new/:activityType`
+`/log/workouts/new` (Start New Session: All / Recent / Favorites grid) → Strength opens the routine picker
+(Quick Start or a saved routine day) → `/log/workouts/active`; any other type → `/log/workouts/new/:activityType`
 (cardio form, prefilled). The in-progress strength session lives in `localStorage['vitalsync_active_workout']`;
 a "Resume workout" banner shows on every other page until it is finished or discarded. Finish → summary
 (duration, volume, sets, PRs vs. previous sessions) → `POST /api/workouts`.

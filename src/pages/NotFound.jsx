@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Activity, ArrowLeft, BarChart3, Bot, Dumbbell, Home, Settings } from 'lucide-react';
 
 const LINKS = [
-  { to: '/workouts', label: 'Workouts', icon: Dumbbell },
+  { to: '/log/workouts', label: 'Workouts', icon: Dumbbell },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/ai-coach', label: 'AI Coach', icon: Bot },
   { to: '/profile', label: 'Settings', icon: Settings },
