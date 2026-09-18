@@ -47,7 +47,7 @@ npm run build                       # production client build → client/dist/
 | `MONGO_URI` | MongoDB Atlas connection string — **required** |
 | `JWT_SECRET` · `JWT_EXPIRES_IN` | Token signing secret (64-char hex) and lifetime (`7d`) — **required** |
 | `CLIENT_URL` | The only CORS origin allowed (`http://localhost:5173`) |
-| `GEMINI_API_KEY` · `GEMINI_MODEL` | Google Gemini for the AI Coach (`gemini-2.0-flash-lite`) |
+| `GEMINI_API_KEY` · `GEMINI_MODEL` | Google Gemini for the AI Coach (`gemini-3.5-flash-lite`) |
 
 `server/src/config/env.js` exits at startup if a required var is missing.
 
