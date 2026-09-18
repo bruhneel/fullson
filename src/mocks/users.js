@@ -16,6 +16,8 @@ export const demoUsers = [
     goal: 'build_muscle',
     dailyTargets: { waterMl: 3000, calories: 2150, sleepHours: 8 },
     targetWeightKg: 78,
+    unitPreference: 'kg',
+    favoriteActivityTypes: ['Strength', 'Running'],
   },
   {
     id: 'u_female',
@@ -29,6 +31,8 @@ export const demoUsers = [
     goal: 'lose_weight',
     dailyTargets: { waterMl: 2500, calories: 1900, sleepHours: 8 },
     targetWeightKg: 55,
+    unitPreference: 'lbs',
+    favoriteActivityTypes: ['Yoga', 'Swimming'],
   },
 ];
 

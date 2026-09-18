@@ -76,24 +76,40 @@ Auth is wired; the rest are added per module. All authenticated requests send
 | POST | `/api/auth/register` | `{ name, email, password, age, gender, heightCm, weightKg, goal }` | `{ token, user }` |
 | POST | `/api/auth/login` | `{ email, password }` | `{ token, user }` |
 | GET | `/api/dashboard` | — | `{ nutrition, healthStats, steps, activity, progress, badges, upcoming }` |
-| GET/POST | `/api/workouts` · `/api/workouts/:id` (PUT/DELETE) | `{ date, type, name, durationMin, intensity, calories, notes? }` | workout · `[workout]` |
+| GET/POST | `/api/workouts` · `/api/workouts/:id` (PUT/DELETE) | `session` (see **Sessions** below) | session · `[session]` |
+| GET/POST | `/api/routines` · `/api/routines/:id` (PUT/DELETE) | `routine` (see **Routines** below) | routine · `[routine]` |
 | GET/POST | `/api/meals` · `/api/meals/:id` (PUT/DELETE) | `{ date, type, name, calories, proteinG, carbsG, fatG }` | meal · `[meal]` |
 | GET/POST | `/api/water` · `/api/water/:id` (PUT/DELETE) | `{ date, amountMl }` | entry · `[entry]` |
 | GET/POST | `/api/sleep` · `/api/sleep/:id` (PUT/DELETE) | `{ date, bedtime, wakeTime, durationH, quality, notes? }` | entry · `[entry]` |
 | GET/POST | `/api/weight` · `/api/weight/:id` (PUT/DELETE) | `{ date, weightKg }` | entry · `[entry]` |
 | GET/POST | `/api/goals` · `/api/goals/:id` (PUT/DELETE) | `{ type, title, targetValue, unit, deadline, current?, createdAt }` | goal · `[goal]` |
-| PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg }` | updated `user` |
+| PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` | updated `user` |
 | PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` (400 if current is wrong) |
 | GET | `/api/analytics/summary` | query params (see below) | `{ kpis, trend, weekly, workoutSplit, table, meta }` |
-| POST | `/api/ai/chat` | `{ message, history }` | `{ reply, insights? }` |
+| POST | `/api/ai/chat` | `{ message, history }` | `{ reply, program?, insights? }` |
 
-`user` = `{ id, name, email, gender, age, heightCm, weightKg, goal, dailyTargets, targetWeightKg }`
-where `dailyTargets = { waterMl, calories, sleepHours }`. `dailyTargets.waterMl` drives the Hydration
+`user` = `{ id, name, email, gender, age, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }`
+where `dailyTargets = { waterMl, calories, sleepHours }`, `unitPreference` ∈ `kg | lbs` (default `kg`) and
+`favoriteActivityTypes` is an array of workout types (starred on the Start New Session grid). `dailyTargets.waterMl` drives the Hydration
 ring goal, `dailyTargets.calories` the Nutrition target, `dailyTargets.sleepHours` the Sleep target
 line; `targetWeightKg` + `heightCm` drive the Weight KPI row (target line + BMI). Token stored in
 `localStorage`.
 All list resources: `POST` returns the created item, `PUT` the updated item, `DELETE` `{ id }`, `GET` an
 array. `date` = `YYYY-MM-DD` (never future); `bedtime`/`wakeTime` = `HH:MM` 24h.
+
+**Sessions** (`/api/workouts`) — `type` ∈ `Strength | Cardio | Cycling | Running | Swimming | Yoga | HIIT | Sports | Other`.
+Common fields: `{ date, type, name, durationMin (1–600), intensity: Low|Medium|High, calories (0–5000), notes?, startTime? (HH:MM), rpe? (1–10) }`.
+Non-strength sessions may add `distanceM?` (0–100000; Running/Cycling entered in km, Swimming in m) and `laps?` (0–500, Swimming).
+Strength sessions (logged live via `/workouts/active`) add
+`exercises: [{ name, muscles: [string], note?, sets: [{ type: normal|warmup|drop, weightKg (0–500), reps (1–100), done: true }] }]`,
+`volumeKg` (Σ weightKg × reps), `totalSets`, and optional `routineId` / `dayId`. **All weights are stored in kg**; the
+client converts for display/input using the user's `unitPreference` (1 kg = 2.20462 lbs, 1 decimal).
+
+**Routines** (`/api/routines`) — `{ name, source: user|ai, goal, daysPerWeek, equipment, durationMin?, createdAt,
+days: [{ id, name, muscles: [string], exercises: [{ name, muscles, sets, reps (e.g. "6-8"), targetKg?, targetReps?, warmup?, rpe? }] }] }`.
+`POST` must return the routine with ids assigned to each day. "Save to My Programs" in the AI Coach posts the
+`program` from `/api/ai/chat` with `source: "ai"`; the Workouts › Routines tab and Start New Session › Strength both start a
+routine day in the same Active Workout flow.
 
 **Goals** — `type` ∈ `weight | workout_minutes | workout_sessions | calories | water | sleep | custom`.
 `GET /api/goals` returns each goal enriched with computed `{ current, progress, progressReal, status }`
@@ -110,7 +126,17 @@ minutes/sessions & Calories → totals since `createdAt`; Custom → the manual 
 `workoutSplit = [{ name, value }]`, `table = [{ id, date, category, metric, value, unit }]`,
 `meta = { label, unit, category, from, to }`. Filters are mirrored in the page's URL query string.
 
-**AI Coach** — `POST /api/ai/chat` with the running `history` (array of `{ role, content }`) returns a
-`reply` string plus optional `insights` (3 cards computed from the user's logs). Replies are derived
-from the user's actual data via keyword routing (week summary, workout suggestion, goal progress,
-sleep, water, fallback). Not medical advice.
+**AI Coach** — `POST /api/ai/chat` with the running `history` (array of `{ role, content, program? }`) returns a
+`reply` string, an optional `program` (a routine body without ids — rendered as a program card with
+"Save to My Programs") and optional `insights`: 5 cards computed only from logged data —
+`[{ key: workouts|energy|muscle|sleep|water, label, value, sub, delta?, empty }]`, where `empty: true` means the
+client shows a neutral "no data" state. Replies are derived from the user's actual data via keyword routing
+(program/split, week summary, workout suggestion, goal progress, sleep, water, fallback). Not medical advice.
+
+## Workout flow
+
+`/workouts/new` (Start New Session: All / Recent / Favorites grid) → Strength opens the routine picker
+(Quick Start or a saved routine day) → `/workouts/active`; any other type → `/workouts/new/:activityType`
+(cardio form, prefilled). The in-progress strength session lives in `localStorage['vitalsync_active_workout']`;
+a "Resume workout" banner shows on every other page until it is finished or discarded. Finish → summary
+(duration, volume, sets, PRs vs. previous sessions) → `POST /api/workouts`.

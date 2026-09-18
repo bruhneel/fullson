@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ArrowUp, Bot, Droplet, Dumbbell, Moon, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowUp, Bot, Droplet, Dumbbell, Flame, Moon, RotateCcw, Sparkles } from 'lucide-react';
 import { aiApi } from '../api/aiApi.js';
+import { routinesApi } from '../api/routinesApi.js';
+import { useFetch } from '../hooks/useFetch.js';
 import PageHeader from '../components/PageHeader.jsx';
+import ProgramCard from '../components/ProgramCard.jsx';
 import { Card, Loader } from '../components/ui/index.js';
 import { cn } from '../utils/cn.js';
 
-const CHIPS = [
-  "How's my week?",
-  'Suggest a workout',
-  'Am I on track for my goals?',
-  "How's my sleep?",
-  "How's my hydration?",
-];
-const INSIGHT_ICON = { workouts: Dumbbell, sleep: Moon, water: Droplet };
+const CHIPS = ['Build me a split', '3 days, dumbbells only', 'Beginner full body', "How's my week?", 'Am I on track for my goals?'];
+const INSIGHT_ICON = { workouts: Dumbbell, energy: Flame, muscle: Dumbbell, sleep: Moon, water: Droplet };
 
 function Bubble({ role, children }) {
   const isUser = role === 'user';
@@ -22,7 +19,7 @@ function Bubble({ role, children }) {
     <div className={cn('flex gap-2.5', isUser ? 'flex-row-reverse' : '')}>
       {!isUser && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-on-primary"><Bot size={16} /></span>}
       <div className={cn(
-        'max-w-[80%] whitespace-pre-wrap rounded-card px-4 py-2.5 text-body-md',
+        'max-w-[85%] whitespace-pre-wrap rounded-card px-4 py-2.5 text-body-md',
         isUser ? 'rounded-tr-sm bg-primary-dark text-on-primary' : 'rounded-tl-sm bg-sage-mist text-ink',
       )}>
         {children}
@@ -39,8 +36,11 @@ export default function AiCoach() {
   const [sending, setSending] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [failed, setFailed] = useState(null);
+  const [savingIdx, setSavingIdx] = useState(null);
   const scrollRef = useRef(null);
   const prefilled = useRef(false);
+  const { data: routines, refetch: refetchRoutines } = useFetch(routinesApi.list, []);
+  const savedNames = new Set((routines || []).filter((r) => r.source === 'ai').map((r) => r.name));
 
   // Send to the API without re-pushing the user bubble (shared by send + retry).
   const callApi = async (msg, prior) => {
@@ -48,7 +48,7 @@ export default function AiCoach() {
     setFailed(null);
     try {
       const res = await aiApi.chat({ message: msg, history: prior });
-      setMessages((m) => [...m, { role: 'assistant', content: res.reply }]);
+      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program }]);
       if (res.insights) setInsights(res.insights);
     } catch (e) {
       setFailed(msg);
@@ -65,6 +65,27 @@ export default function AiCoach() {
     const prior = messages;
     setMessages((m) => [...m, { role: 'user', content: msg }]);
     callApi(msg, prior);
+  };
+
+  const saveProgram = async (program, idx) => {
+    setSavingIdx(idx);
+    try {
+      await routinesApi.create({ ...program, source: 'ai' });
+      refetchRoutines();
+      toast.success((t) => (
+        <span>Saved to My Programs. <Link to="/workouts?tab=routines" onClick={() => toast.dismiss(t.id)} className="font-semibold text-accent underline">View</Link></span>
+      ));
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not save program');
+    } finally {
+      setSavingIdx(null);
+    }
+  };
+
+  // Regenerate = re-ask with the user's original request for that card.
+  const regenerate = (idx) => {
+    const prompt = [...messages.slice(0, idx)].reverse().find((m) => m.role === 'user')?.content || 'Build me a split';
+    send(`Regenerate: ${prompt}`);
   };
 
   // Load session history + insights on mount, then honour a prefilled ?q= question.
@@ -85,7 +106,6 @@ export default function AiCoach() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-scroll to newest.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
@@ -101,13 +121,13 @@ export default function AiCoach() {
     <div className="space-y-gutter">
       <PageHeader
         title="VitalSync AI Coach"
-        subtitle="Personalized physiological guidance synthesized across your biometrics."
+        subtitle="Ask about your logged workouts, nutrition, sleep and goals — or have it build you a program."
       />
 
       <div className="grid gap-gutter lg:grid-cols-3">
         {/* Chat */}
         <Card className="flex min-h-[560px] flex-col lg:col-span-2" bodyClassName="flex flex-1 flex-col">
-          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto pr-1">
+          <div ref={scrollRef} className="max-h-[640px] flex-1 space-y-4 overflow-y-auto pr-1">
             {loadingHistory ? (
               <Loader block label="Loading your coach…" />
             ) : messages.length === 0 ? (
@@ -117,7 +137,21 @@ export default function AiCoach() {
                 <p className="max-w-sm text-body-sm text-muted">I read your logged workouts, sleep, hydration and goals to answer.</p>
               </div>
             ) : (
-              messages.map((msg, i) => <Bubble key={i} role={msg.role}>{msg.content}</Bubble>)
+              messages.map((msg, i) => (
+                <Bubble key={i} role={msg.role}>
+                  {msg.content}
+                  {msg.program && (
+                    <ProgramCard
+                      program={msg.program}
+                      saved={savedNames.has(msg.program.name)}
+                      saving={savingIdx === i}
+                      disabled={sending}
+                      onSave={() => saveProgram(msg.program, i)}
+                      onRegenerate={() => regenerate(i)}
+                    />
+                  )}
+                </Bubble>
+              ))
             )}
 
             {sending && (
@@ -139,12 +173,15 @@ export default function AiCoach() {
           </div>
 
           {/* Suggested chips */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {CHIPS.map((c) => (
-              <button key={c} type="button" disabled={sending} onClick={() => send(c)} className="rounded-full border border-ink/10 bg-sage-mist px-3 py-1.5 text-label-sm text-ink transition-colors hover:border-primary/40 disabled:opacity-50">
-                {c}
-              </button>
-            ))}
+          <div className="mt-4">
+            <p className="mb-1.5 flex items-center gap-1 text-label-xs uppercase tracking-wider text-muted"><Sparkles size={12} /> Suggested questions</p>
+            <div className="flex flex-wrap gap-2">
+              {CHIPS.map((c) => (
+                <button key={c} type="button" disabled={sending} onClick={() => send(c)} className="rounded-full border border-ink/10 bg-sage-mist px-3 py-1.5 text-label-sm text-ink transition-colors hover:border-primary/40 disabled:opacity-50">
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Input */}
@@ -186,7 +223,7 @@ export default function AiCoach() {
                   <Icon size={16} className="text-accent" />
                   <span className="text-label-sm">{ins.label}</span>
                 </div>
-                <p className="tnum font-display text-headline-md text-ink">{ins.value}</p>
+                <p className={cn('tnum font-display text-headline-md', ins.empty ? 'text-muted' : 'text-ink')}>{ins.value}</p>
                 <p className="text-label-sm text-muted">
                   {ins.sub}
                   {ins.delta ? <span className={cn('ml-1 font-semibold', ins.delta > 0 ? 'text-primary' : 'text-danger')}>({ins.delta > 0 ? '+' : ''}{ins.delta})</span> : null}

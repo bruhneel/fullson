@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { LogOut, Palette, ShieldCheck, SlidersHorizontal, User } from 'lucide-react';
+import { Dumbbell, LogOut, Palette, ShieldCheck, SlidersHorizontal, Star, User } from 'lucide-react';
+import { ACTIVITIES, UNITS } from '../utils/workout.js';
 import { updateProfile, updatePassword } from '../api/userApi.js';
 import { profileSchema, targetsSchema, passwordChangeSchema } from '../schemas/authSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -18,6 +19,7 @@ import { cn } from '../utils/cn.js';
 const MENU = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'targets', label: 'Daily Targets', icon: SlidersHorizontal },
+  { id: 'training', label: 'Training', icon: Dumbbell },
   { id: 'password', label: 'Password', icon: ShieldCheck },
   { id: 'appearance', label: 'Appearance', icon: Palette },
 ];
@@ -72,6 +74,22 @@ export default function Profile() {
       toast.error(e?.response?.data?.message || e.message || 'Could not save targets');
     }
   };
+  const savePrefs = async (patch, ok) => {
+    const prev = { unitPreference: user?.unitPreference, favoriteActivityTypes: user?.favoriteActivityTypes };
+    updateUser(patch);
+    try {
+      await updateProfile(patch);
+      toast.success(ok);
+    } catch (e) {
+      updateUser(prev);
+      toast.error(e?.response?.data?.message || e.message || 'Could not save preferences');
+    }
+  };
+  const favorites = user?.favoriteActivityTypes || [];
+  const toggleFavorite = (type) => savePrefs(
+    { favoriteActivityTypes: favorites.includes(type) ? favorites.filter((t) => t !== type) : [...favorites, type] },
+    'Favorites updated',
+  );
   const savePassword = async (v) => {
     try {
       await updatePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
@@ -161,6 +179,35 @@ export default function Profile() {
                   <Button type="submit" loading={targetsForm.formState.isSubmitting}>Save targets</Button>
                 </div>
               </form>
+            </Card>
+          )}
+
+          {section === 'training' && (
+            <Card title="Training preferences">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-label-md text-ink">Weight unit</p>
+                    <p className="text-body-sm text-muted">Default for every Active Workout. Weights are stored in kg and converted for display.</p>
+                  </div>
+                  <PillTabs value={user?.unitPreference || 'kg'} onChange={(u) => savePrefs({ unitPreference: u }, `Weights shown in ${u}`)} tabs={UNITS.map((u) => ({ value: u, label: u }))} />
+                </div>
+                <div>
+                  <p className="text-label-md text-ink">Favorite activities</p>
+                  <p className="mb-3 text-body-sm text-muted">Pinned under the Favorites tab when starting a new session.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {ACTIVITIES.map((a) => {
+                      const on = favorites.includes(a.type);
+                      const Icon = a.icon;
+                      return (
+                        <button key={a.type} type="button" aria-pressed={on} onClick={() => toggleFavorite(a.type)} className={cn('inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-label-sm transition-colors', on ? 'border-primary bg-primary text-on-primary' : 'border-ink/10 bg-sage-mist text-ink hover:border-primary/40')}>
+                          <Icon size={14} /> {a.label} {on && <Star size={12} fill="currentColor" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </Card>
           )}
 

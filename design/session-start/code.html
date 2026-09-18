@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VitalSync - Start New Workout Session Flow</title>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration for VitalSync Palette & Typography -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            vitalsync: {
+              bg: '#f9faf6',
+              surface: '#ffffff',
+              surfaceAlt: '#f3f4f0',
+              primary: '#2f5d3a',
+              primaryHover: '#24482d',
+              accentSage: '#d8ebd9',
+              accentDarkSage: '#4a7c59',
+              border: '#e5e7eb',
+              textPrimary: '#1a1f1b',
+              textMuted: '#637066',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts: Manrope -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Custom Styles for Precision Design System Elements -->
+<style data-purpose="custom-styling">
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: #f9faf6;
+      color: #1a1f1b;
+    }
+    /* Subtle dot grid backdrop for flow canvas */
+    .flow-canvas-grid {
+      background-color: #f9faf6;
+      background-image: radial-gradient(#d5ded7 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    /* Scrollbar ergonomics */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3f4f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cad4cc;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4a7c59;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col antialiased selection:bg-[#d8ebd9] selection:text-[#2f5d3a]">
+<!-- BEGIN: TopNavigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-vitalsync-border">
+<div class="max-w-[1720px] mx-auto px-6 h-16 flex items-center justify-between gap-6">
+<!-- Brand Logo -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-9 h-9 rounded-xl bg-vitalsync-primary flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105">
+<!-- Heart Pulse SVG -->
+<svg class="w-5 h-5 text-[#d8ebd9]" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M8 12h2l1.5-3 2.5 6 1.5-3h2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xl font-extrabold tracking-tight text-vitalsync-textPrimary">Vital<span class="text-vitalsync-primary">Sync</span></span>
+</a>
+<!-- Main Navigation Links -->
+<nav class="hidden md:flex items-center gap-1">
+<a class="px-3.5 py-1.5 text-sm font-medium text-vitalsync-textMuted hover:text-vitalsync-textPrimary rounded-full transition-colors" href="#">Overview</a>
+<a class="px-4 py-1.5 text-sm font-semibold text-white bg-vitalsync-primary rounded-full shadow-sm" href="#">Workouts</a>
+<a class="px-3.5 py-1.5 text-sm font-medium text-vitalsync-textMuted hover:text-vitalsync-textPrimary rounded-full transition-colors" href="#">Nutrition</a>
+<a class="px-3.5 py-1.5 text-sm font-medium text-vitalsync-textMuted hover:text-vitalsync-textPrimary rounded-full transition-colors" href="#">Sleep</a>
+<a class="px-3.5 py-1.5 text-sm font-medium text-vitalsync-textMuted hover:text-vitalsync-textPrimary rounded-full transition-colors" href="#">Analytics</a>
+<a class="px-3.5 py-1.5 text-sm font-medium text-vitalsync-textMuted hover:text-vitalsync-textPrimary rounded-full transition-colors flex items-center gap-1.5" href="#">
+<span>AI Coach</span>
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+</a>
+</nav>
+</div>
+<!-- Quick Action Utilities & User Avatar -->
+<div class="flex items-center gap-3.5">
+<!-- Search Input Pill -->
+<div class="relative hidden sm:block w-64">
+<input class="w-full bg-vitalsync-surfaceAlt border-transparent focus:border-vitalsync-primary focus:bg-white text-xs rounded-full pl-9 pr-4 py-2 text-vitalsync-textPrimary placeholder:text-gray-400 transition" placeholder="Search exercises, logs, routines..." type="text"/>
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<!-- Settings Icon Button -->
+<button class="w-9 h-9 flex items-center justify-center rounded-full text-vitalsync-textMuted hover:bg-vitalsync-surfaceAlt transition" title="Settings">
+<svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+</svg>
+</button>
+<!-- Notification Bell with Ping Badge -->
+<button class="w-9 h-9 relative flex items-center justify-center rounded-full text-vitalsync-textMuted hover:bg-vitalsync-surfaceAlt transition" title="Notifications">
+<svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+</button>
+<!-- User Profile Pill -->
+<div class="flex items-center gap-2 pl-2 border-l border-vitalsync-border">
+<div class="w-9 h-9 rounded-full bg-[#d8ebd9] text-vitalsync-primary font-bold text-xs flex items-center justify-center border border-[#badbbf]">
+            RF
+          </div>
+<div class="hidden lg:block text-left text-xs">
+<p class="font-semibold text-vitalsync-textPrimary leading-none">Ryan F.</p>
+<p class="text-[10px] text-vitalsync-textMuted mt-0.5">Tier 1 · Athlete</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- END: TopNavigation -->
+<!-- BEGIN: FlowHeader -->
+<section class="bg-white border-b border-vitalsync-border py-6 px-6 lg:px-12">
+<div class="max-w-[1720px] mx-auto">
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-vitalsync-textMuted mb-2">
+<span>Workouts</span>
+<svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-vitalsync-primary">Session Entry Architecture</span>
+</nav>
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+<div>
+<h1 class="text-2xl sm:text-3xl font-extrabold text-vitalsync-textPrimary tracking-tight">
+            Start New Workout Session Flow
+          </h1>
+<p class="text-sm sm:text-base text-vitalsync-textMuted max-w-3xl mt-1">
+            Interactive workout entry pathways: Choose your training discipline to route into fast telemetry logging or guided progressive overload.
+          </p>
+</div>
+<!-- Visual Flow Legend -->
+<div class="flex flex-wrap items-center gap-2 p-2 bg-vitalsync-surfaceAlt rounded-2xl border border-vitalsync-border text-xs">
+<div class="flex items-center gap-1.5 px-3 py-1 bg-white rounded-xl shadow-xs border border-gray-200/80 font-medium">
+<span class="w-2.5 h-2.5 rounded-full bg-vitalsync-primary"></span>
+<span>Step 1: Activity Hub</span>
+</div>
+<span class="text-gray-300">→</span>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-white rounded-xl shadow-xs border border-gray-200/80 font-medium">
+<span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+<span>Branch A: Standard Telemetry</span>
+</div>
+<span class="text-gray-300">|</span>
+<div class="flex items-center gap-1.5 px-3 py-1 bg-white rounded-xl shadow-xs border border-gray-200/80 font-medium">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>
+<span>Branch B: Strength &amp; Resistance</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: FlowHeader -->
+<!-- BEGIN: MainWorkflowCanvas -->
+<main class="flex-1 flow-canvas-grid py-10 px-4 sm:px-6 lg:px-10">
+<div class="max-w-[1720px] mx-auto">
+<!-- Flow Diagram Grid with Horizontal Alignment -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start relative">
+<!-- ====================================================================== -->
+<!-- SCREEN 1: Entry Point Modal / Screen (Left Column: Span 5)            -->
+<!-- ====================================================================== -->
+<div class="xl:col-span-5 relative">
+<!-- Step Marker Badge -->
+<div class="flex items-center justify-between mb-3 px-1">
+<span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-vitalsync-primary bg-[#d8ebd9]/60 px-3 py-1 rounded-full border border-[#badbbf]">
+<span class="w-1.5 h-1.5 rounded-full bg-vitalsync-primary"></span>
+              Step 1: Entry Point
+            </span>
+<span class="text-xs text-vitalsync-textMuted font-medium">Screen ID: WKT-ENTRY-01</span>
+</div>
+<!-- Screen Frame Card -->
+<div class="bg-white rounded-3xl border border-vitalsync-border shadow-xl shadow-gray-200/50 overflow-hidden transition hover:shadow-2xl">
+<!-- Modal Internal Top bar -->
+<div class="p-6 border-b border-vitalsync-border bg-[#fbfcf9]">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-vitalsync-textMuted">Workouts / New</span>
+<span class="w-7 h-7 rounded-full bg-vitalsync-surfaceAlt hover:bg-gray-200 flex items-center justify-center text-gray-500 cursor-pointer text-xs font-bold">✕</span>
+</div>
+<h2 class="text-2xl font-black text-vitalsync-textPrimary">Start New Session</h2>
+<p class="text-sm text-vitalsync-textMuted mt-0.5">What are you doing today?</p>
+<!-- Quick Filter Chips -->
+<div class="flex items-center gap-2 mt-4 pt-1">
+<button class="px-3.5 py-1 text-xs font-bold rounded-full bg-vitalsync-primary text-white">All (9)</button>
+<button class="px-3 py-1 text-xs font-semibold rounded-full bg-vitalsync-surfaceAlt text-vitalsync-textMuted hover:bg-gray-200 transition">Recent</button>
+<button class="px-3 py-1 text-xs font-semibold rounded-full bg-vitalsync-surfaceAlt text-vitalsync-textMuted hover:bg-gray-200 transition">Favorites</button>
+</div>
+</div>
+<!-- Activity Selection Grid (3x3) -->
+<div class="p-6">
+<div class="grid grid-cols-3 gap-3.5">
+<!-- 1. STRENGTH (Featured / Branch B Trigger) -->
+<button class="relative group flex flex-col items-start p-3.5 rounded-2xl border-2 border-vitalsync-primary bg-[#f4f9f4] hover:bg-[#ebf5ec] text-left transition shadow-sm">
+<div class="w-10 h-10 rounded-xl bg-vitalsync-primary text-white flex items-center justify-center mb-2.5 shadow-sm group-hover:scale-105 transition-transform">
+<!-- Dumbbell SVG -->
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M3 7v10m3-10v10m12-10v10m3-10v10M6 12h12M4 9h2m0 6H4m14-6h2m-2 6h2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-black text-sm text-vitalsync-primary">Strength</span>
+<span class="inline-block mt-1 text-[10px] font-bold text-vitalsync-primary bg-[#d8ebd9] px-2 py-0.5 rounded-md">
+                    ✦ Set-based
+                  </span>
+<!-- Tooltip indicator pointing to Branch B -->
+<span class="absolute top-2 right-2 text-[10px] font-extrabold text-vitalsync-primary bg-white px-1.5 py-0.5 rounded-full shadow-xs border border-[#badbbf]">
+                    #B
+                  </span>
+</button>
+<!-- 2. CARDIO -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Cardio</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Duration &amp; HR</span>
+</button>
+<!-- 3. CYCLING -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
+<!-- Bike SVG -->
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="5.5" cy="17.5" r="3.5" stroke-width="2"></circle>
+<circle cx="18.5" cy="17.5" r="3.5" stroke-width="2"></circle>
+<path d="M15 6h-3l-2.5 6.5 4 2 2-3h3M9 17.5L12 11l4.5 1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Cycling</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">GPS &amp; Power</span>
+</button>
+<!-- 4. RUNNING -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-2.5">
+<!-- Runner SVG -->
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Running</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Pace &amp; Cadence</span>
+</button>
+<!-- 5. SWIMMING (Selected Demo / Branch A Trigger) -->
+<button class="relative group flex flex-col items-start p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-50/60 hover:bg-sky-50 text-left transition shadow-xs">
+<div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center mb-2.5 shadow-sm group-hover:scale-105 transition">
+<!-- Waves SVG -->
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M2 14c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1M2 18c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1M2 10c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-black text-sm text-sky-900">Swimming</span>
+<span class="text-[10px] font-semibold text-sky-700 mt-1">Laps &amp; Distance</span>
+<!-- Active marker badge -->
+<span class="absolute top-2 right-2 text-[10px] font-extrabold text-sky-700 bg-white px-1.5 py-0.5 rounded-full shadow-xs border border-sky-200">
+                    #A Active
+                  </span>
+</button>
+<!-- 6. YOGA -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Yoga &amp; Flow</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Flexibility</span>
+</button>
+<!-- 7. HIIT -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">HIIT</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Interval Rounds</span>
+</button>
+<!-- 8. SPORTS -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-2.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+<path d="M4.93 4.93l14.14 14.14M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Sports</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Match Metrics</span>
+</button>
+<!-- 9. OTHER -->
+<button class="flex flex-col items-start p-3.5 rounded-2xl border border-vitalsync-border bg-white hover:bg-vitalsync-surfaceAlt hover:border-gray-300 text-left transition">
+<div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center mb-2.5">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="font-bold text-sm text-vitalsync-textPrimary">Other</span>
+<span class="text-[10px] text-vitalsync-textMuted mt-1">Manual Entry</span>
+</button>
+</div>
+<!-- Secondary Quick Action Link -->
+<div class="mt-6 pt-5 border-t border-vitalsync-border flex items-center justify-between">
+<a class="text-xs font-bold text-vitalsync-primary hover:underline flex items-center gap-1.5 group" href="#strength-branch">
+<span>Or start directly from a saved routine</span>
+<span class="group-hover:translate-x-0.5 transition-transform">→</span>
+</a>
+</div>
+<!-- Interactive Routing Helper Footer -->
+<div class="mt-4 p-3.5 rounded-2xl bg-vitalsync-surfaceAlt border border-vitalsync-border/80 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-vitalsync-primary font-bold text-xs shrink-0 shadow-xs">
+                  ℹ
+                </div>
+<p class="text-[11px] text-vitalsync-textMuted leading-tight">
+<strong class="text-vitalsync-textPrimary">Intelligent Dispatcher:</strong> Selecting <span class="text-sky-700 font-bold">Swimming</span> demonstrates <strong class="text-sky-700">Branch A (Sensor Telemetry)</strong>; selecting <span class="text-vitalsync-primary font-bold">Strength</span> demonstrates <strong class="text-vitalsync-primary">Branch B (Overload Hub)</strong>.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- ====================================================================== -->
+<!-- CONNECTORS / ROUTING PATHWAY BADGES                                   -->
+<!-- (Visible seamlessly on XL screens with architectural flow indicators)  -->
+<!-- ====================================================================== -->
+<div class="hidden xl:flex xl:col-span-1 flex-col items-center justify-around h-full py-20 pointer-events-none">
+<!-- Connector A to Telemetry Screen -->
+<div class="flex flex-col items-center gap-2">
+<span class="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-100 border border-sky-300 px-2 py-0.5 rounded-full whitespace-nowrap">
+              Route A: Telemetry →
+            </span>
+<svg class="w-16 h-8 text-sky-500" fill="none" viewbox="0 0 64 32">
+<path d="M0 16 Q32 16 58 16" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-width="2.5"></path>
+<path d="M54 10 L62 16 L54 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<!-- Connector B to Strength Hub Screen -->
+<div class="flex flex-col items-center gap-2">
+<span class="text-[10px] font-black uppercase tracking-wider text-vitalsync-primary bg-emerald-100 border border-[#badbbf] px-2 py-0.5 rounded-full whitespace-nowrap">
+              Route B: Strength →
+            </span>
+<svg class="w-16 h-8 text-vitalsync-primary" fill="none" viewbox="0 0 64 32">
+<path d="M0 16 Q32 16 58 16" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-width="2.5"></path>
+<path d="M54 10 L62 16 L54 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+<!-- ====================================================================== -->
+<!-- RIGHT COLUMN: The 2 Destination Branches (XL: Span 6)                  -->
+<!-- ====================================================================== -->
+<div class="xl:col-span-6 flex flex-col gap-10">
+<!-- ------------------------------------------------------------------ -->
+<!-- SCREEN 2: Flow Branch A - Standard Telemetry Logger ("Log Swimming") -->
+<!-- ------------------------------------------------------------------ -->
+<div class="relative" id="telemetry-branch">
+<!-- Step Marker Badge -->
+<div class="flex items-center justify-between mb-3 px-1">
+<span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-3 py-1 rounded-full border border-sky-300">
+<span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                Branch A: Standard Telemetry Logger (Duration &amp; Aerobic)
+              </span>
+<span class="text-xs text-vitalsync-textMuted font-medium">Screen ID: WKT-LOG-AERO</span>
+</div>
+<div class="bg-white rounded-3xl border-2 border-sky-200/80 shadow-xl shadow-gray-200/50 overflow-hidden">
+<!-- Screen Internal Header -->
+<div class="p-6 border-b border-vitalsync-border bg-gradient-to-r from-sky-50/50 via-white to-white">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M2 14c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+<span class="text-xs font-extrabold uppercase tracking-wide text-sky-800">Swimming · Aerobic Endurance</span>
+</div>
+<!-- Garmin Sync Badge -->
+<div class="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>Garmin Swim 2 Connected · Synced 4m ago</span>
+</div>
+</div>
+<h3 class="text-2xl font-black text-vitalsync-textPrimary">Log Swimming Session</h3>
+<p class="text-xs text-vitalsync-textMuted mt-0.5">Record your laps, pace, exertion, and aerobic heart metrics.</p>
+</div>
+<!-- Form Body -->
+<div class="p-6 space-y-5">
+<!-- Date & Time Row -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div>
+<label class="block text-[11px] font-bold uppercase text-vitalsync-textMuted mb-1">Date</label>
+<input class="w-full bg-vitalsync-surfaceAlt border-vitalsync-border text-xs rounded-xl px-3 py-2 font-semibold text-vitalsync-textPrimary" type="text" value="09/17/2026"/>
+</div>
+<div>
+<label class="block text-[11px] font-bold uppercase text-vitalsync-textMuted mb-1">Start Time</label>
+<input class="w-full bg-vitalsync-surfaceAlt border-vitalsync-border text-xs rounded-xl px-3 py-2 font-semibold text-vitalsync-textPrimary" type="text" value="07:00 AM"/>
+</div>
+<div class="flex items-end">
+<button class="w-full py-2 bg-vitalsync-surfaceAlt hover:bg-gray-200 text-xs font-bold text-vitalsync-textPrimary rounded-xl transition border border-vitalsync-border">
+                      ⚡ Set to Now
+                    </button>
+</div>
+</div>
+<!-- Duration Stepper -->
+<div class="p-4 rounded-2xl bg-vitalsync-surfaceAlt border border-vitalsync-border flex flex-col items-center justify-center">
+<span class="text-[11px] font-bold uppercase tracking-wider text-vitalsync-textMuted mb-1">Total Duration</span>
+<div class="flex items-center gap-6 my-1">
+<button class="w-9 h-9 rounded-full bg-white shadow-sm border border-gray-200 text-gray-700 font-extrabold text-lg flex items-center justify-center hover:bg-gray-50 transition">-</button>
+<div class="text-3xl font-black text-vitalsync-textPrimary tracking-tight">
+                      45 <span class="text-base font-semibold text-vitalsync-textMuted">min</span>
+</div>
+<button class="w-9 h-9 rounded-full bg-white shadow-sm border border-gray-200 text-gray-700 font-extrabold text-lg flex items-center justify-center hover:bg-gray-50 transition">+</button>
+</div>
+<!-- Quick Preset Chips -->
+<div class="flex items-center gap-2 mt-2">
+<span class="text-[10px] text-vitalsync-textMuted font-bold">Quick:</span>
+<button class="px-2.5 py-0.5 text-[11px] font-semibold bg-white border border-gray-200 rounded-full hover:border-vitalsync-primary transition">+15m</button>
+<button class="px-2.5 py-0.5 text-[11px] font-semibold bg-white border border-gray-200 rounded-full hover:border-vitalsync-primary transition">+30m</button>
+<button class="px-2.5 py-0.5 text-[11px] font-bold bg-[#d8ebd9] text-vitalsync-primary border border-[#badbbf] rounded-full">+45m</button>
+<button class="px-2.5 py-0.5 text-[11px] font-semibold bg-white border border-gray-200 rounded-full hover:border-vitalsync-primary transition">+60m</button>
+</div>
+</div>
+<!-- Physiological Intensity Selector -->
+<div>
+<label class="block text-[11px] font-bold uppercase text-vitalsync-textMuted mb-2">Physiological Intensity</label>
+<div class="grid grid-cols-4 gap-2 text-center text-xs">
+<div class="p-2.5 rounded-xl border border-vitalsync-border bg-white cursor-pointer hover:border-gray-400">
+<p class="font-bold text-gray-600">Z1-2</p>
+<p class="text-[10px] text-gray-400">Low / Easy</p>
+</div>
+<!-- Selected Zone -->
+<div class="p-2.5 rounded-xl border-2 border-vitalsync-primary bg-[#f2f7f3] cursor-pointer shadow-xs">
+<p class="font-extrabold text-vitalsync-primary">Z3</p>
+<p class="text-[10px] font-bold text-vitalsync-primary">Moderate</p>
+</div>
+<div class="p-2.5 rounded-xl border border-vitalsync-border bg-white cursor-pointer hover:border-gray-400">
+<p class="font-bold text-gray-600">Z4</p>
+<p class="text-[10px] text-gray-400">High Aero</p>
+</div>
+<div class="p-2.5 rounded-xl border border-vitalsync-border bg-white cursor-pointer hover:border-gray-400">
+<p class="font-bold text-gray-600">Z5</p>
+<p class="text-[10px] text-gray-400">Max Anaero</p>
+</div>
+</div>
+</div>
+<!-- Calculated Metrics Display -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-2xl bg-vitalsync-surfaceAlt border border-vitalsync-border">
+<span class="text-[10px] font-bold uppercase text-vitalsync-textMuted">Energy Burned</span>
+<div class="text-xl font-extrabold text-vitalsync-textPrimary mt-0.5">340 <span class="text-xs font-semibold text-vitalsync-textMuted">kcal</span></div>
+<span class="text-[10px] text-emerald-700 font-medium">Garmin optical sensor</span>
+</div>
+<div class="p-3.5 rounded-2xl bg-vitalsync-surfaceAlt border border-vitalsync-border">
+<span class="text-[10px] font-bold uppercase text-vitalsync-textMuted">Distance / Laps</span>
+<div class="text-xl font-extrabold text-vitalsync-textPrimary mt-0.5">32 Laps <span class="text-xs font-semibold text-vitalsync-textMuted">(1,600m)</span></div>
+<span class="text-[10px] text-sky-700 font-medium">50m Olympic Pool</span>
+</div>
+</div>
+<!-- Perceived Exertion (RPE) -->
+<div>
+<div class="flex items-center justify-between text-xs mb-1.5">
+<span class="font-bold uppercase text-[11px] text-vitalsync-textMuted">Perceived Exertion (RPE)</span>
+<span class="font-extrabold text-vitalsync-primary bg-[#d8ebd9] px-2 py-0.5 rounded-md text-xs">6 / 10 (Moderate to Hard)</span>
+</div>
+<input class="w-full accent-vitalsync-primary cursor-pointer" max="10" min="1" type="range" value="6"/>
+<div class="flex justify-between text-[10px] text-gray-400 mt-1 font-semibold">
+<span>1 (Very Gentle)</span>
+<span>5 (Target Aerobic)</span>
+<span>10 (Absolute Limit)</span>
+</div>
+</div>
+<!-- Subjective Notes -->
+<div>
+<label class="block text-[11px] font-bold uppercase text-vitalsync-textMuted mb-1">Session Notes &amp; Feeling</label>
+<textarea class="w-full bg-vitalsync-surfaceAlt border-vitalsync-border rounded-xl text-xs text-vitalsync-textPrimary p-2.5 focus:border-vitalsync-primary" placeholder="Felt strong on freestyle drills. Kept heart rate stable in Zone 3..." rows="2"></textarea>
+</div>
+<!-- Action Button Group -->
+<div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
+<button class="w-full sm:flex-1 py-3 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-xs font-black rounded-full shadow-md transition flex items-center justify-center gap-2">
+<span>✓ Save Workout Log</span>
+</button>
+<button class="w-full sm:w-auto px-5 py-3 border border-vitalsync-accentDarkSage text-vitalsync-primary hover:bg-[#d8ebd9]/30 text-xs font-bold rounded-full transition">
+                    Save &amp; Sync Wearable
+                  </button>
+</div>
+</div>
+</div>
+</div>
+<!-- ------------------------------------------------------------------ -->
+<!-- SCREEN 3: Flow Branch B - Strength & Resistance Hub               -->
+<!-- ------------------------------------------------------------------ -->
+<div class="relative" id="strength-branch">
+<!-- Step Marker Badge -->
+<div class="flex items-center justify-between mb-3 px-1">
+<span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-vitalsync-primary bg-[#d8ebd9] px-3 py-1 rounded-full border border-[#badbbf]">
+<span class="w-1.5 h-1.5 rounded-full bg-vitalsync-primary"></span>
+                Branch B: Strength &amp; Resistance Hub (Progressive Overload)
+              </span>
+<span class="text-xs text-vitalsync-textMuted font-medium">Screen ID: WKT-STR-ROUTINES</span>
+</div>
+<div class="bg-white rounded-3xl border-2 border-[#badbbf] shadow-xl shadow-gray-200/50 overflow-hidden">
+<!-- Screen Internal Header -->
+<div class="p-6 border-b border-vitalsync-border bg-gradient-to-r from-[#f4f9f4] via-white to-white">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-vitalsync-primary text-white flex items-center justify-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 7v10m3-10v10m12-10v10m3-10v10M6 12h12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</span>
+<span class="text-xs font-extrabold uppercase tracking-wide text-vitalsync-primary">Strength Hub</span>
+</div>
+<span class="text-[11px] font-extrabold bg-[#d8ebd9] text-vitalsync-primary px-3 py-1 rounded-full border border-[#badbbf]">
+                    ✦ Set-based logging enabled (kg / lbs)
+                  </span>
+</div>
+<h3 class="text-2xl font-black text-vitalsync-textPrimary">Choose How to Start</h3>
+<p class="text-xs text-vitalsync-textMuted mt-0.5">Initialize an impromptu session or execute a progressive overload split.</p>
+</div>
+<div class="p-6 space-y-6">
+<!-- 1. START EMPTY WORKOUT (Quick Start Card) -->
+<div class="p-5 rounded-2xl border-2 border-dashed border-vitalsync-accentDarkSage bg-[#f8fcf8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-11 h-11 rounded-2xl bg-vitalsync-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div>
+<h4 class="text-sm font-black text-vitalsync-textPrimary">Start Empty Workout</h4>
+<p class="text-xs text-vitalsync-textMuted mt-0.5 max-w-md leading-relaxed">
+                        Log an impromptu session on the fly without a predefined routine. Full set, rep, weight &amp; rest timer tracking.
+                      </p>
+</div>
+</div>
+<button class="w-full sm:w-auto px-5 py-2.5 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-xs font-black rounded-full shadow-sm whitespace-nowrap transition">
+                    ▶ Quick Start (Empty)
+                  </button>
+</div>
+<!-- 2. SAVED ROUTINES SECTION -->
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<h4 class="text-xs font-extrabold uppercase tracking-wider text-vitalsync-textPrimary">Your Saved Routines</h4>
+<span class="text-[10px] font-bold bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">3 Active</span>
+</div>
+<button class="text-xs font-bold text-vitalsync-primary hover:underline">+ New Routine Template</button>
+</div>
+<div class="space-y-3">
+<!-- ROUTINE 1: PPL -->
+<div class="p-4 rounded-2xl border border-vitalsync-border bg-white hover:border-vitalsync-accentDarkSage transition">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="font-black text-sm text-vitalsync-textPrimary">Push Pull Legs (Hypertrophy)</span>
+<span class="text-[10px] font-extrabold text-vitalsync-primary bg-[#d8ebd9] px-2 py-0.5 rounded-md">✦ AI Generated</span>
+</div>
+<div class="text-[11px] text-vitalsync-textMuted font-semibold">6 days/wk · 60-75 min</div>
+</div>
+<!-- Sub-day split cards with direct start triggers -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-100">
+<div class="p-2.5 rounded-xl bg-vitalsync-surfaceAlt flex items-center justify-between gap-2 hover:bg-[#eaf3ea] transition">
+<div>
+<p class="text-xs font-bold text-vitalsync-textPrimary">Push (Chest, Delts)</p>
+<p class="text-[10px] text-vitalsync-textMuted">5 Exercises · 16 Sets</p>
+</div>
+<button class="px-2.5 py-1 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-[11px] font-black rounded-lg transition shadow-xs">
+                            ▶ Start
+                          </button>
+</div>
+<div class="p-2.5 rounded-xl bg-vitalsync-surfaceAlt flex items-center justify-between gap-2 hover:bg-[#eaf3ea] transition">
+<div>
+<p class="text-xs font-bold text-vitalsync-textPrimary">Pull (Back, Biceps)</p>
+<p class="text-[10px] text-vitalsync-textMuted">5 Exercises · 18 Sets</p>
+</div>
+<button class="px-2.5 py-1 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-[11px] font-black rounded-lg transition shadow-xs">
+                            ▶ Start
+                          </button>
+</div>
+<div class="p-2.5 rounded-xl bg-vitalsync-surfaceAlt flex items-center justify-between gap-2 hover:bg-[#eaf3ea] transition">
+<div>
+<p class="text-xs font-bold text-vitalsync-textPrimary">Legs &amp; Core</p>
+<p class="text-[10px] text-vitalsync-textMuted">6 Exercises · 20 Sets</p>
+</div>
+<button class="px-2.5 py-1 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-[11px] font-black rounded-lg transition shadow-xs">
+                            ▶ Start
+                          </button>
+</div>
+</div>
+</div>
+<!-- ROUTINE 2: Upper / Lower -->
+<div class="p-4 rounded-2xl border border-vitalsync-border bg-white hover:border-vitalsync-accentDarkSage transition">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="font-black text-sm text-vitalsync-textPrimary">Upper / Lower Split (Strength Focus)</span>
+<span class="text-[10px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-md">Compound Focus</span>
+</div>
+<div class="text-[11px] text-vitalsync-textMuted font-semibold">4 days/wk · 75 min</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100">
+<div class="p-2.5 rounded-xl bg-vitalsync-surfaceAlt flex items-center justify-between gap-2 hover:bg-[#eaf3ea] transition">
+<div>
+<p class="text-xs font-bold text-vitalsync-textPrimary">Upper A (Heavy Bench &amp; Rows)</p>
+<p class="text-[10px] text-vitalsync-textMuted">4 Exercises · RPE 8.5 target</p>
+</div>
+<button class="px-3 py-1 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-[11px] font-black rounded-lg transition">
+                            ▶ Start Day
+                          </button>
+</div>
+<div class="p-2.5 rounded-xl bg-vitalsync-surfaceAlt flex items-center justify-between gap-2 hover:bg-[#eaf3ea] transition">
+<div>
+<p class="text-xs font-bold text-vitalsync-textPrimary">Lower A (Squat &amp; Chain)</p>
+<p class="text-[10px] text-vitalsync-textMuted">4 Exercises · Rest: 180s</p>
+</div>
+<button class="px-3 py-1 bg-vitalsync-primary hover:bg-vitalsync-primaryHover text-white text-[11px] font-black rounded-lg transition">
+                            ▶ Start Day
+                          </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Functional Bottom Telemetry Note -->
+<div class="p-3.5 rounded-2xl bg-vitalsync-surfaceAlt border border-vitalsync-border flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-[#d8ebd9] flex items-center justify-center text-vitalsync-primary font-bold text-xs shrink-0">
+                    ⏱
+                  </div>
+<p class="text-[11px] text-vitalsync-textMuted leading-normal">
+                    Selecting any workout split automatically launches the <strong class="text-vitalsync-textPrimary">Active Workout view</strong> equipped with automatic rest countdown timers, exercise swap alternatives, and previous session 1RM benchmarks.
+                  </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- END: MainWorkflowCanvas -->
+<!-- BEGIN: Footer -->
+<footer class="bg-white border-t border-vitalsync-border py-6 px-6 lg:px-12 mt-auto">
+<div class="max-w-[1720px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-vitalsync-textMuted">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span>© 2026 VitalSync Health Inc. All physiological telemetry encrypted &amp; HIPAA-compliant.</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="hover:text-vitalsync-primary transition font-medium" href="#">Privacy Protocol</a>
+<a class="hover:text-vitalsync-primary transition font-medium" href="#">Device Integration (Garmin/Apple)</a>
+<a class="hover:text-vitalsync-primary transition font-medium" href="#">API Diagnostics</a>
+</div>
+</div>
+</footer>
+<!-- END: Footer -->
+</body></html>

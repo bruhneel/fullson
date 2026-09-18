@@ -29,14 +29,31 @@ export const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 const notes = z.string().max(280, 'Keep notes under 280 characters').optional();
 
-export const workoutSchema = z.object({
+const optionalNum = (min, max, opts) => z.preprocess(
+  (v) => (v === '' || v == null ? undefined : v),
+  (opts?.int ? z.coerce.number().int('Whole number') : z.coerce.number()).min(min, `Min ${min}`).max(max, `Max ${max}`).optional(),
+);
+
+// Cardio / non-strength session form (/workouts/new/:activityType). Distance is entered in km
+// for Running/Cycling and m for Swimming; the page normalises to distanceM before saving.
+export const cardioSessionSchema = z.object({
   date: dateNotFuture,
+  startTime: time('Start time'),
   type: z.enum(WORKOUT_TYPES, { errorMap: () => ({ message: 'Select a type' }) }),
-  name: z.string().min(1, 'Name is required'),
   durationMin: num('Duration is required', 1, 600),
   intensity: z.enum(INTENSITIES, { errorMap: () => ({ message: 'Pick an intensity' }) }),
-  calories: num('Calories is required', 0, 10000),
+  calories: num('Calories is required', 0, 5000),
+  rpe: num('RPE is required', 1, 10, { int: true }),
+  distanceKm: optionalNum(0, 100),
+  distanceM: optionalNum(0, 100000),
+  laps: optionalNum(0, 500, { int: true }),
   notes,
+});
+
+// One strength set, validated in kg regardless of the display unit.
+export const setSchema = z.object({
+  weightKg: z.number().min(0, 'Min 0 kg').max(500, 'Max 500 kg (1100 lbs)'),
+  reps: z.number().int('Whole reps').min(1, 'Min 1 rep').max(100, 'Max 100 reps'),
 });
 
 export const mealSchema = z.object({

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Bell,
   Droplet,
+  Dumbbell,
   LogOut,
   Menu,
   MessageCircle,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
+import { loadActive } from '../utils/workout.js';
 
 // Primary tabs shown as center pills (desktop) and bottom bar (mobile).
 const TABS = [
@@ -58,9 +60,12 @@ export default function AppLayout() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef(null);
+  // Re-read on every navigation: starting/finishing a workout always changes the route.
+  const active = pathname !== '/workouts/active' ? loadActive() : null;
 
   // Close the avatar dropdown on any outside click.
   useEffect(() => {
@@ -207,6 +212,18 @@ export default function AppLayout() {
 
       {/* ── Page content ────────────────────────────────────────── */}
       <main className="mx-auto max-w-app px-4 pb-28 pt-6 md:px-margin">
+        {active && (
+          <NavLink
+            to="/workouts/active"
+            className="mb-gutter flex items-center justify-between gap-3 rounded-full bg-primary-dark px-5 py-3 text-on-primary shadow-card transition-colors hover:bg-primary"
+          >
+            <span className="flex items-center gap-2 text-label-md">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-on-primary" />
+              <Dumbbell size={16} /> Workout in progress · {active.name}
+            </span>
+            <span className="text-label-sm font-semibold">Resume workout →</span>
+          </NavLink>
+        )}
         <Outlet />
       </main>
 

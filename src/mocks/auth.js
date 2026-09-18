@@ -41,6 +41,8 @@ export async function registerMock(payload) {
     ...rest,
     dailyTargets: { ...DEFAULT_TARGETS },
     targetWeightKg: rest.weightKg,
+    unitPreference: 'kg',
+    favoriteActivityTypes: [],
   };
   users.push(user);
   return { token: makeToken(user), user: publicUser(user) };

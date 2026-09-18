@@ -9,6 +9,9 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Workouts from './pages/Workouts.jsx';
+import StartSession from './pages/StartSession.jsx';
+import CardioSessionForm from './pages/CardioSessionForm.jsx';
+import ActiveWorkout from './pages/ActiveWorkout.jsx';
 import Meals from './pages/Meals.jsx';
 import Water from './pages/Water.jsx';
 import Sleep from './pages/Sleep.jsx';
@@ -40,6 +43,9 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/workouts" element={<Workouts />} />
+          <Route path="/workouts/new" element={<StartSession />} />
+          <Route path="/workouts/new/:activityType" element={<CardioSessionForm />} />
+          <Route path="/workouts/active" element={<ActiveWorkout />} />
           <Route path="/meals" element={<Meals />} />
           <Route path="/water" element={<Water />} />
           <Route path="/sleep" element={<Sleep />} />
