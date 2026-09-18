@@ -3,15 +3,18 @@ import { chatMock, getHistoryMock } from '../mocks/ai.js';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
-// POST /api/ai/chat → { reply, insights? }
-export function chat({ message, history }) {
+// POST /api/ai/chat → { reply, insights?, program?, chips? }
+// `analytics` = optional filters from the Analytics page's "Ask AI about this" button.
+export function chat({ message, history, analytics }) {
   if (USE_MOCK) return chatMock({ message, history });
-  return client.post('/ai/chat', { message, history }).then((r) => r.data);
+  return client.post('/ai/chat', { message, history, ...(analytics && { analytics }) }).then((r) => r.data);
 }
 
-// Session history + insights (mock-only convenience; real backend derives insights server-side).
+// Mock: in-session history + insights. Real: GET /api/ai/insights → { history: [], insights }
+// (the server computes insights from the DB; chat history stays in the page).
 export function getHistory() {
-  return getHistoryMock();
+  if (USE_MOCK) return getHistoryMock();
+  return client.get('/ai/insights').then((r) => r.data);
 }
 
 export const aiApi = { chat, getHistory };

@@ -4,6 +4,7 @@ import { ROUTINE_SOURCES } from '../models/Routine.js';
 const objectId = z.string().regex(/^[0-9a-f]{24}$/i, 'Invalid id');
 
 const routineExercise = z.object({
+  exerciseId: objectId.optional(),
   name: z.string().trim().min(1, 'Exercise name is required'),
   muscles: z.array(z.string().trim().min(1)).default([]),
   sets: z.coerce.number().int('Whole number').min(1, 'Min 1 set').max(20, 'Max 20 sets'),

@@ -79,7 +79,8 @@ record is scoped to the authenticated user (another user's id → 404); auth rou
 `GET /api/auth/me`, `PUT /api/users/me`, `PUT /api/users/me/password`, `GET /api/exercises[?search&muscle&equipment]`,
 `GET /api/exercises/:id`, `GET /api/exercises/:id/history`, `/api/routines` CRUD + `POST /api/routines/:id/duplicate`,
 `/api/workouts` CRUD + `GET /api/workouts/last`, `/api/meals` · `/api/water` · `/api/sleep` · `/api/weight` CRUD,
-`/api/goals` CRUD (enriched list), `GET /api/dashboard`, `GET /api/analytics/summary`. Remaining: `POST /api/ai/chat`.
+`/api/goals` CRUD (enriched list), `GET /api/dashboard`, `GET /api/analytics/summary`, `POST /api/ai/chat` +
+`GET /api/ai/insights`. **The full client contract is implemented.**
 
 **Seed** (`npm run seed`): upserts the 43-exercise library (ids stable), wipes both demo accounts and all their
 records, then recreates each with 2 routines (user-made PPL + AI Upper/Lower), 8 weeks of logs — 27 progressive
@@ -153,7 +154,8 @@ All four log lists accept `?from=YYYY-MM-DD&to=YYYY-MM-DD` and return newest fir
 | PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` (`dailyTargets` merges partially; unknown keys → 400) | updated `user` · 409 email taken |
 | PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` · 400 if current is wrong |
 | GET | `/api/analytics/summary` | query params (see below) | `{ kpis, trend, weekly, workoutSplit, table, meta }` |
-| POST | `/api/ai/chat` | `{ message, history }` | `{ reply, program?, insights? }` |
+| POST | `/api/ai/chat` | `{ message, history: [{ role: user\|assistant, content }], analytics? }` | `{ reply, insights, program?, chips? }` · 503 if Gemini is slow/unavailable · per-user limit 30 / 15 min |
+| GET | `/api/ai/insights` | — | `{ history: [], insights }` (insight cards computed from the DB) |
 
 `user` = `{ id, name, email, gender, age, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }`
 where `dailyTargets = { waterMl, calories, sleepHours }`, `unitPreference` ∈ `kg | lbs` (default `kg`) and
@@ -199,12 +201,30 @@ are treated as unset. Server-side every number comes from MongoDB aggregation pi
 `$unionWith` across the five log collections for the streak, `$project`ed table rows) — only the ≤ range-length daily
 buckets and the table rows are materialised in JS. `weight` trend values are `null` on days without a weigh-in.
 
-**AI Coach** — `POST /api/ai/chat` with the running `history` (array of `{ role, content, program? }`) returns a
-`reply` string, an optional `program` (a routine body without ids — rendered as a program card with
-"Save to My Programs") and optional `insights`: 5 cards computed only from logged data —
-`[{ key: workouts|energy|muscle|sleep|water, label, value, sub, delta?, empty }]`, where `empty: true` means the
-client shows a neutral "no data" state. Replies are derived from the user's actual data via keyword routing
-(program/split, week summary, workout suggestion, goal progress, sleep, water, fallback). Not medical advice.
+**AI Coach** — `POST /api/ai/chat` with the running `history` (last 10 messages are used) returns a `reply`,
+`insights` (5 cards computed **in code** from the DB, never by the model — `[{ key: workouts|energy|muscle|sleep|water,
+label, value, sub, delta?, empty }]`, `empty: true` → neutral "no data" state), and optionally a `program` (routine body
+without ids — rendered as a card with "Save to My Programs") or `chips` (follow-up choices the client renders as buttons).
+Not medical advice.
+
+- **Provider**: Google Gemini via `@google/genai`; model from `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). The key
+  never leaves the server.
+- **Context** (`services/aiContextService.js`): profile + daily targets; last 30 days as **aggregates only** (this
+  week / last week / 30-day rollups, 4-week trend, last 7 days per day: sessions, minutes, volume, sets per muscle,
+  kcal + macros, water vs target, sleep hours/quality, weight); active goals with progress. When the request carries
+  `analytics` filters (from Analytics › "Ask AI about this"), that filtered summary is included too. The exercise
+  library (ids + names) is added only for program generation. Everything is scoped to `req.user`.
+- **System prompt**: answers only from the context and says when data isn't logged; numbers-based; no diagnoses
+  (refers to a professional for pain/injury/symptoms); declines unsafe restriction or overtraining; concise; no
+  device/wearable suggestions.
+- **Programs**: a training-split request with missing days-per-week / equipment / experience returns a question +
+  `chips` instead of guessing (goal defaults from the profile). Once known, Gemini is called in JSON mode with a
+  `responseSchema`; the result is validated with zod and every `exerciseId` must exist in the library — invalid output
+  is sent back for one retry, then a friendly 502. Saved programs post to `/api/routines` with `source: "ai"` and keep
+  `exerciseId` per exercise.
+- **Safeguards**: 25 s timeout → 503 `{ message }`; per-user rate limit; failures logged by error class only (no key,
+  no prompt).
+- In mock mode (`VITE_USE_MOCK=true`) the client's keyword-routed mock coach still works unchanged.
 
 ## Routes
 

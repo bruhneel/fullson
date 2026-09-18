@@ -15,6 +15,7 @@ import { mealsRouter, waterRouter, sleepRouter, weightRouter } from './routes/lo
 import goalsRoutes from './routes/goals.js';
 import dashboardRoutes from './routes/dashboard.js';
 import analyticsRoutes from './routes/analytics.js';
+import aiRoutes from './routes/ai.js';
 
 export const app = express();
 
@@ -37,6 +38,7 @@ app.use('/api/weight', weightRouter);
 app.use('/api/goals', goalsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

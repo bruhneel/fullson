@@ -5,6 +5,7 @@ export const ROUTINE_SOURCES = ['user', 'ai'];
 
 const routineExerciseSchema = new mongoose.Schema(
   {
+    exerciseId: { type: String }, // library id when the exercise came from the AI coach
     name: { type: String, required: true, trim: true },
     muscles: { type: [String], default: [] },
     sets: { type: Number, required: true, min: 1, max: 20 },

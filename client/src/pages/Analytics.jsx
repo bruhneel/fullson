@@ -70,7 +70,9 @@ export default function Analytics() {
     const label = CATEGORIES.find((c) => c.value === filters.category)?.label || 'health';
     const span = filters.preset === 'custom' ? `${fmtDate(filters.from)}–${fmtDate(filters.to)}` : `the last ${filters.preset}`;
     const q = `Analyze my ${label.toLowerCase()} data over ${span} and tell me what stands out.`;
-    navigate(`/ai-coach?q=${encodeURIComponent(q)}`);
+    const p = new URLSearchParams({ q });
+    Object.entries(filters).forEach(([k, v]) => v && p.set(k, v));
+    navigate(`/ai-coach?${p}`);
   };
 
   return (

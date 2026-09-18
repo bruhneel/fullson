@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowUp, Bot, Droplet, Dumbbell, Flame, Moon, RotateCcw, Sparkles } from 'lucide-react';
@@ -12,8 +12,9 @@ import { cn } from '../utils/cn.js';
 
 const CHIPS = ['Build me a split', '3 days, dumbbells only', 'Beginner full body', "How's my week?", 'Am I on track for my goals?'];
 const INSIGHT_ICON = { workouts: Dumbbell, energy: Flame, muscle: Dumbbell, sleep: Moon, water: Droplet };
+const ANALYTICS_KEYS = ['preset', 'from', 'to', 'category', 'workoutType', 'goalStatus'];
 
-function Bubble({ role, children }) {
+function Bubble({ role, chips, onChip, disabled, children }) {
   const isUser = role === 'user';
   return (
     <div className={cn('flex gap-2.5', isUser ? 'flex-row-reverse' : '')}>
@@ -23,6 +24,15 @@ function Bubble({ role, children }) {
         isUser ? 'rounded-tr-sm bg-primary-dark text-on-primary' : 'rounded-tl-sm bg-sage-mist text-ink',
       )}>
         {children}
+        {chips?.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {chips.map((c) => (
+              <button key={c} type="button" disabled={disabled} onClick={() => onChip(c)} className="rounded-full border border-primary/30 bg-card px-3 py-1 text-label-sm text-accent transition-colors hover:bg-sage-soft disabled:opacity-50">
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -41,14 +51,19 @@ export default function AiCoach() {
   const prefilled = useRef(false);
   const { data: routines, refetch: refetchRoutines } = useFetch(routinesApi.list, []);
   const savedNames = new Set((routines || []).filter((r) => r.source === 'ai').map((r) => r.name));
+  // Filters carried over from Analytics › "Ask AI about this" (only present on that hand-off).
+  const analytics = useMemo(() => {
+    const f = Object.fromEntries(ANALYTICS_KEYS.map((k) => [k, params.get(k) || '']).filter(([, v]) => v));
+    return Object.keys(f).length ? f : undefined;
+  }, [params]);
 
   // Send to the API without re-pushing the user bubble (shared by send + retry).
   const callApi = async (msg, prior) => {
     setSending(true);
     setFailed(null);
     try {
-      const res = await aiApi.chat({ message: msg, history: prior });
-      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program }]);
+      const res = await aiApi.chat({ message: msg, history: prior.map(({ role, content }) => ({ role, content })), analytics });
+      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program, chips: res.chips }]);
       if (res.insights) setInsights(res.insights);
     } catch (e) {
       setFailed(msg);
@@ -138,7 +153,7 @@ export default function AiCoach() {
               </div>
             ) : (
               messages.map((msg, i) => (
-                <Bubble key={i} role={msg.role}>
+                <Bubble key={i} role={msg.role} chips={i === messages.length - 1 ? msg.chips : null} onChip={send} disabled={sending}>
                   {msg.content}
                   {msg.program && (
                     <ProgramCard
