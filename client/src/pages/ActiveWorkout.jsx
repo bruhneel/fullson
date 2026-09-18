@@ -111,6 +111,8 @@ export default function ActiveWorkout() {
     setSummary({ durationMin, intensity: 'Medium', calories: estimateCalories(durationMin, 'Medium', user?.weightKg) ?? 0, prs, saving: false });
   };
   const save = async () => {
+    const durationMin = Number(summary.durationMin);
+    if (!(durationMin >= 1 && durationMin <= 600)) { toast.error('Duration must be between 1 and 600 minutes.'); return; }
     setSummary((s) => ({ ...s, saving: true }));
     const exercises = session.exercises
       .map((ex) => ({ name: ex.name, muscles: ex.muscles, note: ex.note || undefined, sets: ex.sets.filter((s) => s.done).map(({ type, weightKg, reps, done }) => ({ type, weightKg, reps, done })) }))
@@ -118,7 +120,7 @@ export default function ActiveWorkout() {
     try {
       await sessionsApi.create({
         date: todayISO(), startTime: new Date(session.startedAt).toTimeString().slice(0, 5), type: 'Strength', name: session.name,
-        durationMin: summary.durationMin, intensity: summary.intensity, calories: Number(summary.calories) || 0,
+        durationMin, intensity: summary.intensity, calories: Number(summary.calories) || 0,
         routineId: session.routineId || undefined, dayId: session.dayId || undefined, exercises, volumeKg: volume, totalSets: doneSets,
       });
       clearActive();
@@ -311,7 +313,23 @@ export default function ActiveWorkout() {
         {summary && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              {[['Duration', `${summary.durationMin} min`], ['Volume', fmtWeight(volume, unit)], ['Sets', `${doneSets}`]].map(([k, v]) => (
+              <div className="rounded-card bg-sage-mist/60 p-3 text-center">
+                <p className="text-label-xs uppercase tracking-wide text-muted">Duration</p>
+                <div className="mt-0.5 flex items-baseline justify-center gap-1">
+                  <input
+                    type="number" min="1" max="600" aria-label="Duration in minutes"
+                    value={summary.durationMin}
+                    onChange={(e) => setSummary((s) => {
+                      const durationMin = e.target.value === '' ? '' : Math.min(600, Math.max(0, Number(e.target.value)));
+                      return { ...s, durationMin, calories: s.caloriesEdited ? s.calories : estimateCalories(durationMin, s.intensity, user?.weightKg) ?? s.calories };
+                    })}
+                    className="tnum w-16 rounded-full bg-card px-2 text-center font-display text-headline-sm text-ink focus:outline-none focus:ring-2 focus:ring-focus"
+                  />
+                  <span className="text-body-sm text-muted">min</span>
+                </div>
+                <p className="text-label-xs text-muted">timer: {fmtElapsed(elapsed)}</p>
+              </div>
+              {[['Volume', fmtWeight(volume, unit)], ['Sets', `${doneSets}`]].map(([k, v]) => (
                 <div key={k} className="rounded-card bg-sage-mist/60 p-3 text-center"><p className="text-label-xs uppercase tracking-wide text-muted">{k}</p><p className="tnum font-display text-headline-sm text-ink">{v}</p></div>
               ))}
             </div>
@@ -325,8 +343,8 @@ export default function ActiveWorkout() {
                 </ul>
               )}
             </div>
-            <ChoicePills label="Intensity" options={INTENSITIES.map((i) => ({ value: i, label: i }))} value={summary.intensity} onChange={(v) => setSummary((s) => ({ ...s, intensity: v, calories: estimateCalories(s.durationMin, v, user?.weightKg) ?? s.calories }))} />
-            <Input label="Energy burned (kcal)" type="number" helper="Estimated from duration × intensity × your weight. Edit to override." value={summary.calories} onChange={(e) => setSummary((s) => ({ ...s, calories: e.target.value }))} />
+            <ChoicePills label="Intensity" options={INTENSITIES.map((i) => ({ value: i, label: i }))} value={summary.intensity} onChange={(v) => setSummary((s) => ({ ...s, intensity: v, calories: s.caloriesEdited ? s.calories : estimateCalories(s.durationMin, v, user?.weightKg) ?? s.calories }))} />
+            <Input label="Energy burned (kcal)" type="number" helper={summary.caloriesEdited ? undefined : 'Estimated from duration × intensity × your weight. Edit to override.'} value={summary.calories} onChange={(e) => setSummary((s) => ({ ...s, calories: e.target.value, caloriesEdited: true }))} />
           </div>
         )}
       </Modal>
