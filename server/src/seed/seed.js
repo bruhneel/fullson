@@ -18,6 +18,7 @@ const LOGS = [Routine, Session, Meal, Water, Sleep, Weight, Goal];
 
 // npm run seed — upserts the global exercise library (ids stay stable), wipes the demo accounts and
 // everything they own, then recreates ~8 weeks of logs for each.
+// npm run seed -- --library — only upserts the exercise library (leaves users/logs untouched).
 async function main() {
   await mongoose.connect(env.mongoUri);
 
@@ -25,6 +26,11 @@ async function main() {
     exercises.map((ex) => ({ updateOne: { filter: { name: ex.name }, update: { $set: ex }, upsert: true } })),
   );
   console.log(`Exercise library: ${lib.upsertedCount} added, ${lib.modifiedCount} updated, ${exercises.length} total`);
+  if (process.argv.includes('--library')) {
+    await mongoose.disconnect();
+    console.log('Library-only seed complete.');
+    return;
+  }
 
   const emails = demoUsers.map((u) => u.email);
   const old = await User.find({ email: { $in: emails } }).select('_id');

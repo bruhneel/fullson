@@ -13,6 +13,7 @@ import {
   fromKg, loadActive, localId, maxWeightKg, previousByExercise, saveActive, toKg, volumeKg,
 } from '../utils/workout.js';
 import { cn } from '../utils/cn.js';
+import ExercisePicker from '../components/ExercisePicker.jsx';
 import { Button, Card, ChoicePills, ConfirmDialog, EmptyState, Input, Modal, PillTabs } from '../components/ui/index.js';
 
 const REST_DEFAULT = 90;
@@ -29,7 +30,6 @@ export default function ActiveWorkout() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [summary, setSummary] = useState(null);
   const [addingEx, setAddingEx] = useState(false);
-  const [newEx, setNewEx] = useState({ name: '', muscles: '' });
   const { data: sessions } = useFetch(sessionsApi.list, []);
   const previous = useMemo(() => previousByExercise(sessions || []), [sessions]);
 
@@ -84,18 +84,16 @@ export default function ActiveWorkout() {
   });
   const removeSet = (ex, st) => patchEx(ex.id, (x) => ({ ...x, sets: x.sets.filter((s) => s.id !== st.id) }));
 
-  const addExercise = () => {
-    const name = newEx.name.trim();
-    if (!name) return;
+  // Picked from the exercise library (or typed as a custom name). "Previous" pre-fills from history.
+  const addExercise = ({ name, muscles = [], id: exerciseId }) => {
     const prev = previous[name];
     setSession((s) => ({
       ...s,
       exercises: [...s.exercises, {
-        id: localId('ex'), name, muscles: newEx.muscles.split(',').map((m) => m.trim()).filter(Boolean), targetRpe: null, note: '', noteOpen: false, unit: null,
+        id: localId('ex'), exerciseId: exerciseId || null, name, muscles, targetRpe: null, note: '', noteOpen: false, unit: null,
         sets: Array.from({ length: 3 }, (_, i) => ({ id: localId('set'), type: 'normal', targetKg: prev?.weightKg ?? null, targetReps: prev?.reps ?? 10, prev: prev?.sets[i] || null, weightKg: null, reps: null, done: false })),
       }],
     }));
-    setNewEx({ name: '', muscles: '' });
     setAddingEx(false);
   };
 
@@ -253,14 +251,7 @@ export default function ActiveWorkout() {
 
       {addingEx ? (
         <Card title="Add exercise">
-          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <Input label="Exercise name" placeholder="Barbell Row" value={newEx.name} onChange={(e) => setNewEx((x) => ({ ...x, name: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && addExercise()} />
-            <Input label="Muscles (comma-separated)" placeholder="Lats, Upper Back" value={newEx.muscles} onChange={(e) => setNewEx((x) => ({ ...x, muscles: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && addExercise()} />
-            <div className="flex gap-2">
-              <Button onClick={addExercise} disabled={!newEx.name.trim()}>Add</Button>
-              <Button variant="ghost" onClick={() => setAddingEx(false)}>Cancel</Button>
-            </div>
-          </div>
+          <ExercisePicker onPick={addExercise} onClose={() => setAddingEx(false)} />
         </Card>
       ) : (
         <Button variant="secondary" size="lg" className="w-full" onClick={() => setAddingEx(true)}><Plus size={18} /> Add Exercise</Button>
