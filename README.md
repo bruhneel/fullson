@@ -155,7 +155,7 @@ All four log lists accept `?from=YYYY-MM-DD&to=YYYY-MM-DD` and return newest fir
 | PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` (`dailyTargets` merges partially; unknown keys → 400) | updated `user` · 409 email taken |
 | PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` · 400 if current is wrong |
 | GET | `/api/analytics/summary` | query params (see below) | `{ kpis, trend, weekly, workoutSplit, table, meta }` |
-| POST | `/api/ai/chat` | `{ message, history: [{ role: user\|assistant, content }], analytics? }` | `{ reply, insights, program?, chips? }` · 503 if Gemini is slow/unavailable · per-user limit 30 / 15 min |
+| POST | `/api/ai/chat` | `{ message, history: [{ role: user\|assistant, content }], analytics? }` | `{ reply, insights, program?, plan?, chips? }` · 503 if Gemini is slow/unavailable · per-user limit 30 / 15 min |
 | GET | `/api/ai/insights` | — | `{ history: [], insights }` (insight cards computed from the DB) |
 
 `user` = `{ id, name, email, gender, age, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }`
@@ -223,6 +223,13 @@ Not medical advice.
   `responseSchema`; the result is validated with zod and every `exerciseId` must exist in the library — invalid output
   is sent back for one retry, then a friendly 502. Saved programs post to `/api/routines` with `source: "ai"` and keep
   `exerciseId` per exercise.
+- **Daily-target plans** (`services/planService.js`): asking about calories / macros / water / sleep / "set my targets"
+  triggers a short intake — activity level (or "use my logged workouts") and, for lose/gain goals, pace; every
+  question has a Skip/default. Targets are **computed in code**: Mifflin-St Jeor BMR × activity factor → TDEE,
+  goal-adjusted by pace (deficit capped at 20 % of TDEE, never below 1500 / 1200 kcal), protein 1.6–2.0 g/kg, fat
+  25–30 %, carbs the remainder, water ≈ 35 ml/kg + training bonus, sleep 7.5–8 h. Gemini only explains the numbers.
+  The response carries `plan` and the client card can **Apply as daily targets** (`PUT /api/users/me`) or **Add as
+  goals** (water / sleep / weight via `POST /api/goals`).
 - **Safeguards**: 25 s timeout → 503 `{ message }`; per-user rate limit; failures logged by error class only (no key,
   no prompt).
 - In mock mode (`VITE_USE_MOCK=true`) the client's keyword-routed mock coach still works unchanged.

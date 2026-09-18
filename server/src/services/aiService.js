@@ -125,6 +125,58 @@ export function parseProgramRequest(user, message, history) {
 
 export const askForDetail = (key) => ({ reply: CHIPS[key].question, chips: CHIPS[key].chips });
 
+// ── Daily-target planning (calories / macros / water / sleep) ──────────────
+const PLAN_RE = /\b(calorie|calories|kcal|macro|macros|tdee|bmr|how much (should|do) i (eat|drink|sleep)|daily targets?|set (up )?my (goals|targets)|nutrition (plan|targets)|protein (intake|target)|water (intake|target)|sleep (target|goal)|plan my (goals|diet|nutrition)|recommend(ed)? (goals|targets|calories))\b/i;
+const PLAN_CHIPS = {
+  activityLevel: { question: 'How active are you outside your logged workouts?', chips: ['Sedentary', 'Lightly active', 'Moderately active', 'Very active', 'Use my logged workouts'] },
+  pace: { question: (dir) => `How fast do you want to ${dir === 'lose' ? 'lose' : 'gain'} weight?`, chips: ['Gentle · 0.25 kg/wk', 'Moderate · 0.5 kg/wk', 'Faster · 0.75 kg/wk', 'Skip'] },
+};
+const planQuestions = () => [PLAN_CHIPS.activityLevel.question, PLAN_CHIPS.pace.question('lose'), PLAN_CHIPS.pace.question('gain')];
+
+// Returns null when the user isn't asking for targets. Otherwise { activityLevel, pace, missing }
+// where `missing` names the first detail still to ask. Skipped answers fall back to defaults.
+export function parsePlanRequest(user, message, history) {
+  const lastCoach = [...history].reverse().find((m) => m.role === 'assistant')?.content;
+  const clarifying = planQuestions().includes(lastCoach);
+  if (!PLAN_RE.test(message) && !clarifying) return null;
+  const answers = [...history.filter((m) => m.role === 'user').map((m) => m.content), message].join('\n').toLowerCase();
+  const wantsPace = user.goal === 'lose_weight' || user.goal === 'build_muscle';
+
+  const activityLevel = /use my logged|from my logs|skip/.test(answers) && !/sedentary|lightly|moderately|very active/.test(answers) ? 'logs'
+    : /sedentary|desk job|not very active/.test(answers) ? 'sedentary'
+      : /lightly active|light activity/.test(answers) ? 'light'
+        : /moderately active|moderate activity/.test(answers) ? 'moderate'
+          : /very active|on my feet all day/.test(answers) ? 'very' : null;
+  const pace = /gentle|0\.25/.test(answers) ? 'gentle'
+    : /faster|aggressive|0\.75/.test(answers) ? 'faster'
+      : /moderate · 0\.5|0\.5 kg|moderate pace/.test(answers) ? 'moderate'
+        : /\bskip\b/.test(answers) ? 'moderate' : null;
+
+  // Ask activity first; ask pace only for lose/gain goals. Both are optional — "Skip" uses defaults.
+  const missing = !activityLevel ? 'activityLevel' : wantsPace && !pace ? 'pace' : null;
+  return { activityLevel: activityLevel === 'logs' ? null : activityLevel, pace, missing };
+}
+
+export const askForPlanDetail = (key, user) => ({
+  reply: key === 'pace' ? PLAN_CHIPS.pace.question(user.goal === 'lose_weight' ? 'lose' : 'gain') : PLAN_CHIPS.activityLevel.question,
+  chips: PLAN_CHIPS[key].chips,
+});
+
+// Gemini explains a plan that was computed in code; it may not change the numbers.
+export async function explainPlan(context, plan, message, history) {
+  const system = `${SYSTEM_PROMPT}
+
+The app has ALREADY computed the user's daily targets (JSON below, Mifflin-St Jeor BMR × activity, goal-adjusted, with safety floors). Explain them in 3–6 short sentences: what the calorie target is and why (mention TDEE and the deficit/surplus if any), the protein/carbs/fat split, the water and sleep targets, and — using the user context — how they compare with what the user currently eats/drinks/sleeps. Use these exact numbers; do not recompute or round them differently. End by telling them they can apply these as their daily targets or add them as goals with the buttons below.
+
+Computed plan (JSON):
+${JSON.stringify(plan)}
+
+User context (JSON):
+${JSON.stringify(context)}`;
+  const text = await generate(toContents(history, message), { systemInstruction: system, temperature: 0.3, maxOutputTokens: 500 });
+  return text.trim();
+}
+
 const toContents = (history, message) => [
   ...history.slice(-HISTORY_LIMIT).map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
   { role: 'user', parts: [{ text: message }] },

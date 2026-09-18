@@ -7,10 +7,11 @@ import { routinesApi } from '../api/routinesApi.js';
 import { useFetch } from '../hooks/useFetch.js';
 import PageHeader from '../components/PageHeader.jsx';
 import ProgramCard from '../components/ProgramCard.jsx';
+import PlanCard from '../components/PlanCard.jsx';
 import { Card, Loader } from '../components/ui/index.js';
 import { cn } from '../utils/cn.js';
 
-const CHIPS = ['Build me a split', '3 days, dumbbells only', 'Beginner full body', "How's my week?", 'Am I on track for my goals?'];
+const CHIPS = ['Set my daily targets', 'How many calories should I eat?', 'Build me a split', "How's my week?", 'Am I on track for my goals?'];
 const INSIGHT_ICON = { workouts: Dumbbell, energy: Flame, muscle: Dumbbell, sleep: Moon, water: Droplet };
 const ANALYTICS_KEYS = ['preset', 'from', 'to', 'category', 'workoutType', 'goalStatus'];
 
@@ -63,7 +64,7 @@ export default function AiCoach() {
     setFailed(null);
     try {
       const res = await aiApi.chat({ message: msg, history: prior.map(({ role, content }) => ({ role, content })), analytics });
-      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program, chips: res.chips }]);
+      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program, plan: res.plan, chips: res.chips }]);
       if (res.insights) setInsights(res.insights);
     } catch (e) {
       setFailed(msg);
@@ -155,6 +156,7 @@ export default function AiCoach() {
               messages.map((msg, i) => (
                 <Bubble key={i} role={msg.role} chips={i === messages.length - 1 ? msg.chips : null} onChip={send} disabled={sending}>
                   {msg.content}
+                  {msg.plan && <PlanCard plan={msg.plan} disabled={sending} />}
                   {msg.program && (
                     <ProgramCard
                       program={msg.program}
