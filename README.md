@@ -82,7 +82,7 @@ record is scoped to the authenticated user (another user's id → 404); auth rou
 `/api/goals` CRUD (enriched list), `GET /api/dashboard`, `GET /api/analytics/summary`, `POST /api/ai/chat` +
 `GET /api/ai/insights`. **The full client contract is implemented.**
 
-**Seed** (`npm run seed`; `npm run seed -- --library` for the library only): upserts the 129-exercise library (ids stable;
+**Seed** (`npm run seed`; `npm run seed -- --library` for the library only): upserts the 298-exercise library (ids stable;
 `client/src/mocks/exercises.js` is generated from `server/src/seed/exercises.js`), wipes both demo accounts and all their
 records, then recreates each with 2 routines (user-made PPL + AI Upper/Lower), 8 weeks of logs — 27 progressive
 strength sessions (PRs computed in date order) + ~21 cardio sessions, ~190 meals, 112 water entries, 56 nights of
@@ -137,7 +137,7 @@ Auth is wired; the rest are added per module. All authenticated requests send
 | POST | `/api/auth/login` | `{ email, password }` | `{ token, user }` · 401 bad credentials |
 | GET | `/api/auth/me` | Bearer token | `user` |
 | GET | `/api/dashboard` | — | `{ nutrition: { consumed, goal, remaining, bars[14] }, healthStats: { water: { value, unit, goal }, caloriesBurned, weight }, steps: { value, goal }, activity[7] ({ label, value } minutes), progress: { percent, completed, total }, badges: { sleep, waterGoal, recovery, workoutLoad }, upcoming: [{ id, name, when, time }] }` — `upcoming` = next routine days with the user's usual start time (`null` if none logged) |
-| GET | `/api/exercises` | query `search` (name contains), `muscle` (exact, case-insensitive), `equipment` (`Barbell\|Dumbbell\|Cable\|Machine\|Bodyweight\|Kettlebell\|Other`) | `[{ id, name, primaryMuscle, muscles[], equipment, category }]` — 129-exercise library; the Active Workout "Add Exercise" picker searches it (custom names still allowed) |
+| GET | `/api/exercises` | query `search` (name contains), `muscle` (exact, case-insensitive), `equipment` (`Barbell\|Dumbbell\|Cable\|Machine\|Bodyweight\|Kettlebell\|Other`) | `[{ id, name, primaryMuscle, muscles[], equipment, category }]` — 298-exercise library; the Active Workout "Add Exercise" picker searches it (custom names still allowed) |
 | GET | `/api/exercises/:id` | — | exercise · 404 |
 | GET | `/api/exercises/:id/history` | — | `{ exercise, bestSet: { weightKg, reps, e1rm, date }\|null, e1rmSeries: [{ date, e1rm }] (oldest→newest), sessions: [{ sessionId, date, name, sets: [{ type, weightKg, reps }], volumeKg, bestSet }] (newest first) }` — the caller's sessions only; warm-ups and unticked sets excluded; e1RM = Epley `weight × (1 + reps/30)` |
 | GET | `/api/workouts` | query `from`, `to` (YYYY-MM-DD), `type`; optional `page` (≥1) + `limit` (1–100, default 20) | `[session]` newest first — or `{ items, total, page, limit, pages }` when `page` is given |
