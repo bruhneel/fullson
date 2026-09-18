@@ -2,7 +2,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { UserPlus } from 'lucide-react';
 import { register as registerApi } from '../api/authApi.js';
 import { registerSchema } from '../schemas/authSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -62,9 +61,6 @@ export default function Register() {
     <AuthShell>
       <div className="space-y-6">
         <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-mist px-3 py-1 text-label-sm text-accent">
-            <UserPlus size={14} /> Biometric Registration
-          </span>
           <h1 className="font-display text-headline-lg text-ink">Create your account</h1>
           <p className="text-body-md text-muted">Start tracking in under a minute.</p>
         </div>

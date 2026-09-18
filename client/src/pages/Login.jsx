@@ -2,7 +2,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ShieldCheck } from 'lucide-react';
 import { login } from '../api/authApi.js';
 import { loginSchema } from '../schemas/authSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -48,12 +47,9 @@ export default function Login() {
     <AuthShell>
       <div className="space-y-6">
         <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-mist px-3 py-1 text-label-sm text-accent">
-            <ShieldCheck size={14} /> Biometric Access Portal
-          </span>
           <h1 className="font-display text-headline-lg text-ink">Welcome back</h1>
           <p className="text-body-md text-muted">
-            Log in to continue your progress and view your live metrics.
+            Log in to pick up where you left off.
           </p>
         </div>
 
@@ -93,21 +89,6 @@ export default function Login() {
             Log in
           </Button>
         </form>
-
-        <div className="flex items-center gap-3 text-label-xs uppercase tracking-widest text-muted">
-          <span className="h-px flex-1 bg-ink/10" /> Or continue with <span className="h-px flex-1 bg-ink/10" />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          {['Google', 'Apple Health'].map((provider) => (
-            <Button
-              key={provider}
-              variant="secondary"
-              onClick={() => toast(`${provider} sign-in is coming soon.`, { icon: 'ℹ️' })}
-            >
-              {provider}
-            </Button>
-          ))}
-        </div>
 
         <div className="flex items-center gap-3 text-label-xs uppercase tracking-widest text-muted">
           <span className="h-px flex-1 bg-ink/10" /> Demo accounts <span className="h-px flex-1 bg-ink/10" />

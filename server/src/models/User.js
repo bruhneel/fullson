@@ -1,0 +1,58 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+// Mirrors client/src/utils/options.js + mocks/users.js.
+export const GENDERS = ['male', 'female', 'other'];
+export const GOALS = ['lose_weight', 'build_muscle', 'improve_endurance', 'maintain', 'general_fitness'];
+export const UNITS = ['kg', 'lbs'];
+export const ACTIVITY_TYPES = ['Strength', 'Cardio', 'Cycling', 'Running', 'Swimming', 'Yoga', 'HIIT', 'Sports', 'Other'];
+export const DEFAULT_TARGETS = { waterMl: 2500, calories: 2150, sleepHours: 8 };
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, minlength: 2 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    password: { type: String, required: true, select: false },
+    gender: { type: String, enum: GENDERS, required: true },
+    age: { type: Number, required: true, min: 10, max: 100 },
+    heightCm: { type: Number, required: true, min: 100, max: 250 },
+    weightKg: { type: Number, required: true, min: 30, max: 300 },
+    goal: { type: String, enum: GOALS, required: true },
+    dailyTargets: {
+      waterMl: { type: Number, default: DEFAULT_TARGETS.waterMl },
+      calories: { type: Number, default: DEFAULT_TARGETS.calories },
+      sleepHours: { type: Number, default: DEFAULT_TARGETS.sleepHours },
+    },
+    targetWeightKg: { type: Number, min: 30, max: 300 },
+    unitPreference: { type: String, enum: UNITS, default: 'kg' },
+    favoriteActivityTypes: { type: [{ type: String, enum: ACTIVITY_TYPES }], default: [] },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      virtuals: true,
+      versionKey: false,
+      // Client contract: `user = { id, name, email, gender, age, heightCm, weightKg, goal,
+      // dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }`
+      transform(doc, ret) {
+        ret.id = ret._id.toString();
+        delete ret._id;
+        delete ret.password;
+        delete ret.createdAt;
+        delete ret.updatedAt;
+        return ret;
+      },
+    },
+  },
+);
+
+userSchema.pre('save', async function hashPassword() {
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10);
+});
+
+userSchema.methods.comparePassword = function comparePassword(candidate) {
+  return bcrypt.compare(candidate, this.password);
+};
+
+export const User = mongoose.model('User', userSchema);

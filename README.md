@@ -1,33 +1,82 @@
-# VitalSync — Frontend
+# VitalSync
 
-AI-powered personal fitness & wellness tracker (course 24CIE554). React frontend that runs
-**standalone on mock data** and switches to the real Node/Express/MongoDB backend with a single env
-flag. Designs come from Google Stitch (see `/design/` and `DESIGN.md`).
+AI-powered personal fitness & wellness tracker (course 24CIE554). Monorepo: a React frontend
+(`/client`) that runs **standalone on mock data** or against the Node/Express/MongoDB API (`/server`)
+with a single env flag. Designs come from Google Stitch (see `/design/` and `DESIGN.md`).
+
+```
+client/   Vite + React app (this README's "Frontend" sections)
+server/   Express 5 + Mongoose API (see "Backend")
+design/   Stitch references per screen
+```
 
 ## Stack
 
-React 18 · Vite · React Router v6 · Tailwind CSS v3 (light/dark) · react-hook-form + zod · Recharts ·
-axios · lucide-react · react-hot-toast.
+**Client:** React 18 · Vite · React Router v6 · Tailwind CSS v3 (light/dark) · react-hook-form + zod ·
+Recharts · axios · lucide-react · react-hot-toast.
+**Server:** Node 20+ · Express 5 (ESM) · MongoDB Atlas via Mongoose 8 · bcryptjs · jsonwebtoken · zod ·
+cors · helmet · morgan · express-rate-limit · dotenv.
 
 ## Setup
 
 ```bash
-npm install
-cp .env.example .env      # then edit if needed
-npm run dev               # http://localhost:5173
-npm run build             # production build → dist/
-npm run preview           # preview the build
+npm run install:all                 # root (concurrently) + client + server deps
+cp client/.env.example client/.env  # VITE_USE_MOCK=true runs the client offline
+cp server/.env.example server/.env  # fill MONGO_URI, JWT_SECRET, GEMINI_API_KEY
+npm run dev                         # client :5173 + server :5000 together
+npm run dev:client                  # client only
+npm run dev:server                  # server only (node --watch)
+npm run seed                        # wipe + reseed the demo accounts (server)
+npm run build                       # production client build → client/dist/
 ```
 
 ## Environment
+
+**client/.env**
 
 | Var | Meaning |
 |---|---|
 | `VITE_API_URL` | Base URL of the backend API (used when mocks are off). Default `http://localhost:5000/api`. |
 | `VITE_USE_MOCK` | `true` → `src/api/*` returns local mock data (standalone). `false` → calls the real backend. |
 
-**Pages never import mocks directly** — only `src/api/*` does, so flipping `VITE_USE_MOCK` needs no
-component changes.
+**server/.env** (see `server/.env.example`)
+
+| Var | Meaning |
+|---|---|
+| `PORT` | API port (default `5000`) |
+| `MONGO_URI` | MongoDB Atlas connection string — **required** |
+| `JWT_SECRET` · `JWT_EXPIRES_IN` | Token signing secret (64-char hex) and lifetime (`7d`) — **required** |
+| `CLIENT_URL` | The only CORS origin allowed (`http://localhost:5173`) |
+| `GEMINI_API_KEY` · `GEMINI_MODEL` | Google Gemini for the AI Coach (`gemini-2.0-flash-lite`) |
+
+`server/src/config/env.js` exits at startup if a required var is missing.
+
+**Pages never import mocks directly** — only `client/src/api/*` does, so flipping `VITE_USE_MOCK` needs no
+component changes. The mocks stay as an offline fallback for demos without a server.
+
+## Backend
+
+```
+server/src/
+  config/       env.js (validates env), db.js (Mongoose connect)
+  models/       User (+ Exercise, Routine, Session, Meal, Water, Sleep, Weight, Goal — later steps)
+  routes/       health, auth (+ users, exercises, routines, sessions, meals, water, sleep, weight, goals, analytics, ai)
+  controllers/  one per route file
+  services/     dashboardService, analyticsService, goalProgressService, aiContextService, aiService
+  middleware/   auth.js (protect + signToken), validate.js (zod), errorHandler.js, notFound.js
+  validators/   zod schemas mirroring client/src/schemas/*
+  utils/        asyncHandler, httpError
+  seed/         seed.js
+  app.js, server.js
+```
+
+Conventions: passwords hashed (bcrypt) and never returned (`select: false`); errors are always
+`{ message }` plus `errors[]` for validation (400/401/404/409/500, stack only in development); every
+record is scoped to the authenticated user (another user's id → 404); auth routes rate-limited
+(20 / 15 min); CORS allows only `CLIENT_URL`. All weights are stored in kg.
+
+**Implemented so far:** `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`,
+`GET /api/auth/me`. The rest of the table below is the contract the remaining steps implement.
 
 ## Demo accounts (mock mode)
 
@@ -39,10 +88,10 @@ component changes.
 These match the backend seed. The gender drives the dashboard **BodyFigure**, so log in as each to see
 the male/female silhouette. The login page also has one-click ♂/♀ demo buttons.
 
-## Folder structure
+## Frontend folder structure (`client/`)
 
 ```
-design/            Stitch reference per page (code.html + screen.png)
+design/            (repo root) Stitch reference per page (code.html + screen.png)
 public/images/body/ BodyFigure models: male-model.png / female-model.png — each a single
                     front+back anatomical render on a black background (from the Stitch
                     "Integrated Body Models" dashboard). BodyFigure shows them in a dark panel
@@ -73,8 +122,10 @@ Auth is wired; the rest are added per module. All authenticated requests send
 
 | Method | Path | Request body | Response |
 |---|---|---|---|
-| POST | `/api/auth/register` | `{ name, email, password, age, gender, heightCm, weightKg, goal }` | `{ token, user }` |
-| POST | `/api/auth/login` | `{ email, password }` | `{ token, user }` |
+| GET | `/api/health` | — | `{ status: ok\|degraded, db: connected\|… }` |
+| POST | `/api/auth/register` | `{ name, email, password, confirmPassword?, age, gender, heightCm, weightKg, goal }` | `201 { token, user }` · 409 duplicate email |
+| POST | `/api/auth/login` | `{ email, password }` | `{ token, user }` · 401 bad credentials |
+| GET | `/api/auth/me` | Bearer token | `user` |
 | GET | `/api/dashboard` | — | `{ nutrition, healthStats, steps, activity, progress, badges, upcoming }` |
 | GET/POST | `/api/workouts` · `/api/workouts/:id` (PUT/DELETE) | `session` (see **Sessions** below) | session · `[session]` |
 | GET/POST | `/api/routines` · `/api/routines/:id` (PUT/DELETE) | `routine` (see **Routines** below) | routine · `[routine]` |
