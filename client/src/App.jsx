@@ -13,6 +13,7 @@ import Workouts from './pages/Workouts.jsx';
 import StartSession from './pages/StartSession.jsx';
 import CardioSessionForm from './pages/CardioSessionForm.jsx';
 import ActiveWorkout from './pages/ActiveWorkout.jsx';
+import RoutineBuilder from './pages/RoutineBuilder.jsx';
 import Meals from './pages/Meals.jsx';
 import Water from './pages/Water.jsx';
 import Sleep from './pages/Sleep.jsx';
@@ -61,6 +62,8 @@ export default function App() {
             <Route path="workouts/new" element={<StartSession />} />
             <Route path="workouts/new/:activityType" element={<CardioSessionForm />} />
             <Route path="workouts/active" element={<ActiveWorkout />} />
+            <Route path="workouts/routines/new" element={<RoutineBuilder />} />
+            <Route path="workouts/routines/:id" element={<RoutineBuilder />} />
             <Route path="nutrition" element={<Meals />} />
             <Route path="water" element={<Water />} />
             <Route path="sleep" element={<Sleep />} />

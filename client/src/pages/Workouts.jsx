@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import { Activity, Dumbbell, Play, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Activity, Dumbbell, Pencil, Play, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { sessionsApi } from '../api/sessionsApi.js';
 import { routinesApi } from '../api/routinesApi.js';
 import { WORKOUT_TYPES } from '../schemas/logSchemas.js';
@@ -124,6 +124,7 @@ function History({ unit }) {
 }
 
 function Routines() {
+  const navigate = useNavigate();
   const { items, loading, error, saving, remove } = useCrud(routinesApi);
   const { start, starting } = useStartWorkout();
   const [confirm, setConfirm] = useState(null);
@@ -131,11 +132,14 @@ function Routines() {
   if (loading) return <Loader block label="Loading routines…" />;
   if (error) return <Card className="text-center"><p className="text-danger">Could not load routines.</p></Card>;
   if (items.length === 0) {
-    return <Card><EmptyState icon={Dumbbell} title="No routines yet" description="Ask the AI Coach to build you a split and save it to your programs." /></Card>;
+    return <Card><EmptyState icon={Dumbbell} title="No routines yet" description="Build your own split or ask the AI Coach for one." action={<Button size="sm" onClick={() => navigate('/log/workouts/routines/new')}><Plus size={14} /> New routine</Button>} /></Card>;
   }
 
   return (
     <>
+      <div className="flex justify-end">
+        <Button variant="secondary" size="sm" onClick={() => navigate('/log/workouts/routines/new')}><Plus size={14} /> New routine</Button>
+      </div>
       <div className="grid gap-gutter lg:grid-cols-2">
         {items.map((r) => (
           <Card key={r.id} className="space-y-4">
@@ -151,11 +155,14 @@ function Routines() {
                   ))}
                 </div>
               </div>
-              <button type="button" onClick={() => setConfirm(r)} aria-label="Delete routine" className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger"><Trash2 size={15} /></button>
+              <div className="flex shrink-0 items-center gap-1">
+                <button type="button" onClick={() => navigate(`/log/workouts/routines/${r.id}`)} aria-label="Edit routine" className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-sage-mist hover:text-ink"><Pencil size={15} /></button>
+                <button type="button" onClick={() => setConfirm(r)} aria-label="Delete routine" className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-danger/10 hover:text-danger"><Trash2 size={15} /></button>
+              </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {r.days.map((d) => (
-                <div key={d.id} className="flex items-center justify-between gap-2 rounded bg-sage-mist px-3 py-2.5">
+              {r.days.map((d, i) => (
+                <div key={d.id ?? i} className="flex items-center justify-between gap-2 rounded bg-sage-mist px-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-label-sm font-semibold text-ink">{d.name}</p>
                     <p className="text-label-xs text-muted">{d.exercises.length} exercises · {d.exercises.reduce((a, e) => a + (e.sets || 0), 0)} sets</p>
