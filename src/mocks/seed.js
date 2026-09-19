@@ -42,6 +42,10 @@ let uid = 0;
 const nextId = (p) => `${p}_${Date.now()}_${uid++}`;
 
 function build(user) {
+  if (!user.id.startsWith('u_male') && !user.id.startsWith('u_female')) {
+    return { workouts: [], meals: [], water: [], sleep: [], weight: [], goals: [] };
+  }
+
   const rng = mulberry32(hash(user.id));
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
   const between = (lo, hi) => Math.round(lo + rng() * (hi - lo));
