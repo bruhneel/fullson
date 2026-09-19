@@ -6,7 +6,7 @@ export const USER_KEY = 'vitalsync_user';
 // Central axios client. Base URL from env; JWT attached per request; 401 clears the
 // session and bounces to /login. Used only when VITE_USE_MOCK=false.
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
