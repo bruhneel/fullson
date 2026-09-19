@@ -27,7 +27,7 @@ export async function buildDashboard(user) {
     Meal.find({ userId: uid, date: { $gte: from14 } }).select('date calories').lean(),
     Session.find({ userId: uid, date: { $gte: from30 } }).select('date durationMin calories startTime name').lean(),
     Water.find({ userId: uid, date: today }).select('amountMl').lean(),
-    Sleep.findOne({ userId: uid, date: today }).select('durationH quality').lean(),
+    Sleep.findOne({ userId: uid, date: { $gte: isoDaysAgo(1) } }).sort({ date: -1, createdAt: -1 }).select('durationH quality').lean(),
     Weight.findOne({ userId: uid }).sort({ date: -1, createdAt: -1 }).select('weightKg').lean(),
     computeGoals(user),
     Routine.find({ userId: uid }).sort({ createdAt: -1 }).select('days.name').lean(),
@@ -55,7 +55,7 @@ export async function buildDashboard(user) {
   const usual = times.length
     ? [...times.reduce((m, t) => m.set(t, (m.get(t) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0][0]
     : null;
-  const days = routines.flatMap((r) => r.days.map((d) => d.name)).slice(0, 4);
+  const days = (routines[0]?.days ?? []).map((d) => d.name).slice(0, 4); // newest routine only; merging all repeats day names
   const upcoming = days.map((name, i) => ({ id: i + 1, name, when: i < 2 ? 'Today' : 'Tomorrow', time: usual }));
 
   return {

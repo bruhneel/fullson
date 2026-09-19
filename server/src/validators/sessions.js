@@ -1,13 +1,9 @@
 import { z } from 'zod';
 import { ACTIVITY_TYPES } from '../models/User.js';
 import { INTENSITIES, SET_TYPES } from '../models/Session.js';
-
-const todayISO = () => new Date().toISOString().slice(0, 10);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+import { DATE_RE, TIME_RE, dateNotFuture } from '../utils/logResource.js';
 
 const dateStr = z.string().regex(DATE_RE, 'Use YYYY-MM-DD');
-const dateNotFuture = dateStr.refine((v) => v <= todayISO(), 'Date cannot be in the future');
 const optNum = (min, max, int = false) => z.preprocess(
   (v) => (v === '' || v == null ? undefined : v),
   (int ? z.coerce.number().int('Whole number') : z.coerce.number()).min(min, `Min ${min}`).max(max, `Max ${max}`).optional(),

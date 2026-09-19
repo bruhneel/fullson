@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+// Local calendar date (YYYY-MM-DD). toISOString() would give the UTC date, which is yesterday
+// for users east of UTC until midday — logs then land on the wrong day and 'today' totals read 0.
+const pad = (n) => String(n).padStart(2, '0');
+export const todayISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 
 // Shared field builders
 const dateNotFuture = z

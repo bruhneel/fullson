@@ -6,12 +6,14 @@ import { protect } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { asyncHandler } from './asyncHandler.js';
 import { notFound } from './httpError.js';
+import { isoDaysAgo } from './dates.js';
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+// ponytail: server-local date; set TZ on the host to the users' zone. Per-user timezones would need a tz field.
+export const todayISO = () => isoDaysAgo(0);
 
-export const dateNotFuture = z.string().regex(DATE_RE, 'Use YYYY-MM-DD').refine((v) => v <= todayISO(), 'Date cannot be in the future');
+export const dateNotFuture = z.string().regex(DATE_RE, 'Use YYYY-MM-DD').refine((v) => v <= isoDaysAgo(-1), 'Date cannot be in the future');
 export const num = (min, max, { int = false, required = 'Required' } = {}) => z.preprocess(
   (v) => (v === '' || v == null ? undefined : v),
   (int ? z.coerce.number({ invalid_type_error: required }).int('Whole number') : z.coerce.number({ invalid_type_error: required }))
