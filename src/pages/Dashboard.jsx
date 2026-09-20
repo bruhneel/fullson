@@ -116,7 +116,7 @@ export default function Dashboard() {
         {/* Center: body figure + progress */}
         <div className="space-y-gutter">
           <Card title="Body Overview">
-            <BodyFigure metrics={badges} />
+            <BodyFigure metrics={badges} sleepGoalH={user?.dailyTargets?.sleepHours ?? 8} />
           </Card>
 
           <Card title="Progress Statistics" action={<CardLink to="/goals">Goals</CardLink>}>

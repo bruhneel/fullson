@@ -5,67 +5,73 @@ import { cn } from '../utils/cn.js';
 
 const KNOWN = ['male', 'female'];
 
-// Badge layout for the integrated (front + back) body model. Cards sit in the panel's clear
-// corners/centre; a dashed connector runs from the card to a target dot ON the body. Positions
-// are % of the (square) panel and match /design dashboard-v2: Sleep top-left, Water Goal top-right,
-// Recovery centre, Workout Load bottom-left.
-const BADGES = [
-  { key: 'sleep', label: 'Sleep', color: '#3b82f6', card: { left: '2%', top: '20%' }, line: { x1: 22, y1: 20, x2: 28, y2: 19 } },
-  { key: 'waterGoal', label: 'Water Goal', color: '#38bdf8', card: { right: '2%', top: '11%' }, line: { x1: 78, y1: 17, x2: 72, y2: 18 } },
-  { key: 'recovery', label: 'Recovery Score', color: '#10b981', card: { left: '50%', top: '34%', center: true }, line: { x1: 47, y1: 43, x2: 41, y2: 47 } },
-  { key: 'workoutLoad', label: 'Workout Load', color: '#f59e0b', card: { left: '2%', top: '60%' }, line: { x1: 20, y1: 65, x2: 27, y2: 65 } },
+// The body outline is a container: pick a metric box and the silhouette fills bottom-up with that
+// metric's colour to the logged percentage. Nothing logged → stays fully white.
+// Assets (/images/body/<gender>-mask.png = silhouette alpha, -outline.png = slate edge only)
+// are derived from the original anatomy renders by a one-off PIL script.
+const METRICS = [
+  { key: 'sleep', label: 'Sleep', color: '#3b82f6', pos: 'left-3 top-14' },
+  { key: 'waterGoal', label: 'Water Goal', color: '#38bdf8', pos: 'right-3 top-14' },
+  { key: 'recovery', label: 'Recovery Score', color: '#10b981', pos: 'right-3 bottom-3' },
+  { key: 'workoutLoad', label: 'Workout Load', color: '#f59e0b', pos: 'left-3 bottom-3' },
 ];
 
-function parsePct(v) {
-  const m = /^\s*(\d+(?:\.\d+)?)\s*%/.exec(String(v));
-  return m ? Number(m[1]) : null;
+// "72%" / "104% · Goal met" → 72 / 104; "8.3h" → hours vs sleep goal; "—" → null (nothing logged).
+function toPct(value, sleepGoalH) {
+  const s = String(value ?? '');
+  const pct = /^\s*(\d+(?:\.\d+)?)\s*%/.exec(s);
+  if (pct) return Number(pct[1]);
+  const hours = /^\s*(\d+(?:\.\d+)?)\s*h/.exec(s);
+  if (hours) return (Number(hours[1]) / sleepGoalH) * 100;
+  return null;
 }
 
-// Percentage values render a ring whose fill caps at 100% (real number still shows); other
-// values (e.g. "8.3h") render a solid dot.
-function Indicator({ color, pct }) {
-  if (pct == null) {
-    return <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white" style={{ background: color }} />;
-  }
-  const fill = Math.min(100, Math.max(0, pct));
+function MetricBox({ label, value, color, pos, active, onClick }) {
   return (
-    <span
-      className="grid h-4 w-4 shrink-0 place-items-center rounded-full ring-2 ring-white"
-      style={{ background: `conic-gradient(${color} ${fill * 3.6}deg, rgba(255,255,255,0.35) 0)` }}
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        'absolute z-20 flex items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-left shadow-md backdrop-blur-md transition',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+        pos,
+        active ? 'border-ink/20 bg-card' : 'border-ink/10 bg-card/80 hover:bg-card',
+      )}
+      style={active ? { boxShadow: `0 0 0 2px ${color}` } : undefined}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-white" />
-    </span>
+      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+      <span className="leading-tight">
+        <span className="block text-[9px] font-bold uppercase tracking-wider text-muted">{label}</span>
+        <span className="tnum block text-xs font-bold leading-none text-ink">{value}</span>
+      </span>
+    </button>
   );
 }
 
-function Badge({ label, value, color, card }) {
-  const pct = parsePct(value);
-  return (
-    <div
-      className="absolute z-20 flex -translate-y-1/2 items-center gap-2 rounded-2xl border border-white/60 bg-white/85 px-2.5 py-1.5 shadow-md backdrop-blur-md"
-      style={{ ...card, ...(card.center ? { transform: 'translate(-50%, -50%)' } : {}) }}
-    >
-      <Indicator color={color} pct={pct} />
-      <div className="leading-tight">
-        <span className="block text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</span>
-        <span className="tnum block text-xs font-bold leading-none text-slate-900">{value}</span>
-      </div>
-    </div>
-  );
-}
-
-// muscleActivity reserved for a future per-muscle highlight layer; not implemented yet.
-export default function BodyFigure({ metrics = {}, muscleActivity: _muscleActivity }) {
+export default function BodyFigure({ metrics = {}, sleepGoalH = 8 }) {
   const { user } = useAuth();
   const userGender = KNOWN.includes(user?.gender) ? user.gender : 'male';
 
-  // Defaults to the logged-in user's gender; switchable on the dashboard to preview the other
-  // model. Not persisted — resets to the account gender on reload / re-login.
+  // Defaults to the logged-in user's gender; switchable to preview the other outline. Not persisted.
   const [gender, setGender] = useState(userGender);
   useEffect(() => setGender(userGender), [userGender]);
 
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [gender]);
+  const [selected, setSelected] = useState(METRICS[0].key);
+  const active = METRICS.find((m) => m.key === selected);
+  const fill = Math.min(100, Math.max(0, toPct(metrics[active.key], sleepGoalH) ?? 0));
+
+  const mask = `url(/images/body/${gender}-mask.png)`;
+  const maskStyle = {
+    maskImage: mask,
+    WebkitMaskImage: mask,
+    maskSize: 'contain',
+    WebkitMaskSize: 'contain',
+    maskRepeat: 'no-repeat',
+    WebkitMaskRepeat: 'no-repeat',
+    maskPosition: 'center',
+    WebkitMaskPosition: 'center',
+  };
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -79,60 +85,34 @@ export default function BodyFigure({ metrics = {}, muscleActivity: _muscleActivi
         ]}
       />
 
-      {/* Dark model panel (front + back). Intentionally dark in both themes to match the design
-          and let the black-backed anatomy renders blend; bordered so its edge reads on the light card. */}
-      <div className="relative aspect-square w-full max-w-[440px] overflow-hidden rounded-3xl border border-white/10 bg-[#0c100e] shadow-card ring-1 ring-black/5">
-        <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[10px] font-semibold text-emerald-400 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Bio-Sync Active
+      {/* Panel sits on the canvas colour so it blends with either theme; body stays white. */}
+      <div className="relative aspect-square w-full max-w-[440px] overflow-hidden rounded-3xl border border-ink/10 bg-canvas shadow-card">
+        <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage-soft px-2.5 py-1 text-[10px] font-semibold text-accent">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Bio-Sync Active
         </span>
 
-        {broken ? (
-          <div className="absolute inset-0 grid place-items-center px-6 text-center text-body-sm text-white/50">
-            {gender === 'male' ? 'Male' : 'Female'} model image missing
-            <br />
-            (/images/body/{gender}-model.png)
-          </div>
-        ) : (
-          <img
-            key={gender}
-            src={`/images/body/${gender}-model.png`}
-            alt={`${gender} anatomical model, front and back view`}
-            onError={() => setBroken(true)}
-            className="absolute inset-0 h-full w-full object-contain"
+        {/* Body container: white base + coloured fill rising from the feet, clipped to the silhouette */}
+        <div className="absolute inset-0" style={maskStyle} aria-hidden="true">
+          <div className="absolute inset-0 bg-white" />
+          <div
+            className="absolute inset-x-0 bottom-0 transition-[height,background-color] duration-700 ease-out"
+            style={{ height: `${fill}%`, background: active.color }}
           />
-        )}
+        </div>
+        <img
+          src={`/images/body/${gender}-outline.png`}
+          alt={`${gender} body outline, ${active.label} ${Math.round(fill)}% filled`}
+          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+        />
 
-        {/* Connectors: dashed line from each card toward its target dot on the body */}
-        <svg className="absolute inset-0 z-10 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {BADGES.map((b) => (
-            <line
-              key={b.key}
-              x1={b.line.x1}
-              y1={b.line.y1}
-              x2={b.line.x2}
-              y2={b.line.y2}
-              stroke={b.color}
-              strokeWidth="1"
-              strokeDasharray="2 2"
-              strokeLinecap="round"
-              opacity="0.7"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-
-        {/* Target dots on the body */}
-        {BADGES.map((b) => (
-          <span
-            key={b.key}
-            className="absolute z-10 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white"
-            style={{ left: `${b.line.x2}%`, top: `${b.line.y2}%`, background: b.color }}
+        {METRICS.map(({ key, ...m }) => (
+          <MetricBox
+            key={key}
+            {...m}
+            value={metrics[key] ?? '—'}
+            active={key === selected}
+            onClick={() => setSelected(key)}
           />
-        ))}
-
-        {/* Metric cards */}
-        {BADGES.map((b) => (
-          <Badge key={b.key} label={b.label} value={metrics[b.key] ?? '—'} color={b.color} card={b.card} />
         ))}
       </div>
     </div>
