@@ -12,6 +12,28 @@ const goalPct = (value, goal) => {
 const weekday = (iso) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
 
+// Mirrors server weekSummary(): last 7 days, averages over logged days only (null = nothing logged).
+function weekSummary(data, waterTargetMl) {
+  const from = isoDaysAgo(6);
+  const inWeek = (x) => x.date >= from;
+  const avg = (nums, dp = 0) => (nums.length ? Math.round((nums.reduce((a, n) => a + n, 0) / nums.length) * 10 ** dp) / 10 ** dp : null);
+  const byDay = (rows, key) => rows.filter(inWeek).reduce((m, r) => m.set(r.date, (m.get(r.date) || 0) + (r[key] || 0)), new Map());
+  return {
+    workouts: data.workouts.filter(inWeek).length,
+    avgSleepH: avg(data.sleep.filter(inWeek).map((s) => s.durationH), 1),
+    waterDaysHit: [...byDay(data.water, 'amountMl').values()].filter((ml) => ml >= waterTargetMl).length,
+    avgCalories: avg([...byDay(data.meals, 'calories').values()]),
+  };
+}
+
+// Consecutive days, from today back, with anything logged.
+function streakOf(data) {
+  const days = new Set([...data.workouts, ...data.meals, ...data.water, ...data.sleep, ...data.weight].map((x) => x.date));
+  let s = 0;
+  while (days.has(isoDaysAgo(s))) s += 1;
+  return s;
+}
+
 // Builds the dashboard summary from the shared 30-day store for the given user.
 export function getDashboardMock(user) {
   const data = getStore(user);
@@ -65,5 +87,7 @@ export function getDashboardMock(user) {
       { id: 2, name: 'Cycling Session', when: 'After that', time: '6:30 PM' },
       { id: 3, name: 'Swimming', when: 'After that', time: '7:00 AM' },
     ],
+    week: weekSummary(data, targets.waterMl),
+    streak: streakOf(data),
   };
 }

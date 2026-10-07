@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Bell, Dumbbell, LogOut, Palette, ShieldCheck, SlidersHorizontal, Star, User } from 'lucide-react';
 import { ACTIVITIES, UNITS } from '../utils/workout.js';
-import { deleteAccount, updateProfile, updatePassword } from '../api/userApi.js';
+import { deleteAccount, exportData, updateProfile, updatePassword } from '../api/userApi.js';
 import { profileSchema, targetsSchema, passwordChangeSchema } from '../schemas/authSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
@@ -21,7 +21,7 @@ const MENU = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'targets', label: 'Daily Targets', icon: SlidersHorizontal },
   { id: 'training', label: 'Training', icon: Dumbbell },
-  { id: 'password', label: 'Password', icon: ShieldCheck },
+  { id: 'password', label: 'Account & security', icon: ShieldCheck },
   { id: 'reminders', label: 'Reminders', icon: Bell },
   { id: 'appearance', label: 'Appearance', icon: Palette },
 ];
@@ -32,7 +32,7 @@ function initials(name) {
 }
 
 export default function Profile() {
-  const { user, updateUser, logout } = useAuth();
+  const { user, updateUser, logout, setSession } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [section, setSection] = useState('profile');
@@ -98,8 +98,10 @@ export default function Profile() {
   );
   const savePassword = async (v) => {
     try {
-      await updatePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
-      toast.success('Password updated');
+      const res = await updatePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
+      // The server signs out other devices; swap in this device's fresh token.
+      if (res?.token) setSession({ token: res.token, user });
+      toast.success('Password updated. Other devices were signed out.');
       passwordForm.reset();
     } catch (e) {
       toast.error(e?.response?.data?.message || e.message || 'Could not update password');
@@ -114,6 +116,18 @@ export default function Profile() {
     }
     saveReminders({ enabled: on });
     toast.success(on ? 'Hydration reminders on' : 'Hydration reminders off');
+  };
+
+  const [exporting, setExporting] = useState(false);
+  const downloadData = async () => {
+    setExporting(true);
+    try {
+      await exportData();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not export your data');
+    } finally {
+      setExporting(false);
+    }
   };
 
   const removeAccount = async () => {
@@ -253,6 +267,15 @@ export default function Profile() {
                   <Button type="submit" loading={passwordForm.formState.isSubmitting}>Update password</Button>
                 </div>
               </form>
+            </Card>
+          )}
+
+          {section === 'password' && (
+            <Card title="Your data" className="mt-gutter">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="max-w-md text-body-sm text-muted">Download everything you’ve logged (profile, workouts, routines, meals, water, sleep, weight and goals) as a JSON file.</p>
+                <Button variant="secondary" loading={exporting} onClick={downloadData}>Download my data</Button>
+              </div>
             </Card>
           )}
 

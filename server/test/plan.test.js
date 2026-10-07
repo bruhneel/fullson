@@ -21,3 +21,10 @@ test('weight-loss plan never drops below the safety floor', () => {
   assert.equal(plan.calories, 1200);
   assert.equal(plan.floored, true);
 });
+
+test('user JSON never exposes password or auth bookkeeping', async () => {
+  const { User } = await import('../src/models/User.js');
+  const u = new User({ name: 'A', email: 'a@b.c', password: 'x', tokenVersion: 3, resetTokenHash: 'h', demoSeededOn: '2026-10-08' });
+  const json = u.toJSON();
+  for (const k of ['password', 'tokenVersion', 'resetTokenHash', 'resetTokenExpires', 'demoSeededOn']) assert.equal(k in json, false, k);
+});

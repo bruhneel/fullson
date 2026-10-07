@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { Button } from './ui/index.js';
+import { reportError } from '../utils/reportError.js';
 
 // Catches a crash in the page below it so the surrounding layout (nav, tabs) keeps working.
 // Layouts key it by pathname, so navigating away clears the error.
@@ -12,6 +13,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error(error, info.componentStack);
+    reportError(error);
   }
 
   render() {

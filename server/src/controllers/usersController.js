@@ -10,6 +10,7 @@ import { Weight } from '../models/Weight.js';
 // Every collection holding per-user documents (keyed by userId). Add new ones here.
 const OWNED = [Session, Routine, Goal, Meal, Water, Sleep, Weight];
 import { HttpError } from '../utils/httpError.js';
+import { signToken } from '../middleware/auth.js';
 
 // PUT /api/users/me → updated user
 export async function updateMe(req, res) {
@@ -31,13 +32,30 @@ export async function updateMe(req, res) {
 
 // PUT /api/users/me/password → { ok: true } (400 if current is wrong)
 export async function updatePassword(req, res) {
-  const user = await User.findById(req.user._id).select('+password');
+  const user = await User.findById(req.user._id).select('+password +tokenVersion');
   if (!(await user.comparePassword(req.body.currentPassword))) {
     throw new HttpError(400, 'Current password is incorrect.');
   }
   user.password = req.body.newPassword;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // signs out every other device
   await user.save();
-  res.json({ ok: true });
+  res.json({ ok: true, token: signToken(user) }); // this device stays signed in
+}
+
+// GET /api/users/me/export → everything this user has logged, as one JSON document.
+export async function exportMe(req, res) {
+  const uid = req.user._id;
+  const strip = ({ userId, __v, ...doc }) => doc;
+  const [sessions, routines, goals, meals, water, sleep, weight] = await Promise.all(
+    OWNED.map((Model) => Model.find({ userId: uid }).sort({ createdAt: 1 }).lean()),
+  );
+  const date = new Date().toISOString().slice(0, 10);
+  res.attachment(`vitalsync-export-${date}.json`);
+  res.json({
+    exportedAt: new Date().toISOString(),
+    user: req.user,
+    ...Object.fromEntries(Object.entries({ sessions, routines, goals, meals, water, sleep, weight }).map(([k, v]) => [k, v.map(strip)])),
+  });
 }
 
 // DELETE /api/users/me { password } → 204. Removes the account and everything it logged.

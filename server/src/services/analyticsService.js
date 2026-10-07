@@ -54,7 +54,7 @@ async function dailyValues(cat, userId, from, to, workoutType) {
 }
 
 // Consecutive days (from today backwards) with any log in any collection — one $unionWith pipeline.
-async function computeStreak(userId) {
+export async function computeStreak(userId) {
   const cutoff = isoDaysAgo(400);
   const stage = (coll) => ({ $unionWith: { coll, pipeline: [{ $match: { userId, date: { $gte: cutoff } } }, { $project: { date: 1 } }] } });
   const rows = await Session.aggregate([

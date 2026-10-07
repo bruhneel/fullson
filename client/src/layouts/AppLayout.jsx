@@ -7,7 +7,6 @@ import {
   Menu,
   MessageCircle,
   Moon,
-  Search,
   Settings,
   Sun,
   User,
@@ -15,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Loader } from '../components/ui/index.js';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
+import SearchBox from '../components/SearchBox.jsx';
 import { useWaterReminders } from '../hooks/useWaterReminders.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
@@ -104,14 +104,7 @@ export default function AppLayout() {
 
           {/* Right utilities */}
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <label className="hidden items-center gap-2 rounded-full bg-sage-mist px-3 py-2 md:flex">
-              <Search size={16} className="text-muted" />
-              <input
-                type="search"
-                placeholder="Search activities…"
-                className="w-32 bg-transparent text-body-sm text-ink placeholder:text-muted focus:outline-none xl:w-44"
-              />
-            </label>
+            <SearchBox />
             <button
               type="button"
               onClick={toggleTheme}

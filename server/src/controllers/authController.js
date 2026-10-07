@@ -17,7 +17,7 @@ export async function register(req, res) {
 
 // POST /api/auth/login → { token, user }
 export async function login(req, res) {
-  const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+password');
+  const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+password +tokenVersion');
   if (!user || !(await user.comparePassword(req.body.password))) {
     throw new HttpError(401, 'Invalid email or password.');
   }
@@ -49,9 +49,10 @@ export async function resetPassword(req, res) {
   const user = await User.findOne({
     resetTokenHash: sha256(req.body.token),
     resetTokenExpires: { $gt: new Date() },
-  });
+  }).select('+tokenVersion');
   if (!user) throw new HttpError(400, 'Invalid or expired reset link.');
   user.password = req.body.password;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // whoever had the old password is signed out
   user.resetTokenHash = undefined;
   user.resetTokenExpires = undefined;
   await user.save();

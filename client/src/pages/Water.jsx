@@ -10,7 +10,7 @@ import { waterSchema, todayISO } from '../schemas/logSchemas.js';
 import { useCrud } from '../hooks/useCrud.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { fmtDate } from '../utils/format.js';
-import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+import { CHART, axisTick, describeSeries, tooltipStyle } from '../utils/chart.js';
 import { isoDaysAgo } from '../mocks/seed.js';
 import PageHeader from '../components/PageHeader.jsx';
 import WaterRing from '../components/WaterRing.jsx';
@@ -108,7 +108,7 @@ export default function Water() {
           </div>
 
           {/* Weekly bars with goal line */}
-          <ChartCard title="This week" empty={week.every((d) => d.value === 0)} emptyText="Log water to see your weekly volume.">
+          <ChartCard title="This week" empty={week.every((d) => d.value === 0)} emptyText="Log water to see your weekly volume." summary={describeSeries('Water per day, last 7 days', week, { unit: 'ml' })}>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={week} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>

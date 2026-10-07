@@ -9,7 +9,7 @@ import { analyticsApi } from '../api/analyticsApi.js';
 import { WORKOUT_TYPES } from '../schemas/logSchemas.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { fmtDate } from '../utils/format.js';
-import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+import { CHART, axisTick, describeParts, describeSeries, tooltipStyle } from '../utils/chart.js';
 import PageHeader from '../components/PageHeader.jsx';
 import { Button, Card, ChartCard, EmptyState, Input, Loader, PillTabs, Select, Table } from '../components/ui/index.js';
 
@@ -117,7 +117,7 @@ export default function Analytics() {
             <Card><EmptyState icon={BarChart3} title="No data for these filters" description="Try a wider date range or a different category." /></Card>
           ) : (
             <>
-              <ChartCard title={`${data.meta.label} trend`} empty={data.trend.every((d) => !d.value)}>
+              <ChartCard title={`${data.meta.label} trend`} empty={data.trend.every((d) => !d.value)} summary={describeSeries(`${data.meta.label} by day`, data.trend, { unit: data.meta.unit })}>
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data.trend} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
@@ -138,7 +138,7 @@ export default function Analytics() {
               </ChartCard>
 
               <div className="grid gap-gutter lg:grid-cols-2">
-                <ChartCard title="Weekly totals" empty={data.weekly.every((d) => !d.value)}>
+                <ChartCard title="Weekly totals" empty={data.weekly.every((d) => !d.value)} summary={describeSeries(`Weekly ${data.meta.label} totals`, data.weekly, { unit: data.meta.unit })}>
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.weekly} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
@@ -153,7 +153,7 @@ export default function Analytics() {
                 </ChartCard>
 
                 {showSplit && (
-                  <ChartCard title="Workout type split" empty={data.workoutSplit.length === 0} emptyText="No workouts in this range.">
+                  <ChartCard title="Workout type split" empty={data.workoutSplit.length === 0} emptyText="No workouts in this range." summary={describeParts('Workouts by type', data.workoutSplit)}>
                     <div className="h-64">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>

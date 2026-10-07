@@ -13,9 +13,9 @@ const CAPABILITIES = [
 ];
 
 const SCREENS = [
-  { src: '/images/landing/dashboard.png', title: 'Dashboard', desc: 'Today’s food, water, training and sleep at a glance' },
-  { src: '/images/landing/analytics.png', title: 'Analytics', desc: 'Trends across any range, filtered by goal' },
-  { src: '/images/landing/ai-coach.png', title: 'AI Coach', desc: 'Insights and answers from your own logs' },
+  { src: '/images/landing/dashboard.webp', title: 'Dashboard', desc: 'Today’s food, water, training and sleep at a glance' },
+  { src: '/images/landing/analytics.webp', title: 'Analytics', desc: 'Trends across any range, filtered by goal' },
+  { src: '/images/landing/ai-coach.webp', title: 'AI Coach', desc: 'Insights and answers from your own logs' },
 ];
 
 const STATS = [

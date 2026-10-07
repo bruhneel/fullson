@@ -22,3 +22,13 @@ export async function deleteAccount(password) {
   if (USE_MOCK) throw new Error('Not available in the offline demo.');
   await client.delete('/users/me', { data: { password } });
 }
+
+// GET /api/users/me/export → downloads everything the user has logged as a JSON file.
+export async function exportData() {
+  if (USE_MOCK) throw new Error('Not available in the offline demo.');
+  const { data } = await client.get('/users/me/export');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `vitalsync-export-${data.exportedAt.slice(0, 10)}.json` });
+  a.click();
+  URL.revokeObjectURL(url);
+}

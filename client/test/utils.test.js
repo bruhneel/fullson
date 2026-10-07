@@ -29,3 +29,11 @@ test('reset form needs a strong, matching password', () => {
   assert.equal(resetSchema.safeParse({ password: 'Strong#123', confirmPassword: 'Strong#124' }).success, false);
   assert.equal(resetSchema.safeParse({ password: 'weak', confirmPassword: 'weak' }).success, false);
 });
+
+test('chart summaries give screen readers the gist', async () => {
+  const { describeSeries, describeParts } = await import('../src/utils/chart.js');
+  const rows = [{ label: 'Mon', value: 30 }, { label: 'Tue', value: 60 }, { label: 'Wed', value: 0 }];
+  assert.equal(describeSeries('Active minutes', rows, { unit: 'min' }), 'Active minutes, 3 points: average 30 min, highest 60 min (Tue), lowest 0 min (Wed).');
+  assert.equal(describeSeries('Weight', []), 'Weight: no data.');
+  assert.equal(describeParts('Macros', [{ name: 'Protein', value: 120 }, { name: 'Fat', value: 50 }], 'g'), 'Macros: Protein 120 g, Fat 50 g.');
+});

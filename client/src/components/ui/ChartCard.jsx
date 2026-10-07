@@ -14,6 +14,7 @@ export default function ChartCard({
   children,
   className,
   minHeight = 260,
+  summary, // text alternative read by screen readers in place of the chart
 }) {
   return (
     <Card title={title} action={action} className={className}>
@@ -28,7 +29,10 @@ export default function ChartCard({
         ) : empty ? (
           <EmptyState title="Nothing to chart" description={emptyText} />
         ) : (
-          children
+          <>
+            {summary && <p className="sr-only">{summary}</p>}
+            <div aria-hidden={summary ? true : undefined}>{children}</div>
+          </>
         )}
       </div>
     </Card>

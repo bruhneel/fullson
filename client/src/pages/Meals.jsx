@@ -8,7 +8,7 @@ import { mealSchema, MEAL_TYPES, todayISO } from '../schemas/logSchemas.js';
 import { useCrud } from '../hooks/useCrud.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { fmtDate } from '../utils/format.js';
-import { tooltipStyle } from '../utils/chart.js';
+import { describeParts, tooltipStyle } from '../utils/chart.js';
 import PageHeader from '../components/PageHeader.jsx';
 import RowActions from '../components/RowActions.jsx';
 import {
@@ -105,7 +105,7 @@ export default function Meals() {
                 </form>
               </Card>
 
-              <ChartCard title="Macro split" empty={!hasMacros} emptyText="Log a meal to see today’s macro split.">
+              <ChartCard title="Macro split" empty={!hasMacros} emptyText="Log a meal to see today’s macro split." summary={describeParts('Today’s macros', macros, 'g')}>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>

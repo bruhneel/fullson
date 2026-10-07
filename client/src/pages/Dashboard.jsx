@@ -10,7 +10,7 @@ import {
   Tooltip,
   XAxis,
 } from 'recharts';
-import { ChevronRight, Droplet, Dumbbell, Scale } from 'lucide-react';
+import { ChevronRight, Droplet, Dumbbell, Flame, Scale } from 'lucide-react';
 import { getDashboard } from '../api/dashboardApi.js';
 import { waterApi } from '../api/waterApi.js';
 import { todayISO } from '../schemas/logSchemas.js';
@@ -19,9 +19,10 @@ import { useAuth } from '../hooks/useAuth.js';
 import { Button, Card, Loader } from '../components/ui/index.js';
 import BodyFigure from '../components/BodyFigure.jsx';
 import GetStarted from '../components/GetStarted.jsx';
+import { useStreakMilestone } from '../hooks/useStreakMilestone.js';
 import WaterRing from '../components/WaterRing.jsx';
 import { QUICK_WATER } from '../utils/options.js';
-import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+import { CHART, axisTick, describeSeries, tooltipStyle } from '../utils/chart.js';
 
 // Quick-add hydration: optimistic ring update, no navigation. `onLogged` refreshes the rest of the
 // dashboard (body overview %, Health Stats tile) once the entry is saved.
@@ -89,6 +90,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { data, loading, error, refetch, refresh } = useFetch(getDashboard, []);
   const firstName = user?.name?.split(' ')[0] || 'there';
+  useStreakMilestone(user?.id, data?.streak);
 
   // Only the first load blanks the page; background refetches keep the current data on screen.
   if (loading && !data) return <Loader block label="Loading your dashboard…" />;
@@ -101,13 +103,20 @@ export default function Dashboard() {
     );
   }
 
-  const { nutrition, healthStats, activity, progress, badges, upcoming } = data;
+  const { nutrition, healthStats, activity, progress, badges, upcoming, week, streak } = data;
 
   return (
     <div className="space-y-gutter">
-      <header>
-        <h1 className="font-display text-headline-lg text-ink">Welcome back, {firstName}!</h1>
-        <p className="text-body-md text-muted">Today’s health overview</p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-headline-lg text-ink">Welcome back, {firstName}!</h1>
+          <p className="text-body-md text-muted">Today’s health overview</p>
+        </div>
+        {streak > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1.5 text-label-md text-amber-700 dark:text-amber-300" title="Consecutive days with something logged">
+            <Flame size={16} /> <span><span className="tnum">{streak}</span>-day streak</span>
+          </span>
+        )}
       </header>
 
       <GetStarted userId={user?.id || user?._id} data={data} />
@@ -127,7 +136,8 @@ export default function Dashboard() {
                 {nutrition.remaining} left
               </span>
             </div>
-            <div className="mt-4 h-24">
+            <p className="sr-only">{describeSeries('Calories per day, last 14 days', nutrition.bars, { unit: 'kcal' })}</p>
+            <div className="mt-4 h-24" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={nutrition.bars} barCategoryGap={3}>
                   <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} />
@@ -155,6 +165,22 @@ export default function Dashboard() {
             <BodyFigure metrics={badges} sleepGoalH={user?.dailyTargets?.sleepHours ?? 8} />
           </Card>
 
+          <Card title="Your last 7 days">
+            <dl className="grid grid-cols-2 gap-3">
+              {[
+                ['Workouts', week.workouts],
+                ['Avg sleep', week.avgSleepH == null ? '—' : `${week.avgSleepH}h`],
+                ['Water goal hit', `${week.waterDaysHit}/7 days`],
+                ['Avg calories', week.avgCalories == null ? '—' : `${week.avgCalories.toLocaleString()} kcal`],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-card bg-sage-mist/60 p-3">
+                  <dt className="text-label-sm text-muted">{k}</dt>
+                  <dd className="tnum mt-0.5 font-display text-headline-sm text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+
           <Card title="Progress Statistics" action={<CardLink to="/goals">Goals</CardLink>}>
             <div className="flex items-center gap-4">
               <p className="tnum font-display text-metric-xl text-primary">{progress.percent}%</p>
@@ -176,7 +202,8 @@ export default function Dashboard() {
         {/* Right column */}
         <div className="space-y-gutter">
           <Card title="Today’s Activity" action={<span className="text-label-sm text-muted">This week</span>}>
-            <div className="h-40">
+            <p className="sr-only">{describeSeries('Active minutes per day, this week', activity, { unit: 'min' })}</p>
+            <div className="h-40" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={activity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>

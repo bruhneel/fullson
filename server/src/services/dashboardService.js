@@ -7,6 +7,7 @@ import { Routine } from '../models/Routine.js';
 import { DEFAULT_TARGETS } from '../models/User.js';
 import { computeGoals } from './goalProgressService.js';
 import { isoDaysAgo, weekday } from '../utils/dates.js';
+import { computeStreak } from './analyticsService.js';
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
 export const goalPct = (value, goal) => {
@@ -22,6 +23,19 @@ export function nextRoutineDays(days, sessions, count = 3) {
   return Array.from({ length: Math.min(count, days.length) }, (_, i) => days[(last + 1 + i) % days.length]);
 }
 
+// Last 7 days (today included) at a glance. Averages skip days with nothing logged; null = no data.
+export function weekSummary({ sessions, water, sleep, meals, waterTargetMl, from }) {
+  const inWeek = (x) => x.date >= from;
+  const avg = (nums, dp = 0) => (nums.length ? Math.round((nums.reduce((a, n) => a + n, 0) / nums.length) * 10 ** dp) / 10 ** dp : null);
+  const byDay = (rows, key) => rows.filter(inWeek).reduce((m, r) => m.set(r.date, (m.get(r.date) || 0) + (r[key] || 0)), new Map());
+  return {
+    workouts: sessions.filter(inWeek).length,
+    avgSleepH: avg(sleep.filter(inWeek).map((s) => s.durationH), 1),
+    waterDaysHit: [...byDay(water, 'amountMl').values()].filter((ml) => ml >= waterTargetMl).length,
+    avgCalories: avg([...byDay(meals, 'calories').values()]),
+  };
+}
+
 // Port of client/src/mocks/dashboard.js getDashboardMock — same shape, computed from the DB.
 export async function buildDashboard(user) {
   const uid = user._id;
@@ -30,15 +44,19 @@ export async function buildDashboard(user) {
   const from14 = isoDaysAgo(13);
   const from30 = isoDaysAgo(29);
 
-  const [meals14, sessions30, waterToday, sleepToday, latestWeight, goals, routines] = await Promise.all([
+  const from7 = isoDaysAgo(6);
+  const [meals14, sessions30, water7, sleep7, sleepToday, latestWeight, goals, routines, streak] = await Promise.all([
     Meal.find({ userId: uid, date: { $gte: from14 } }).select('date calories').lean(),
     Session.find({ userId: uid, date: { $gte: from30 } }).select('date durationMin calories startTime name').lean(),
-    Water.find({ userId: uid, date: today }).select('amountMl').lean(),
+    Water.find({ userId: uid, date: { $gte: from7 } }).select('date amountMl').lean(),
+    Sleep.find({ userId: uid, date: { $gte: from7 } }).select('date durationH').lean(),
     Sleep.findOne({ userId: uid, date: { $gte: isoDaysAgo(1) } }).sort({ date: -1, createdAt: -1 }).select('durationH quality').lean(),
     Weight.findOne({ userId: uid }).sort({ date: -1, createdAt: -1 }).select('weightKg').lean(),
     computeGoals(user),
     Routine.find({ userId: uid }).sort({ createdAt: -1 }).select('days.name').lean(),
+    computeStreak(uid),
   ]);
+  const waterToday = water7.filter((w) => w.date === today);
 
   const onDay = (arr, iso) => arr.filter((x) => x.date === iso);
   const consumed = sum(onDay(meals14, today), 'calories');
@@ -81,5 +99,7 @@ export async function buildDashboard(user) {
       workoutLoad: `${Math.min(100, Math.round((burned / 600) * 100))}%`,
     },
     upcoming,
+    week: weekSummary({ sessions: sessions30, water: water7, sleep: sleep7, meals: meals14, waterTargetMl: targets.waterMl, from: from7 }),
+    streak,
   };
 }

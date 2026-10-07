@@ -8,7 +8,7 @@ import { sleepSchema, computeSleepDuration, todayISO } from '../schemas/logSchem
 import { useCrud } from '../hooks/useCrud.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { fmtDate } from '../utils/format.js';
-import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
+import { CHART, axisTick, describeSeries, tooltipStyle } from '../utils/chart.js';
 import { cn } from '../utils/cn.js';
 import { isoDaysAgo } from '../mocks/seed.js';
 import PageHeader from '../components/PageHeader.jsx';
@@ -132,7 +132,7 @@ export default function Sleep() {
               </form>
             </Card>
 
-            <ChartCard title="Sleep trend (7d)" empty={last7.length === 0} emptyText="Log a night to see your trend.">
+            <ChartCard title="Sleep trend (7d)" empty={last7.length === 0} emptyText="Log a night to see your trend." summary={describeSeries('Sleep per night', last7.map((d) => ({ ...d, label: fmtDate(d.date) })), { y: 'durationH', unit: 'h' })}>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={last7.map((d) => ({ ...d, label: fmtDate(d.date) }))} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>

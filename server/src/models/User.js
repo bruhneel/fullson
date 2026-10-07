@@ -18,6 +18,8 @@ const userSchema = new mongoose.Schema(
     resetTokenExpires: { type: Date, select: false },
     // Demo accounts only: the day their sample logs were last generated (see seed/demoReset.js).
     demoSeededOn: { type: String, select: false },
+    // Bumped on password change/reset; tokens signed with an older value stop working.
+    tokenVersion: { type: Number, default: 0, select: false },
     gender: { type: String, enum: GENDERS, required: true },
     age: { type: Number, required: true, min: 10, max: 100 },
     heightCm: { type: Number, required: true, min: 100, max: 250 },
@@ -43,6 +45,11 @@ const userSchema = new mongoose.Schema(
         ret.id = ret._id.toString();
         delete ret._id;
         delete ret.password;
+        // Internal auth/demo bookkeeping never leaves the server, even when selected for a check.
+        delete ret.tokenVersion;
+        delete ret.resetTokenHash;
+        delete ret.resetTokenExpires;
+        delete ret.demoSeededOn;
         delete ret.createdAt;
         delete ret.updatedAt;
         return ret;
