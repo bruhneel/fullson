@@ -336,7 +336,7 @@ function Figure({ e, scene = true }) {
   };
 
   return (
-    <svg ref={svg} viewBox="0 0 240 190" className="h-full w-full" role="img" aria-label={`Stick figure: ${STAGES[active].label}`}>
+    <svg ref={svg} viewBox="0 0 240 190" className="h-full w-full overflow-visible" role="img" aria-label={`Stick figure: ${STAGES[active].label}`}>
       {scene && <line x1="16" y1="171" x2="224" y2="171" className="stroke-ink/10" strokeWidth="2" strokeLinecap="round" />}
 
       <g className="text-muted">
@@ -480,7 +480,8 @@ export default function DayCycle() {
           <div className="relative mx-auto aspect-[24/19] w-full max-w-[560px] max-md:max-h-[30svh]">
             <div className={cn('absolute -left-6 top-4 h-48 w-48 rounded-full blur-3xl transition-colors duration-700 md:h-72 md:w-72', STAGES[active].tint)} />
             <div className="absolute -right-4 bottom-0 h-40 w-40 rounded-full bg-sage/30 blur-3xl md:h-60 md:w-60" />
-            <div className="relative h-full overflow-hidden rounded-card border border-ink/[0.06] bg-card/50 p-4 shadow-card backdrop-blur-xl md:p-8">
+            {/* No card: the figure floats on the page. The mask softens props sliding in/out at the edges. */}
+            <div className="relative h-full p-4 [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_92%,transparent)] [mask-repeat:no-repeat] md:p-8">
               <Figure e={e} />
             </div>
             <div className="absolute -left-6 -top-8 hidden md:block" aria-hidden="true">
