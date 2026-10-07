@@ -302,6 +302,29 @@ const FACES = [
   <g key="wave">{EYES}<path d="M-5.5 2q5.5 7 11 0z" className="fill-current" /></g>,
 ];
 
+// Blanket over the sleeping pose. Its top edge follows the same curve at any coverage, and the
+// leading edge drapes softly, so pulling it down looks like folding a sheet back, not rolling a tube.
+// The top curve is the quadratic (98,121)→(150,110)→(202,129); its x is linear in s, so x = 98 + 104s.
+const blanketTop = (s) => (1 - s) ** 2 * 121 + 2 * (1 - s) * s * 110 + s * s * 129;
+function Blanket({ cover }) {
+  const from = 0.82 * (1 - cover); // 0 = full length (chest), 0.82 = bunched near the feet
+  const ss = Array.from({ length: 9 }, (_, i) => from + ((1 - from) * i) / 8);
+  const top = ss.map((s) => `${(98 + 104 * s).toFixed(1)},${blanketTop(s).toFixed(1)}`).join(' L');
+  const x0 = 98 + 104 * from;
+  const y0 = blanketTop(from);
+  return (
+    <g className="text-muted" opacity={clamp(cover * 4)}>
+      {/* Leading edge drapes (bulges slightly) instead of being a hard vertical cut. */}
+      <path d={`M${top} l2 13 H${x0 - 1} Q${x0 - 7} ${(y0 + 142) / 2} ${x0} ${y0}z`} className="fill-sage-soft [transform-box:fill-box] origin-bottom motion-safe:animate-snore" />
+      {[120, 160].filter((x) => x > x0 + 8).map((x) => (
+        <path key={x} d={`M${x} ${blanketTop((x - 98) / 104) + 1}q3 9 1 ${141 - blanketTop((x - 98) / 104)}`} strokeWidth="1.5" opacity="0.6" />
+      ))}
+      {/* Soft fold crease next to the edge once it has been pulled down. */}
+      {cover < 0.98 && <path d={`M${x0 + 5} ${y0 + 2}q-3 ${(140 - y0) / 2} 0 ${140 - y0}`} strokeWidth="1.5" opacity="0.5" />}
+    </g>
+  );
+}
+
 function Figure({ e, scene = true }) {
   const svg = useRef(null);
   // Each transition plays in beats instead of everything cross-fading at once:
@@ -393,17 +416,9 @@ function Figure({ e, scene = true }) {
           {/* pulse animates CSS opacity, so it sits on the child to keep the fade attribute above working */}
           <path className="motion-safe:animate-pulse" d={`M${handL[0] - 8} ${handL[1] - 6}q-4 6 0 12M${handL[0] - 13} ${handL[1] - 9}q-6 9 0 18`} />
         </g>
-        {/* Blanket: pushed down toward the foot of the bed (bunching into a roll) before getting up,
-            pulled back up after lying down. `asleep` is how far it covers the body. */}
-        {asleep > 0 && (
-          <g className="text-muted" opacity={clamp(asleep * 4)}>
-            <g transform={`translate(204 0) scale(${0.12 + 0.88 * asleep} 1) translate(-204 0)`}>
-              <path d="M98 121q52-11 104 8l2 13H96z" className="fill-sage-soft [transform-box:fill-box] origin-bottom motion-safe:animate-snore" />
-              <path d="M120 122q4 9 2 20M160 120q3 10 2 22" strokeWidth="1.5" opacity="0.6" />
-            </g>
-            {asleep < 1 && <ellipse cx={204 - (204 - 98) * (0.12 + 0.88 * asleep)} cy="132" rx="5" ry="9" className="fill-sage-soft" />}
-          </g>
-        )}
+        {/* Blanket: folded down toward the foot of the bed before getting up, pulled back up after
+            lying down. `asleep` is how much of the body it covers. */}
+        {asleep > 0 && <Blanket cover={asleep} />}
         {/* Sweat drops while training */}
         <g opacity={hold(3)} className="fill-sky-400 stroke-none">
           {[[136, 34], [102, 40]].map(([x, y], i) => (
