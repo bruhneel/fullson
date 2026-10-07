@@ -12,6 +12,7 @@ const POSES = {
   eat: [[113, 54], [112, 70], [108, 120], [124, 100], [150, 98], [136, 96], [128, 70], [140, 121], [140, 166], [143, 124], [146, 168]],
   drink: [[118, 40], [119, 56], [118, 106], [96, 86], [107, 100], [150, 78], [146, 54], [112, 137], [106, 168], [126, 137], [132, 168]],
   train: [[120, 42], [120, 58], [120, 106], [94, 58], [98, 28], [146, 58], [142, 28], [104, 138], [94, 168], [136, 138], [146, 168]],
+  stand: [[120, 40], [120, 56], [120, 106], [106, 82], [104, 104], [134, 82], [136, 104], [114, 137], [110, 168], [126, 137], [130, 168]],
   stretch: [[120, 40], [120, 56], [120, 106], [104, 40], [112, 16], [136, 40], [128, 16], [114, 137], [110, 168], [126, 137], [130, 168]],
   wave: [[120, 40], [120, 56], [120, 106], [92, 60], [86, 32], [144, 86], [133, 100], [113, 137], [108, 168], [127, 137], [132, 168]],
 };
@@ -104,7 +105,7 @@ const STAGES = [
     points: ['One-tap water logging', 'Live hydration progress ring', 'Daily target that adapts to you'],
   },
   {
-    pose: POSES.train, icon: Dumbbell, label: 'Train', time: '6:00 PM', tint: 'bg-primary/25',
+    pose: POSES.train, via: POSES.stand, icon: Dumbbell, label: 'Train', time: '6:00 PM', tint: 'bg-primary/25',
     title: 'Train with a plan',
     desc: 'Build routines, run live sessions set by set, and watch your volume and personal records climb.',
     stat: '4 × 8 · new PR +5 kg',
@@ -302,11 +303,23 @@ const FACES = [
 
 function Figure({ e, scene = true }) {
   const svg = useRef(null);
-  // Hand-held props and idle loops show only while their pose holds.
-  const hold = (i) => clamp(1 - Math.abs(e - i) * 2.5);
+  // Each transition plays in beats instead of everything cross-fading at once:
+  //   0–0.2     put things away (blanket rolls down to the foot of the bed, props are set down)
+  //   0.2–0.85  the body moves; it's standing mid-way while the rooms swap (0.45–0.75)
+  //   0.85–1    the next activity's things arrive (blanket pulled back up, glass in hand…)
+  const k = Math.min(Math.floor(e), LAST - 1);
+  const tt = e - k;
+  const span = (a, b) => {
+    const x = clamp((tt - a) / (b - a));
+    return x * x * (3 - 2 * x);
+  };
+  // How present stage i's props are right now (1 = in use, 0 = put away).
+  const hold = (i) => (i === k ? 1 - span(0, 0.2) : i === k + 1 ? span(0.85, 1) : 0);
+  const bodyE = k + span(0.2, 0.85); // stage position of the body itself
+  const swap = span(0.45, 0.75); // outgoing room slides up, incoming one rises into place
   const active = Math.round(e);
   const t = useClock(svg, active === 3 || active === 5);
-  const pose = poseAt(e);
+  const pose = poseAt(bodyE);
   // Overhead press: dumbbells dip to the shoulders and back up.
   const press = ((1 - Math.cos((t * Math.PI * 2) / 1.6)) / 2) * hold(3);
   pose[3] = [pose[3][0] - press * 4, pose[3][1] + press * 8];
@@ -341,9 +354,11 @@ function Figure({ e, scene = true }) {
 
       <g className="text-muted">
         {scene && SCENE.map(([i, prop]) => {
-          const d = i - e;
-          return Math.abs(d) < 1.2 && (
-            <g key={i} opacity={clamp(1 - Math.abs(d) * 1.4)} transform={`translate(0 ${d * 150})`}>{prop}</g>
+          if (i !== k && i !== k + 1) return null;
+          const out = i === k;
+          const shown = out ? 1 - swap : swap;
+          return shown > 0 && (
+            <g key={i} opacity={shown} transform={`translate(0 ${out ? -swap * 150 : (1 - swap) * 150})`}>{prop}</g>
           );
         })}
       </g>
@@ -367,7 +382,7 @@ function Figure({ e, scene = true }) {
           <path d="M-2 -13q1-5 5-4" strokeWidth="1.8" />
           {/* Cross-fade between neighbouring expressions; weights always sum to 1 */}
           {FACES.map((face, i) => {
-            const w = clamp(1 - Math.abs(e - i));
+            const w = clamp(1 - Math.abs(bodyE - i));
             return w > 0 && <g key={i} opacity={w} strokeWidth="1.8">{face}</g>;
           })}
         </g>
@@ -377,11 +392,17 @@ function Figure({ e, scene = true }) {
           {/* pulse animates CSS opacity, so it sits on the child to keep the fade attribute above working */}
           <path className="motion-safe:animate-pulse" d={`M${handL[0] - 8} ${handL[1] - 6}q-4 6 0 12M${handL[0] - 13} ${handL[1] - 9}q-6 9 0 18`} />
         </g>
-        {/* Blanket over the sleeping pose */}
-        <g opacity={asleep} className="text-muted">
-          <path d="M98 121q52-11 104 8l2 13H96z" className="fill-sage-soft [transform-box:fill-box] origin-bottom motion-safe:animate-snore" />
-          <path d="M120 122q4 9 2 20M160 120q3 10 2 22" strokeWidth="1.5" opacity="0.6" />
-        </g>
+        {/* Blanket: pushed down toward the foot of the bed (bunching into a roll) before getting up,
+            pulled back up after lying down. `asleep` is how far it covers the body. */}
+        {asleep > 0 && (
+          <g className="text-muted" opacity={clamp(asleep * 4)}>
+            <g transform={`translate(204 0) scale(${0.12 + 0.88 * asleep} 1) translate(-204 0)`}>
+              <path d="M98 121q52-11 104 8l2 13H96z" className="fill-sage-soft [transform-box:fill-box] origin-bottom motion-safe:animate-snore" />
+              <path d="M120 122q4 9 2 20M160 120q3 10 2 22" strokeWidth="1.5" opacity="0.6" />
+            </g>
+            {asleep < 1 && <ellipse cx={204 - (204 - 98) * (0.12 + 0.88 * asleep)} cy="132" rx="5" ry="9" className="fill-sage-soft" />}
+          </g>
+        )}
         {/* Sweat drops while training */}
         <g opacity={hold(3)} className="fill-sky-400 stroke-none">
           {[[136, 34], [102, 40]].map(([x, y], i) => (
