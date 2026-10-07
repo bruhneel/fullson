@@ -71,6 +71,25 @@ export default {
       },
       maxWidth: { app: '1440px' },
       ringColor: { focus: 'rgba(47, 93, 58, 0.35)' },
+      // Landing day-cycle figure: idle breathing + drifting sleep "z"s
+      keyframes: {
+        breathe: { '50%': { transform: 'translateY(-1.5px)' } },
+        float: {
+          '0%': { opacity: '0', transform: 'translate(0, 0)' },
+          '30%': { opacity: '1' },
+          '100%': { opacity: '0', transform: 'translate(6px, -12px)' },
+        },
+        chew: { '50%': { transform: 'scaleY(0.35)' } },
+        sip: { '50%': { transform: 'rotate(-14deg)' } },
+        snore: { '50%': { transform: 'scaleY(1.08)' } },
+      },
+      animation: {
+        breathe: 'breathe 3s ease-in-out infinite',
+        float: 'float 2.4s ease-out infinite',
+        chew: 'chew 0.5s ease-in-out infinite',
+        sip: 'sip 2.2s ease-in-out infinite',
+        snore: 'snore 3s ease-in-out infinite',
+      },
     },
   },
   plugins: [],

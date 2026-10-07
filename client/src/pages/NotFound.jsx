@@ -50,7 +50,7 @@ export default function NotFound() {
       </main>
 
       <footer className="mx-auto w-full max-w-app px-4 py-6 text-center text-body-sm text-muted md:px-margin">
-        © 2026 VitalSync Health Inc. All physiological data is encrypted and HIPAA-compliant.
+        © 2026 VitalSync Health Inc. Your logs stay private to your account.
       </footer>
     </div>
   );

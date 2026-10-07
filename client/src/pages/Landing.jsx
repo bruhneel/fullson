@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
+import DayCycle, { HeroFigure } from '../components/DayCycle.jsx';
 import {
-  Activity, ArrowRight, BarChart3, Bot, ClipboardList, HeartPulse, Sparkles, Target,
+  Activity, ArrowRight, BarChart3, Bot, ChevronDown, ClipboardList, HeartPulse, Sparkles, Target,
 } from 'lucide-react';
 
 const CAPABILITIES = [
@@ -10,10 +11,18 @@ const CAPABILITIES = [
   { icon: Target, title: 'Goal Tracking', desc: 'Set measurable benchmarks and watch your progress toward each milestone.' },
 ];
 
-const STEPS = [
-  { n: '01', title: 'Log your day', desc: 'Capture training, nutrition, sleep and weight with fast, friendly forms.' },
-  { n: '02', title: 'Get AI insights', desc: 'VitalSync analyses your telemetry and surfaces what actually moves the needle.' },
-  { n: '03', title: 'Hit your goals', desc: 'Follow a weekly plan tuned to your body and reach milestones faster.' },
+const STATS = [
+  { v: '5', k: 'habits in one place', d: 'Sleep, meals, water, training and weight' },
+  { v: '0', k: 'wearables needed', d: 'Everything logs by hand in a few taps' },
+  { v: '1', k: 'AI coach', d: 'Daily targets tuned to what you log' },
+];
+
+const FAQ = [
+  { q: 'Do I need a wearable?', a: 'No. Everything is logged by hand in a few taps, so all you need is your phone or laptop.' },
+  { q: 'Is VitalSync free?', a: 'Yes. Creating an account is free, and every tracker, the dashboard and the AI coach are included.' },
+  { q: 'How does the AI coach work?', a: 'It reads the sleep, meals, water, workouts and goals you log, works out daily calorie, protein and water targets, and can apply them or add goals for you in one tap.' },
+  { q: 'Can I plan my own workouts?', a: 'Yes. Build routines from the exercise library, run them live set by set, and log cardio sessions too.' },
+  { q: 'Is my data private?', a: 'Your logs are private to your account and passwords are stored hashed. When you chat with the AI coach, your targets and a summary of your recent logs are sent to Google Gemini to write its reply.' },
 ];
 
 function CtaButtons({ className = '' }) {
@@ -33,14 +42,21 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-canvas">
       {/* Nav */}
-      <header className="mx-auto flex max-w-app items-center justify-between px-4 py-5 md:px-margin">
-        <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-on-primary"><Activity size={18} /></span>
-          <span className="font-display text-headline-sm text-ink">VitalSync</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link to="/login" className="hidden rounded-full px-4 py-2 text-label-md text-ink hover:bg-sage-mist sm:inline-block">Log In</Link>
-          <Link to="/register" className="rounded-full bg-primary-dark px-5 py-2.5 text-label-md text-on-primary hover:bg-primary">Get Started</Link>
+      <header className="sticky top-0 z-30 border-b border-ink/[0.04] bg-canvas/70 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-app items-center justify-between px-4 py-4 md:px-margin">
+          <div className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-on-primary"><Activity size={18} /></span>
+            <span className="font-display text-headline-sm text-ink">VitalSync</span>
+          </div>
+          <nav className="hidden items-center gap-1 md:flex">
+            <a href="#day" className="rounded-full px-4 py-2 text-label-md text-muted hover:text-ink">How it works</a>
+            <a href="#features" className="rounded-full px-4 py-2 text-label-md text-muted hover:text-ink">Features</a>
+            <a href="#faq" className="rounded-full px-4 py-2 text-label-md text-muted hover:text-ink">FAQ</a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="hidden rounded-full px-4 py-2 text-label-md text-ink hover:bg-sage-mist sm:inline-block">Log In</Link>
+            <Link to="/register" className="rounded-full bg-primary-dark px-5 py-2.5 text-label-md text-on-primary hover:bg-primary">Get Started</Link>
+          </div>
         </div>
       </header>
 
@@ -57,10 +73,13 @@ export default function Landing() {
           wellness dashboard — no wearable required.
         </p>
         <CtaButtons className="mt-7 justify-center" />
-        <p className="mt-4 text-label-sm text-muted">Works with Apple Health, Garmin &amp; Oura</p>
+        <p className="mt-4 text-label-sm text-muted">No wearable required · Free to start</p>
+
+        {/* The day-cycle character says hi, standing on the preview card */}
+        <HeroFigure className="mx-auto -mb-5 mt-8 h-40 w-52 md:h-48 md:w-60" />
 
         {/* Preview */}
-        <div className="mx-auto mt-12 max-w-4xl rounded-card border border-ink/[0.06] bg-card p-4 shadow-card">
+        <div className="mx-auto max-w-4xl rounded-card border border-ink/[0.06] bg-card p-4 shadow-card">
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               { icon: HeartPulse, k: 'Resting HR', v: '58 bpm' },
@@ -76,8 +95,10 @@ export default function Landing() {
         </div>
       </section>
 
+      <DayCycle />
+
       {/* Capabilities */}
-      <section className="mx-auto max-w-app px-4 py-16 md:px-margin">
+      <section id="features" className="scroll-mt-20 mx-auto max-w-app px-4 py-16 md:px-margin">
         <div className="text-center">
           <p className="text-label-sm uppercase tracking-widest text-accent">Core Capabilities</p>
           <h2 className="mt-2 font-display text-headline-lg text-ink">Engineered to sync to your physiology</h2>
@@ -93,19 +114,35 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mx-auto max-w-app px-4 py-16 md:px-margin">
-        <div className="text-center">
-          <p className="text-label-sm uppercase tracking-widest text-accent">How it Works</p>
-          <h2 className="mt-2 font-display text-headline-lg text-ink">Three simple steps to clarity</h2>
-        </div>
-        <div className="mt-10 grid gap-gutter md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.n} className="rounded-card border border-ink/[0.05] bg-card p-6 shadow-card">
-              <p className="font-display text-metric-xl text-primary/30">{s.n}</p>
-              <h3 className="mt-1 font-display text-headline-sm text-ink">{s.title}</h3>
-              <p className="mt-1.5 text-body-sm text-muted">{s.desc}</p>
+
+      {/* Stats strip */}
+      <section className="mx-auto max-w-app px-4 pb-16 md:px-margin">
+        <div className="grid gap-px overflow-hidden rounded-card border border-ink/[0.06] bg-ink/[0.06] sm:grid-cols-3">
+          {STATS.map(({ v, k, d }) => (
+            <div key={k} className="bg-card p-6 text-center">
+              <p className="tnum font-display text-metric-xl text-primary">{v}</p>
+              <p className="mt-1 text-label-md text-ink">{k}</p>
+              <p className="mt-1 text-body-sm text-muted">{d}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-20 md:px-margin">
+        <div className="text-center">
+          <p className="text-label-sm uppercase tracking-widest text-accent">FAQ</p>
+          <h2 className="mt-2 font-display text-headline-lg text-ink">Questions, answered</h2>
+        </div>
+        <div className="mt-8 divide-y divide-ink/[0.06] rounded-card border border-ink/[0.06] bg-card shadow-card">
+          {FAQ.map(({ q, a }) => (
+            <details key={q} className="group px-6 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-label-md text-ink [&::-webkit-details-marker]:hidden">
+                {q}
+                <ChevronDown size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-2 text-body-md text-muted">{a}</p>
+            </details>
           ))}
         </div>
       </section>
@@ -126,12 +163,34 @@ export default function Landing() {
       </section>
 
       <footer className="border-t border-ink/[0.06]">
-        <div className="mx-auto flex max-w-app flex-col items-center justify-between gap-2 px-4 py-6 text-body-sm text-muted md:flex-row md:px-margin">
-          <p>© 2026 VitalSync Health. All physiological data is encrypted and HIPAA-compliant.</p>
-          <div className="flex gap-4">
-            <Link to="/login" className="hover:text-ink">Log In</Link>
-            <Link to="/register" className="hover:text-ink">Get Started</Link>
+        <div className="mx-auto grid max-w-app gap-8 px-4 py-10 md:grid-cols-4 md:px-margin">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-on-primary"><Activity size={16} /></span>
+              <span className="font-display text-headline-sm text-ink">VitalSync</span>
+            </div>
+            <p className="mt-3 max-w-xs text-body-sm text-muted">Sleep, food, water and training in one place, with an AI coach that turns your logs into tomorrow’s plan.</p>
           </div>
+          <nav aria-label="Product" className="text-body-sm">
+            <p className="text-label-sm text-ink">Product</p>
+            <ul className="mt-3 space-y-2 text-muted">
+              <li><a href="#day" className="hover:text-ink">How it works</a></li>
+              <li><a href="#features" className="hover:text-ink">Features</a></li>
+              <li><a href="#faq" className="hover:text-ink">FAQ</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Account" className="text-body-sm">
+            <p className="text-label-sm text-ink">Account</p>
+            <ul className="mt-3 space-y-2 text-muted">
+              <li><Link to="/register" className="hover:text-ink">Create account</Link></li>
+              <li><Link to="/login" className="hover:text-ink">Log In</Link></li>
+            </ul>
+          </nav>
+        </div>
+        <div className="border-t border-ink/[0.06]">
+          <p className="mx-auto max-w-app px-4 py-5 text-body-sm text-muted md:px-margin">
+            © 2026 VitalSync Health. Your logs stay private to your account.
+          </p>
         </div>
       </footer>
     </div>
