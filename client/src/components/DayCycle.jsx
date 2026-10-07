@@ -467,7 +467,6 @@ export default function DayCycle() {
     };
   }, []);
 
-  const goTo = (i) => window.scrollBy({ top: centers()[i] - focusLine(), behavior: 'smooth' });
 
   return (
     <section id="day" aria-label="A day with VitalSync" className="mx-auto max-w-app scroll-mt-16 px-4 md:grid md:grid-cols-2 md:gap-12 md:px-margin">
@@ -495,30 +494,6 @@ export default function DayCycle() {
                 >
                   {peek}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Progress rail + jump-to buttons */}
-          <div className="mx-auto mt-3 w-full max-w-[560px] md:mt-4">
-            <div className="h-1 overflow-hidden rounded-full bg-ink/[0.06]">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${(p / LAST) * 100}%` }} />
-            </div>
-            {/* Labels are desktop-only; on mobile each block already names its stage */}
-            <div className="mt-2 hidden justify-between md:flex">
-              {STAGES.map(({ label }, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-current={i === active ? 'step' : undefined}
-                  className={cn(
-                    'rounded-full px-1.5 py-1 text-label-sm md:px-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
-                    i === active ? 'text-accent' : 'text-muted hover:text-ink',
-                  )}
-                >
-                  {label}
-                </button>
               ))}
             </div>
           </div>
