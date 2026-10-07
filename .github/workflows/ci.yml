@@ -19,7 +19,12 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
+      # Config requires these at import time; tests never connect, so placeholders are enough.
       - run: npm test
+        env:
+          MONGO_URI: mongodb://ci.invalid/vitalsync-test
+          JWT_SECRET: ci-test-secret
+          CLIENT_URL: http://localhost:5173
 
   client:
     runs-on: ubuntu-latest
