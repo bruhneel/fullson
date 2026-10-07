@@ -8,12 +8,19 @@ import { DEFAULT_TARGETS } from '../models/User.js';
 import { computeGoals } from './goalProgressService.js';
 import { isoDaysAgo, weekday } from '../utils/dates.js';
 
-const STEP_GOAL = 10000;
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
-const goalPct = (value, goal) => {
+export const goalPct = (value, goal) => {
   const pct = Math.round((value / goal) * 100);
   return pct >= 100 ? `${pct}% · Goal met` : `${pct}%`;
 };
+
+// Routine days in order, starting after the one trained most recently (sessions are named after
+// the routine day they ran). Nothing trained yet → start from the first day.
+export function nextRoutineDays(days, sessions, count = 3) {
+  const recent = [...sessions].sort((a, b) => `${b.date} ${b.startTime || ''}`.localeCompare(`${a.date} ${a.startTime || ''}`));
+  const last = recent.map((s) => days.indexOf(s.name)).find((i) => i >= 0) ?? -1;
+  return Array.from({ length: Math.min(count, days.length) }, (_, i) => days[(last + 1 + i) % days.length]);
+}
 
 // Port of client/src/mocks/dashboard.js getDashboardMock — same shape, computed from the DB.
 export async function buildDashboard(user) {
@@ -55,8 +62,8 @@ export async function buildDashboard(user) {
   const usual = times.length
     ? [...times.reduce((m, t) => m.set(t, (m.get(t) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1])[0][0]
     : null;
-  const days = (routines[0]?.days ?? []).map((d) => d.name).slice(0, 4); // newest routine only; merging all repeats day names
-  const upcoming = days.map((name, i) => ({ id: i + 1, name, when: i < 2 ? 'Today' : 'Tomorrow', time: usual }));
+  const days = (routines[0]?.days ?? []).map((d) => d.name); // newest routine only; merging all repeats day names
+  const upcoming = nextRoutineDays(days, sessions30).map((name, i) => ({ id: i + 1, name, when: i === 0 ? 'Next up' : 'After that', time: usual }));
 
   return {
     nutrition: { consumed, goal: targets.calories, remaining: Math.max(0, targets.calories - consumed), bars: nutritionBars },
@@ -65,13 +72,12 @@ export async function buildDashboard(user) {
       caloriesBurned: { value: burned, unit: 'kcal' },
       weight: { value: latestWeight?.weightKg ?? user.weightKg, unit: 'kg' },
     },
-    steps: { value: Math.round(Math.min(STEP_GOAL + 6000, 6500 + burned * 12)), goal: STEP_GOAL },
     activity,
     progress: { percent: progressPercent, completed: goalsCompleted, total: goals.length },
     badges: {
       sleep: sleepToday ? `${sleepToday.durationH}h` : '—',
       waterGoal: goalPct(water, targets.waterMl),
-      recovery: sleepToday ? `${Math.min(100, sleepToday.quality * 20 + 5)}%` : '—',
+      sleepQuality: sleepToday ? `${sleepToday.quality * 20}%` : '—', // 1–5 stars → 20–100 %
       workoutLoad: `${Math.min(100, Math.round((burned / 600) * 100))}%`,
     },
     upcoming,

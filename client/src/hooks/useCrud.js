@@ -7,7 +7,7 @@ const msg = (e, fallback) => e?.response?.data?.message || e?.message || fallbac
 // Wraps a resource API (list/create/update/remove) with list state + toasts.
 // Returns items, loading/error, and async mutators that refetch and report success/failure.
 export function useCrud(api) {
-  const { data, loading, error, refetch } = useFetch(api.list, []);
+  const { data, loading, error, refetch, refresh } = useFetch(api.list, []);
   const [saving, setSaving] = useState(false);
 
   const wrap = (fn, ok, fail) => async (...args) => {
@@ -15,7 +15,7 @@ export function useCrud(api) {
     try {
       await fn(...args);
       toast.success(ok);
-      refetch();
+      refresh(); // quiet: keep the list on screen (mock mode has no API write signal)
       return true;
     } catch (e) {
       toast.error(msg(e, fail));

@@ -22,8 +22,9 @@ import WaterRing from '../components/WaterRing.jsx';
 import { QUICK_WATER } from './Water.jsx';
 import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
 
-// Quick-add hydration: optimistic ring update, no navigation.
-function HydrationCard({ value, goal }) {
+// Quick-add hydration: optimistic ring update, no navigation. `onLogged` refreshes the rest of the
+// dashboard (body overview %, Health Stats tile) once the entry is saved.
+function HydrationCard({ value, goal, onLogged }) {
   const [ml, setMl] = useState(value);
   const [busy, setBusy] = useState(false);
   useEffect(() => setMl(value), [value]);
@@ -33,6 +34,7 @@ function HydrationCard({ value, goal }) {
     try {
       await waterApi.create({ date: todayISO(), amountMl: amount });
       toast.success(`+${amount} ml logged`);
+      onLogged();
     } catch (e) {
       setMl((v) => v - amount);
       toast.error(e?.response?.data?.message || e.message || 'Could not log water');
@@ -84,11 +86,12 @@ function StatTile({ to, icon: Icon, label, value, unit }) {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { data, loading, error, refetch } = useFetch(getDashboard, []);
+  const { data, loading, error, refetch, refresh } = useFetch(getDashboard, []);
   const firstName = user?.name?.split(' ')[0] || 'there';
 
-  if (loading) return <Loader block label="Loading your dashboard…" />;
-  if (error) {
+  // Only the first load blanks the page; background refetches keep the current data on screen.
+  if (loading && !data) return <Loader block label="Loading your dashboard…" />;
+  if (error && !data) {
     return (
       <Card className="mx-auto mt-10 max-w-md text-center">
         <p className="mb-3 text-body-md text-danger">Couldn’t load your dashboard.</p>
@@ -97,8 +100,7 @@ export default function Dashboard() {
     );
   }
 
-  const { nutrition, healthStats, steps, activity, progress, badges, upcoming } = data;
-  const stepPct = Math.min(100, Math.round((steps.value / steps.goal) * 100));
+  const { nutrition, healthStats, activity, progress, badges, upcoming } = data;
 
   return (
     <div className="space-y-gutter">
@@ -140,15 +142,8 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <HydrationCard value={healthStats.water.value} goal={healthStats.water.goal} />
+          <HydrationCard value={healthStats.water.value} goal={healthStats.water.goal} onLogged={refresh} />
 
-          <Card title="Steps Tracker">
-            <p className="tnum font-display text-metric-xl text-ink">{steps.value.toLocaleString()}</p>
-            <p className="text-body-sm text-muted">of {steps.goal.toLocaleString()} steps</p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-sage-mist">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${stepPct}%` }} />
-            </div>
-          </Card>
         </div>
 
         {/* Center: body figure + progress */}

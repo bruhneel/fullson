@@ -10,9 +10,9 @@ const KNOWN = ['male', 'female'];
 // Assets (/images/body/<gender>-mask.png = silhouette alpha, -outline.png = slate edge only)
 // are derived from the original anatomy renders by a one-off PIL script.
 const METRICS = [
-  { key: 'sleep', label: 'Sleep', color: '#3b82f6', pos: 'left-3 top-14' },
-  { key: 'waterGoal', label: 'Water Goal', color: '#38bdf8', pos: 'right-3 top-14' },
-  { key: 'recovery', label: 'Recovery Score', color: '#10b981', pos: 'right-3 bottom-3' },
+  { key: 'sleep', label: 'Sleep', color: '#3b82f6', pos: 'left-3 top-3' },
+  { key: 'waterGoal', label: 'Water Goal', color: '#38bdf8', pos: 'right-3 top-3' },
+  { key: 'sleepQuality', label: 'Sleep Quality', color: '#10b981', pos: 'right-3 bottom-3' },
   { key: 'workoutLoad', label: 'Workout Load', color: '#f59e0b', pos: 'left-3 bottom-3' },
 ];
 
@@ -87,10 +87,6 @@ export default function BodyFigure({ metrics = {}, sleepGoalH = 8 }) {
 
       {/* Panel sits on the canvas colour so it blends with either theme; body stays white. */}
       <div className="relative aspect-square w-full max-w-[440px] overflow-hidden rounded-3xl border border-ink/10 bg-canvas shadow-card">
-        <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-sage/40 bg-sage-soft px-2.5 py-1 text-[10px] font-semibold text-accent">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Bio-Sync Active
-        </span>
-
         {/* Body container: white base + coloured fill rising from the feet, clipped to the silhouette */}
         <div className="absolute inset-0" style={maskStyle} aria-hidden="true">
           <div className="absolute inset-0 bg-white" />

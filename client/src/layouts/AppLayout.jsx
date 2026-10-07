@@ -2,7 +2,6 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
-  Bell,
   Dumbbell,
   LogOut,
   Menu,
@@ -15,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Loader } from '../components/ui/index.js';
+import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { loadActive } from '../utils/workout.js';
@@ -125,14 +125,6 @@ export default function AppLayout() {
             >
               <Settings size={18} />
             </NavLink>
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative grid h-10 w-10 place-items-center rounded-full bg-sage-mist text-accent"
-            >
-              <Bell size={18} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger" />
-            </button>
 
             {/* Avatar + dropdown */}
             <div className="relative" ref={menuRef}>
@@ -220,9 +212,11 @@ export default function AppLayout() {
             <span className="text-label-sm font-semibold">Resume workout →</span>
           </NavLink>
         )}
-        <Suspense fallback={<Loader block />}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary key={pathname}>
+          <Suspense fallback={<Loader block />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
 
       {/* Floating "Ask AI Coach" — sits above the mobile bottom bar, never over cards */}

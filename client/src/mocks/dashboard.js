@@ -2,7 +2,6 @@ import { getStore, isoDaysAgo } from './seed.js';
 import { computeGoals } from './goals.js';
 import { DEFAULT_TARGETS } from '../utils/options.js';
 
-const STEP_GOAL = 10000;
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
 // Goal-progress label: show the real percentage, flag when the goal is met/exceeded.
@@ -46,8 +45,6 @@ export function getDashboardMock(user) {
     : 0;
   const goalsCompleted = goals.filter((g) => g.status === 'completed').length;
 
-  const steps = Math.min(STEP_GOAL + 6000, 6500 + burned * 12);
-
   return {
     nutrition: { consumed, goal: targets.calories, remaining: Math.max(0, targets.calories - consumed), bars: nutritionBars },
     healthStats: {
@@ -55,20 +52,18 @@ export function getDashboardMock(user) {
       caloriesBurned: { value: burned, unit: 'kcal' },
       weight: { value: latestWeight, unit: 'kg' },
     },
-    steps: { value: Math.round(steps), goal: STEP_GOAL },
     activity,
     progress: { percent: progressPercent, completed: goalsCompleted, total: goals.length },
     badges: {
       sleep: sleepToday ? `${sleepToday.durationH}h` : '—',
       waterGoal: goalPct(waterToday, targets.waterMl),
-      recovery: sleepToday ? `${Math.min(100, sleepToday.quality * 20 + 5)}%` : '—',
+      sleepQuality: sleepToday ? `${sleepToday.quality * 20}%` : '—', // 1–5 stars → 20–100 %
       workoutLoad: `${Math.min(100, Math.round((burned / 600) * 100))}%`,
     },
     upcoming: [
-      { id: 1, name: 'Strength Training', when: 'Today', time: '4:00 PM' },
-      { id: 2, name: 'Cycling Session', when: 'Today', time: '6:30 PM' },
-      { id: 3, name: 'Swimming', when: 'Tomorrow', time: '7:00 AM' },
-      { id: 4, name: 'Yoga Class', when: 'Tomorrow', time: '9:00 AM' },
+      { id: 1, name: 'Strength Training', when: 'Next up', time: '4:00 PM' },
+      { id: 2, name: 'Cycling Session', when: 'After that', time: '6:30 PM' },
+      { id: 3, name: 'Swimming', when: 'After that', time: '7:00 AM' },
     ],
   };
 }

@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { requestZone } from './utils/dates.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import healthRoutes from './routes/health.js';
@@ -21,8 +22,11 @@ export const app = express();
 
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: env.clientUrl, credentials: true }));
+// maxAge caches CORS preflights (every request now carries the custom X-Time-Zone header).
+app.use(cors({ origin: env.clientUrl, credentials: true, maxAge: 600 }));
 app.use(express.json({ limit: '1mb' }));
+// Run each request in the caller's time zone so date helpers resolve their "today".
+app.use((req, res, next) => requestZone.run(req.get('X-Time-Zone') || null, next));
 if (env.isDev) app.use(morgan('dev'));
 
 app.use('/api/health', healthRoutes);
