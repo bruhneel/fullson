@@ -7,21 +7,22 @@ import { ProtectedRoute, GuestRoute } from './components/RouteGuards.jsx';
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import LogLayout from './pages/LogLayout.jsx';
-import Workouts from './pages/Workouts.jsx';
-import StartSession from './pages/StartSession.jsx';
-import CardioSessionForm from './pages/CardioSessionForm.jsx';
-import ActiveWorkout from './pages/ActiveWorkout.jsx';
-import RoutineBuilder from './pages/RoutineBuilder.jsx';
-import Meals from './pages/Meals.jsx';
-import Water from './pages/Water.jsx';
-import Sleep from './pages/Sleep.jsx';
-import Weight from './pages/Weight.jsx';
-import Goals from './pages/Goals.jsx';
-import Analytics from './pages/Analytics.jsx';
-import AiCoach from './pages/AiCoach.jsx';
-import Profile from './pages/Profile.jsx';
+// Signed-in pages load on demand so the landing/auth bundle stays small (charts etc. live here).
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const LogLayout = lazy(() => import('./pages/LogLayout.jsx'));
+const Workouts = lazy(() => import('./pages/Workouts.jsx'));
+const StartSession = lazy(() => import('./pages/StartSession.jsx'));
+const CardioSessionForm = lazy(() => import('./pages/CardioSessionForm.jsx'));
+const ActiveWorkout = lazy(() => import('./pages/ActiveWorkout.jsx'));
+const RoutineBuilder = lazy(() => import('./pages/RoutineBuilder.jsx'));
+const Meals = lazy(() => import('./pages/Meals.jsx'));
+const Water = lazy(() => import('./pages/Water.jsx'));
+const Sleep = lazy(() => import('./pages/Sleep.jsx'));
+const Weight = lazy(() => import('./pages/Weight.jsx'));
+const Goals = lazy(() => import('./pages/Goals.jsx'));
+const Analytics = lazy(() => import('./pages/Analytics.jsx'));
+const AiCoach = lazy(() => import('./pages/AiCoach.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
 import NotFound from './pages/NotFound.jsx';
 
 // Dev-only component gallery. In production `import.meta.env.DEV` is false, so the branch

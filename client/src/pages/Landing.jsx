@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import DayCycle, { HeroFigure } from '../components/DayCycle.jsx';
 import {
-  Activity, ArrowRight, BarChart3, Bot, ChevronDown, ClipboardList, HeartPulse, Sparkles, Target,
+  Activity, ArrowRight, BarChart3, Bot, ChevronDown, ClipboardList, GlassWater, Moon, Sparkles, Target, Utensils,
 } from 'lucide-react';
 
 const CAPABILITIES = [
   { icon: ClipboardList, title: 'Smart Logging', desc: 'Log workouts, meals, sleep and hydration in seconds — no wearable required.' },
-  { icon: Bot, title: 'AI Coach', desc: 'Synthesized physiological guidance and recovery recommendations, on demand.' },
+  { icon: Bot, title: 'AI Coach', desc: 'Daily calorie, protein and water targets worked out from what you log, applied in one tap.' },
   { icon: BarChart3, title: 'Analytics Dashboard', desc: 'See trends, targets and correlations across every biometric you track.' },
   { icon: Target, title: 'Goal Tracking', desc: 'Set measurable benchmarks and watch your progress toward each milestone.' },
 ];
@@ -63,7 +63,7 @@ export default function Landing() {
       {/* Hero */}
       <section className="mx-auto max-w-app px-4 pb-16 pt-10 text-center md:px-margin md:pt-16">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-mist px-3 py-1 text-label-sm text-accent">
-          <Sparkles size={14} /> Autonomous Bio-Telemetry &amp; AI Guidance
+          <Sparkles size={14} /> Fitness &amp; wellness tracking with an AI coach
         </span>
         <h1 className="mx-auto mt-5 max-w-3xl font-display text-display text-ink md:text-[56px] md:leading-[60px]">
           Track smarter. <span className="text-primary">Train better.</span>
@@ -73,7 +73,7 @@ export default function Landing() {
           wellness dashboard — no wearable required.
         </p>
         <CtaButtons className="mt-7 justify-center" />
-        <p className="mt-4 text-label-sm text-muted">No wearable required · Free to start</p>
+        <p className="mt-4 text-label-sm text-muted">Free to start · Works in any browser</p>
 
         {/* The day-cycle character says hi, standing on the preview card */}
         <HeroFigure className="mx-auto -mb-5 mt-8 h-40 w-52 md:h-48 md:w-60" />
@@ -82,9 +82,9 @@ export default function Landing() {
         <div className="mx-auto max-w-4xl rounded-card border border-ink/[0.06] bg-card p-4 shadow-card">
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { icon: HeartPulse, k: 'Resting HR', v: '58 bpm' },
-              { icon: Activity, k: 'Active min', v: '312' },
-              { icon: Target, k: 'Weekly plan', v: '86%' },
+              { icon: Moon, k: 'Sleep', v: '7h 42m' },
+              { icon: Utensils, k: 'Calories', v: '1,840 kcal' },
+              { icon: GlassWater, k: 'Water', v: '2.1 L' },
             ].map(({ icon: Icon, k, v }) => (
               <div key={k} className="rounded-card bg-sage-mist/60 p-5 text-left">
                 <div className="mb-2 flex items-center gap-2 text-muted"><Icon size={16} className="text-accent" /><span className="text-label-sm">{k}</span></div>
@@ -150,9 +150,9 @@ export default function Landing() {
       {/* CTA band */}
       <section className="mx-auto max-w-app px-4 pb-20 md:px-margin">
         <div className="rounded-card bg-primary-dark px-6 py-12 text-center text-on-primary md:py-16">
-          <h2 className="font-display text-headline-lg">Start your journey today</h2>
+          <h2 className="font-display text-headline-lg">Still deciding? Try it free</h2>
           <p className="mx-auto mt-3 max-w-md text-body-md text-on-primary/80">
-            Join VitalSync and turn your daily data into faster, smarter progress.
+            Create an account and log your first glass of water today. No card, no wearable.
           </p>
           <div className="mt-7 flex justify-center">
             <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-on-primary px-6 py-3 text-label-md text-primary-dark hover:bg-white">

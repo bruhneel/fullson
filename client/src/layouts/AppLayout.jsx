@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -14,6 +14,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { Loader } from '../components/ui/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { loadActive } from '../utils/workout.js';
@@ -219,7 +220,9 @@ export default function AppLayout() {
             <span className="text-label-sm font-semibold">Resume workout →</span>
           </NavLink>
         )}
-        <Outlet />
+        <Suspense fallback={<Loader block />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Floating "Ask AI Coach" — sits above the mobile bottom bar, never over cards */}

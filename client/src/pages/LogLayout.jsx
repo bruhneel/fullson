@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '../utils/cn.js';
+import { Loader } from '../components/ui/index.js';
 
 const SUBTABS = [
   { to: '/log/workouts', label: 'Workouts' },
@@ -26,7 +28,9 @@ export default function LogLayout() {
           </NavLink>
         ))}
       </nav>
-      <Outlet />
+      <Suspense fallback={<Loader block />}>
+        <Outlet />
+      </Suspense>
     </div>
   );
 }

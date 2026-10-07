@@ -83,6 +83,7 @@ const STAGES = [
     title: 'Rest is where progress starts',
     desc: 'Log bedtime and wake time. VitalSync scores your sleep quality and shows how rest shapes recovery.',
     stat: '7h 42m · 88% quality',
+    sr: 'In the app: 7 h 42 min of sleep last night, 88% quality, up 6% this week.',
     points: ['Bedtime and wake logging', 'Sleep quality score with weekly trend', 'See how rest affects your training'],
   },
   {
@@ -90,6 +91,7 @@ const STAGES = [
     title: 'Fuel with intent',
     desc: 'Log meals and macros in seconds. Your AI coach sets calorie and protein targets that fit your goal.',
     stat: '1,840 / 2,200 kcal',
+    sr: 'In the app: 1,840 of 2,200 kcal today, with 132 g protein, 190 g carbs and 58 g fat.',
     points: ['Meals logged with calories and macros', 'AI-set calorie and protein targets', 'Daily nutrition summary on your dashboard'],
   },
   {
@@ -97,6 +99,7 @@ const STAGES = [
     title: 'Stay ahead of thirst',
     desc: 'One tap logs a glass. A live ring tracks you toward a daily target sized to your body and training.',
     stat: '2.1 / 3.0 L today',
+    sr: 'In the app: 2,100 of 3,000 ml of water today, one tap adds 250 ml.',
     points: ['One-tap water logging', 'Live hydration progress ring', 'Daily target that adapts to you'],
   },
   {
@@ -104,6 +107,7 @@ const STAGES = [
     title: 'Train with a plan',
     desc: 'Build routines, run live sessions set by set, and watch your volume and personal records climb.',
     stat: '4 × 8 · new PR +5 kg',
+    sr: 'In the app: bench press, 3 sets, with a new personal record of 65 kg × 6.',
     points: ['Build and save your own routines', 'Live sessions, set by set', 'Strength and cardio history'],
   },
   {
@@ -111,6 +115,7 @@ const STAGES = [
     title: 'Then it all connects',
     desc: 'Analytics ties sleep, food, water and training together, and your AI coach tunes tomorrow’s targets.',
     stat: 'Tomorrow’s plan adjusted',
+    sr: 'In the app: the AI coach notes sleep is up 12% and raises tomorrow’s protein target to 140 g.',
     points: ['Trends across every metric you log', 'AI coach recommendations', 'Goals that track your progress'],
   },
   {
@@ -519,7 +524,7 @@ export default function DayCycle() {
 
       {/* Copy scrolls past normally; the padding lets the first/last block reach mid-screen while pinned */}
       <div className="md:py-[12.5svh]">
-        {STAGES.map(({ icon: Icon, label, time, title, desc, stat, points, cta }, i) => (
+        {STAGES.map(({ icon: Icon, label, time, title, desc, stat, points, cta, sr }, i) => (
           <article
             key={label}
             ref={(el) => { blocks.current[i] = el; }}
@@ -558,6 +563,8 @@ export default function DayCycle() {
                   {stat}
                 </span>
                 <div className="mt-5 md:hidden">{PEEKS[i]}</div>
+                {/* The floating desktop card is aria-hidden; this gives screen readers its contents */}
+                <p className="sr-only hidden md:block">{sr}</p>
               </>
             )}
             {i === 0 && (
