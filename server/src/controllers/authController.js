@@ -1,6 +1,9 @@
+import crypto from 'node:crypto';
+import { env } from '../config/env.js';
 import { User, DEFAULT_TARGETS } from '../models/User.js';
 import { signToken } from '../middleware/auth.js';
 import { HttpError } from '../utils/httpError.js';
+import { freshenDemo } from '../seed/demoReset.js';
 
 // POST /api/auth/register → { token, user }
 export async function register(req, res) {
@@ -18,6 +21,40 @@ export async function login(req, res) {
   if (!user || !(await user.comparePassword(req.body.password))) {
     throw new HttpError(401, 'Invalid email or password.');
   }
+  await freshenDemo(user);
+  res.json({ token: signToken(user), user });
+}
+
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const RESET_TTL_MS = 30 * 60 * 1000;
+
+// POST /api/auth/forgot-password → { ok: true } whether or not the email exists (no account probing).
+export async function forgotPassword(req, res) {
+  const user = await User.findOne({ email: req.body.email.toLowerCase() });
+  if (user) {
+    const token = crypto.randomBytes(32).toString('hex');
+    user.resetTokenHash = sha256(token);
+    user.resetTokenExpires = new Date(Date.now() + RESET_TTL_MS);
+    await user.save();
+    const link = `${env.clientUrl}/reset-password?token=${token}`;
+    // ponytail: no mail provider yet. Dev prints the link; production needs an email sender here
+    // (e.g. Resend/SES) before reset works — never log reset links outside development.
+    if (env.isDev) console.log(`[auth] password reset link for ${user.email}: ${link}`);
+  }
+  res.json({ ok: true });
+}
+
+// POST /api/auth/reset-password → { token, user } (signs the user straight in)
+export async function resetPassword(req, res) {
+  const user = await User.findOne({
+    resetTokenHash: sha256(req.body.token),
+    resetTokenExpires: { $gt: new Date() },
+  });
+  if (!user) throw new HttpError(400, 'Invalid or expired reset link.');
+  user.password = req.body.password;
+  user.resetTokenHash = undefined;
+  user.resetTokenExpires = undefined;
+  await user.save();
   res.json({ token: signToken(user), user });
 }
 

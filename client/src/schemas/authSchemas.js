@@ -93,3 +93,12 @@ export function passwordScore(pw = '') {
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;
   return score;
 }
+
+// ── Password reset ─────────────────────────────────────────────────────────
+export const forgotSchema = z.object({
+  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+});
+
+export const resetSchema = z
+  .object({ password: passwordSchema, confirmPassword: z.string().min(1, 'Confirm your password') })
+  .refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });

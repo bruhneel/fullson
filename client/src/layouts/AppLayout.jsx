@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Loader } from '../components/ui/index.js';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
+import { useWaterReminders } from '../hooks/useWaterReminders.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { loadActive } from '../utils/workout.js';
@@ -57,6 +58,7 @@ export default function AppLayout() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  useWaterReminders();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef(null);

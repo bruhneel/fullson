@@ -19,3 +19,6 @@ export const GOAL_VALUES = GOALS.map((g) => g.value);
 // Fallback daily targets for accounts created without an explicit profile (e.g. new mock
 // registrations). Real accounts carry their own `dailyTargets`.
 export const DEFAULT_TARGETS = { waterMl: 2500, calories: 2150, sleepHours: 8 };
+
+// One-tap water amounts (ml) on the dashboard and the Water log.
+export const QUICK_WATER = [250, 500, 750];

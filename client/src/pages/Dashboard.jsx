@@ -18,8 +18,9 @@ import { useFetch } from '../hooks/useFetch.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { Button, Card, Loader } from '../components/ui/index.js';
 import BodyFigure from '../components/BodyFigure.jsx';
+import GetStarted from '../components/GetStarted.jsx';
 import WaterRing from '../components/WaterRing.jsx';
-import { QUICK_WATER } from './Water.jsx';
+import { QUICK_WATER } from '../utils/options.js';
 import { CHART, axisTick, tooltipStyle } from '../utils/chart.js';
 
 // Quick-add hydration: optimistic ring update, no navigation. `onLogged` refreshes the rest of the
@@ -108,6 +109,8 @@ export default function Dashboard() {
         <h1 className="font-display text-headline-lg text-ink">Welcome back, {firstName}!</h1>
         <p className="text-body-md text-muted">Today’s health overview</p>
       </header>
+
+      <GetStarted userId={user?.id || user?._id} data={data} />
 
       <div className="grid gap-gutter lg:grid-cols-3">
         {/* Left column */}

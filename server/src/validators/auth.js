@@ -24,6 +24,15 @@ export const registerSchema = z.object({
   message: 'Passwords do not match',
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/, 'Invalid or expired reset link.'),
+  password: passwordSchema,
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
   password: z.string().min(1, 'Password is required'),

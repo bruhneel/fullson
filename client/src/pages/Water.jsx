@@ -15,8 +15,7 @@ import { isoDaysAgo } from '../mocks/seed.js';
 import PageHeader from '../components/PageHeader.jsx';
 import WaterRing from '../components/WaterRing.jsx';
 import { Button, Card, ChartCard, ConfirmDialog, EmptyState, Input, Loader, Modal } from '../components/ui/index.js';
-
-export const QUICK_WATER = [250, 500, 750];
+import { QUICK_WATER } from '../utils/options.js';
 
 export default function Water() {
   const { user } = useAuth();

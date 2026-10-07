@@ -16,3 +16,9 @@ export async function updatePassword(payload) {
   const { data } = await client.put('/users/me/password', payload);
   return data;
 }
+
+// DELETE /api/users/me { password } → 204. Deletes the account and all its logs.
+export async function deleteAccount(password) {
+  if (USE_MOCK) throw new Error('Not available in the offline demo.');
+  await client.delete('/users/me', { data: { password } });
+}

@@ -1,4 +1,14 @@
 import { User } from '../models/User.js';
+import { Session } from '../models/Session.js';
+import { Routine } from '../models/Routine.js';
+import { Goal } from '../models/Goal.js';
+import { Meal } from '../models/Meal.js';
+import { Water } from '../models/Water.js';
+import { Sleep } from '../models/Sleep.js';
+import { Weight } from '../models/Weight.js';
+
+// Every collection holding per-user documents (keyed by userId). Add new ones here.
+const OWNED = [Session, Routine, Goal, Meal, Water, Sleep, Weight];
 import { HttpError } from '../utils/httpError.js';
 
 // PUT /api/users/me → updated user
@@ -28,4 +38,15 @@ export async function updatePassword(req, res) {
   user.password = req.body.newPassword;
   await user.save();
   res.json({ ok: true });
+}
+
+// DELETE /api/users/me { password } → 204. Removes the account and everything it logged.
+export async function deleteMe(req, res) {
+  const user = await User.findById(req.user._id).select('+password');
+  if (!(await user.comparePassword(req.body.password))) {
+    throw new HttpError(400, 'Password is incorrect.');
+  }
+  await Promise.all(OWNED.map((Model) => Model.deleteMany({ userId: user._id })));
+  await user.deleteOne();
+  res.status(204).end();
 }

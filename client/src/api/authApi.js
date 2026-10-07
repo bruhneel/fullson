@@ -16,3 +16,19 @@ export async function register(payload) {
   const { data } = await client.post('/auth/register', payload);
   return data;
 }
+
+const offline = () => Promise.reject(new Error('Not available in the offline demo.'));
+
+// POST /api/auth/forgot-password → { ok } (same answer whether or not the email exists)
+export async function forgotPassword(email) {
+  if (USE_MOCK) return offline();
+  const { data } = await client.post('/auth/forgot-password', { email });
+  return data;
+}
+
+// POST /api/auth/reset-password → { token, user }
+export async function resetPassword(token, password) {
+  if (USE_MOCK) return offline();
+  const { data } = await client.post('/auth/reset-password', { token, password });
+  return data;
+}

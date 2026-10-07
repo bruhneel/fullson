@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Dumbbell, LogOut, Palette, ShieldCheck, SlidersHorizontal, Star, User } from 'lucide-react';
+import { Bell, Dumbbell, LogOut, Palette, ShieldCheck, SlidersHorizontal, Star, User } from 'lucide-react';
 import { ACTIVITIES, UNITS } from '../utils/workout.js';
-import { updateProfile, updatePassword } from '../api/userApi.js';
+import { deleteAccount, updateProfile, updatePassword } from '../api/userApi.js';
 import { profileSchema, targetsSchema, passwordChangeSchema } from '../schemas/authSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useTheme } from '../hooks/useTheme.js';
@@ -13,7 +13,8 @@ import { GENDERS, GOALS } from '../utils/options.js';
 import PageHeader from '../components/PageHeader.jsx';
 import PasswordInput from '../components/auth/PasswordInput.jsx';
 import PasswordStrength from '../components/auth/PasswordStrength.jsx';
-import { Button, Card, ConfirmDialog, Input, PillTabs, Select } from '../components/ui/index.js';
+import { Button, Card, ConfirmDialog, Input, Modal, PillTabs, Select, Toggle } from '../components/ui/index.js';
+import { REMINDER_INTERVALS, useReminderSettings } from '../hooks/useWaterReminders.js';
 import { cn } from '../utils/cn.js';
 
 const MENU = [
@@ -21,6 +22,7 @@ const MENU = [
   { id: 'targets', label: 'Daily Targets', icon: SlidersHorizontal },
   { id: 'training', label: 'Training', icon: Dumbbell },
   { id: 'password', label: 'Password', icon: ShieldCheck },
+  { id: 'reminders', label: 'Reminders', icon: Bell },
   { id: 'appearance', label: 'Appearance', icon: Palette },
 ];
 
@@ -35,6 +37,10 @@ export default function Profile() {
   const navigate = useNavigate();
   const [section, setSection] = useState('profile');
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [reminders, saveReminders] = useReminderSettings();
+  const [deleting, setDeleting] = useState(false); // modal open
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const profileForm = useForm({
     resolver: zodResolver(profileSchema),
@@ -97,6 +103,29 @@ export default function Profile() {
       passwordForm.reset();
     } catch (e) {
       toast.error(e?.response?.data?.message || e.message || 'Could not update password');
+    }
+  };
+
+  const toggleReminders = async (on) => {
+    if (on) {
+      if (!('Notification' in window)) return toast.error('This browser doesn’t support notifications');
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') return toast.error('Allow notifications for VitalSync in your browser settings first');
+    }
+    saveReminders({ enabled: on });
+    toast.success(on ? 'Hydration reminders on' : 'Hydration reminders off');
+  };
+
+  const removeAccount = async () => {
+    setDeleteBusy(true);
+    try {
+      await deleteAccount(deletePassword);
+      logout();
+      toast.success('Your account and data were deleted');
+      navigate('/', { replace: true });
+    } catch (e) {
+      toast.error(e?.response?.data?.message || e.message || 'Could not delete account');
+      setDeleteBusy(false);
     }
   };
 
@@ -227,6 +256,36 @@ export default function Profile() {
             </Card>
           )}
 
+          {section === 'password' && (
+            <Card title="Delete account" className="mt-gutter border-danger/20">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="max-w-md text-body-sm text-muted">Permanently delete your account and everything you’ve logged: workouts, routines, meals, water, sleep, weight and goals. This can’t be undone.</p>
+                <Button variant="danger" onClick={() => setDeleting(true)}>Delete account</Button>
+              </div>
+            </Card>
+          )}
+
+          {section === 'reminders' && (
+            <Card title="Hydration reminders">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-label-md text-ink">Remind me to drink water</p>
+                    <p className="text-body-sm text-muted">A notification between 8 AM and 9 PM when you’re behind your daily target. Works while VitalSync is open in a tab or installed as an app. Saved to this device.</p>
+                  </div>
+                  <Toggle checked={reminders.enabled} onChange={toggleReminders} label="Hydration reminders" />
+                </div>
+                <Select
+                  label="How often"
+                  options={REMINDER_INTERVALS}
+                  value={reminders.everyH}
+                  disabled={!reminders.enabled}
+                  onChange={(e) => saveReminders({ everyH: Number(e.target.value) })}
+                />
+              </div>
+            </Card>
+          )}
+
           {section === 'appearance' && (
             <Card title="Appearance">
               <div className="flex items-center justify-between gap-4">
@@ -244,6 +303,21 @@ export default function Profile() {
           )}
         </div>
       </div>
+
+      <Modal
+        open={deleting}
+        onClose={() => { setDeleting(false); setDeletePassword(''); }}
+        title="Delete your account?"
+        footer={(
+          <>
+            <Button variant="secondary" onClick={() => { setDeleting(false); setDeletePassword(''); }}>Cancel</Button>
+            <Button variant="danger" loading={deleteBusy} disabled={!deletePassword} onClick={removeAccount}>Delete forever</Button>
+          </>
+        )}
+      >
+        <p className="mb-4 text-body-md text-muted">All of your data will be removed permanently. Enter your password to confirm.</p>
+        <PasswordInput label="Password" autoComplete="current-password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} />
+      </Modal>
 
       <ConfirmDialog
         open={confirmLogout}

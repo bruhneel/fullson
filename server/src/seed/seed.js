@@ -9,10 +9,9 @@ import { Water } from '../models/Water.js';
 import { Sleep } from '../models/Sleep.js';
 import { Weight } from '../models/Weight.js';
 import { Goal } from '../models/Goal.js';
-import { computePrs } from '../services/prService.js';
 import { demoUsers } from './demoUsers.js';
 import { exercises } from './exercises.js';
-import { buildRoutines, buildDemoData } from './demoData.js';
+import { rebuildDemoLogs } from './demoReset.js';
 
 const LOGS = [Routine, Session, Meal, Water, Sleep, Weight, Goal];
 
@@ -43,18 +42,8 @@ async function main() {
 
   for (const data of demoUsers) {
     const user = await User.create(data);
-    const routines = await Routine.create(buildRoutines(user.gender === 'female' ? 0.6 : 1).map((r) => ({ ...r, userId: user._id })));
-    const { sessions, meals, water, sleep, weight, goals } = buildDemoData(user, routines);
-
-    // Sessions go in date order one at a time so PRs are computed against genuinely earlier ones.
-    let prCount = 0;
-    for (const s of sessions) {
-      const doc = new Session(s);
-      if (doc.exercises) { doc.prs = await computePrs(doc); prCount += doc.prs.length; }
-      await doc.save();
-    }
-    await Promise.all([Meal.insertMany(meals), Water.insertMany(water), Sleep.insertMany(sleep), Weight.insertMany(weight), Goal.insertMany(goals)]);
-    console.log(`${user.email}: ${routines.length} routines, ${sessions.length} sessions (${sessions.filter((s) => s.exercises).length} strength, ${prCount} PRs), ${meals.length} meals, ${water.length} water, ${sleep.length} sleep, ${weight.length} weight, ${goals.length} goals`);
+    const n = await rebuildDemoLogs(user);
+    console.log(`${user.email}: ${n.routines} routines, ${n.sessions} sessions (${n.strength} strength, ${n.prCount} PRs), ${n.meals} meals, ${n.water} water, ${n.sleep} sleep, ${n.weight} weight, ${n.goals} goals`);
   }
   await mongoose.disconnect();
   console.log('Seed complete.');

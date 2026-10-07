@@ -12,7 +12,7 @@ export default function ExercisePicker({ onPick, onClose }) {
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState('');
 
-  const all = data || [];
+  const all = useMemo(() => data || [], [data]);
   const muscles = useMemo(() => [...new Set(all.map((e) => e.primaryMuscle))].sort(), [all]);
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();

@@ -76,13 +76,9 @@ export default function Login() {
               <input type="checkbox" className="h-4 w-4 accent-primary" {...field('remember')} />
               Remember me
             </label>
-            <button
-              type="button"
-              onClick={() => toast('Password recovery is not part of this demo.', { icon: 'ℹ️' })}
-              className="text-accent hover:underline"
-            >
+            <Link to="/forgot-password" className="text-accent hover:underline">
               Forgot password?
-            </button>
+            </Link>
           </div>
 
           <Button type="submit" loading={isSubmitting} className="w-full">

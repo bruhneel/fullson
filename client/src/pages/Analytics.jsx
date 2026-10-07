@@ -56,7 +56,6 @@ export default function Analytics() {
   };
 
   const key = JSON.stringify(filters);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const { data, loading, error, refetch } = useFetch(() => analyticsApi.getSummary(filters), [key]);
 
   const showWorkoutType = filters.category === 'workout';

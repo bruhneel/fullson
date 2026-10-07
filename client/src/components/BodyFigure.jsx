@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { cn } from '../utils/cn.js';
+import { toPct } from '../utils/metrics.js';
 
 const KNOWN = ['male', 'female'];
 
@@ -14,16 +15,6 @@ const METRICS = [
   { key: 'sleepQuality', label: 'Sleep Quality', color: '#10b981', pos: 'right-3 bottom-3' },
   { key: 'workoutLoad', label: 'Workout Load', color: '#f59e0b', pos: 'left-3 bottom-3' },
 ];
-
-// "72%" / "104% · Goal met" → 72 / 104; "8.3h" → hours vs sleep goal; "—" → null (nothing logged).
-function toPct(value, sleepGoalH) {
-  const s = String(value ?? '');
-  const pct = /^\s*(\d+(?:\.\d+)?)\s*%/.exec(s);
-  if (pct) return Number(pct[1]);
-  const hours = /^\s*(\d+(?:\.\d+)?)\s*h/.exec(s);
-  if (hours) return (Number(hours[1]) / sleepGoalH) * 100;
-  return null;
-}
 
 function MetricBox({ label, value, color, pos, active, onClick }) {
   return (

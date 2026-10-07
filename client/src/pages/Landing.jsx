@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import DayCycle, { HeroFigure } from '../components/DayCycle.jsx';
+import { useDemoLogin } from '../hooks/useDemoLogin.js';
 import {
   Activity, ArrowRight, BarChart3, Bot, ChevronDown, ClipboardList, GlassWater, Moon, Sparkles, Target, Utensils,
 } from 'lucide-react';
@@ -9,6 +10,12 @@ const CAPABILITIES = [
   { icon: Bot, title: 'AI Coach', desc: 'Daily calorie, protein and water targets worked out from what you log, applied in one tap.' },
   { icon: BarChart3, title: 'Analytics Dashboard', desc: 'See trends, targets and correlations across every biometric you track.' },
   { icon: Target, title: 'Goal Tracking', desc: 'Set measurable benchmarks and watch your progress toward each milestone.' },
+];
+
+const SCREENS = [
+  { src: '/images/landing/dashboard.png', title: 'Dashboard', desc: 'Today’s food, water, training and sleep at a glance' },
+  { src: '/images/landing/analytics.png', title: 'Analytics', desc: 'Trends across any range, filtered by goal' },
+  { src: '/images/landing/ai-coach.png', title: 'AI Coach', desc: 'Insights and answers from your own logs' },
 ];
 
 const STATS = [
@@ -26,14 +33,20 @@ const FAQ = [
 ];
 
 function CtaButtons({ className = '' }) {
+  const demo = useDemoLogin();
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-primary-dark px-6 py-3 text-label-md text-on-primary transition-colors hover:bg-primary">
         Get Started <ArrowRight size={16} />
       </Link>
-      <Link to="/login" className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-label-md text-ink transition-colors hover:bg-sage-mist">
-        Log In
-      </Link>
+      <button
+        type="button"
+        onClick={demo.start}
+        disabled={demo.busy}
+        className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-label-md text-ink transition-colors hover:bg-sage-mist disabled:opacity-60"
+      >
+        {demo.busy ? 'Opening demo…' : 'Try the demo'}
+      </button>
     </div>
   );
 }
@@ -69,8 +82,8 @@ export default function Landing() {
           Track smarter. <span className="text-primary">Train better.</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-body-lg text-muted">
-          VitalSync synthesizes your workouts, nutrition, sleep and recovery into one intelligent
-          wellness dashboard — no wearable required.
+          Log sleep, meals, water and workouts, and see it all in one dashboard, with an AI coach
+          that sets your daily targets.
         </p>
         <CtaButtons className="mt-7 justify-center" />
         <p className="mt-4 text-label-sm text-muted">Free to start · Works in any browser</p>
@@ -96,6 +109,25 @@ export default function Landing() {
       </section>
 
       <DayCycle />
+
+      {/* Real screens from the demo account */}
+      <section id="screens" className="mx-auto max-w-app scroll-mt-20 px-4 py-16 md:px-margin">
+        <div className="text-center">
+          <p className="text-label-sm uppercase tracking-widest text-accent">See it in action</p>
+          <h2 className="mt-2 font-display text-headline-lg text-ink">The real app, not a mock-up</h2>
+          <p className="mx-auto mt-2 max-w-xl text-body-md text-muted">These are screens from the demo account. Click “Try the demo” to explore them yourself.</p>
+        </div>
+        <div className="mt-10 grid gap-gutter lg:grid-cols-2">
+          {SCREENS.map(({ src, title, desc }, i) => (
+            <figure key={src} className={i === 0 ? 'lg:col-span-2' : undefined}>
+              <div className="overflow-hidden rounded-card border border-ink/[0.06] bg-card shadow-card">
+                <img src={src} alt={`${title} screen`} width="1280" height="860" loading="lazy" className="h-auto w-full" />
+              </div>
+              <figcaption className="mt-3 text-center text-body-sm text-muted"><span className="text-label-md text-ink">{title}</span> · {desc}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
 
       {/* Capabilities */}
       <section id="features" className="scroll-mt-20 mx-auto max-w-app px-4 py-16 md:px-margin">

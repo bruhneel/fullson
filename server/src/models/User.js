@@ -13,6 +13,11 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, minlength: 2 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     password: { type: String, required: true, select: false },
+    // Password reset: sha256 of the emailed token + expiry. Never returned by default.
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
+    // Demo accounts only: the day their sample logs were last generated (see seed/demoReset.js).
+    demoSeededOn: { type: String, select: false },
     gender: { type: String, enum: GENDERS, required: true },
     age: { type: Number, required: true, min: 10, max: 100 },
     heightCm: { type: Number, required: true, min: 100, max: 250 },

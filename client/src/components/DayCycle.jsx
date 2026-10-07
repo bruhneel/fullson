@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bot, Check, ChevronDown, Dumbbell, GlassWater, Moon, Sparkles, Sun, Utensils } from 'lucide-react';
 import WaterRing from './WaterRing.jsx';
+import { useDemoLogin } from '../hooks/useDemoLogin.js';
 import { cn } from '../utils/cn.js';
 
 // Joints as [x, y] in a 240×190 box, in this order:
@@ -428,6 +429,7 @@ export default function DayCycle() {
   const blocks = useRef([]);
   const pinned = useRef(null);
   const [p, setP] = useState(0);
+  const demo = useDemoLogin();
   const e = easeStage(p);
   const active = Math.round(e);
 
@@ -544,9 +546,14 @@ export default function DayCycle() {
                 <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-primary-dark px-6 py-3 text-label-md text-on-primary transition-colors hover:bg-primary">
                   Start your day <ArrowRight size={16} />
                 </Link>
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-label-md text-ink transition-colors hover:bg-sage-mist">
-                  Log In
-                </Link>
+                <button
+                  type="button"
+                  onClick={demo.start}
+                  disabled={demo.busy}
+                  className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 text-label-md text-ink transition-colors hover:bg-sage-mist disabled:opacity-60"
+                >
+                  {demo.busy ? 'Opening demo…' : 'Try the demo'}
+                </button>
               </div>
             ) : (
               <>
