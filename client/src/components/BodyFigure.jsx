@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
-import PillTabs from './ui/PillTabs.jsx';
 import { cn } from '../utils/cn.js';
 
 const KNOWN = ['male', 'female'];
@@ -51,11 +50,8 @@ function MetricBox({ label, value, color, pos, active, onClick }) {
 
 export default function BodyFigure({ metrics = {}, sleepGoalH = 8 }) {
   const { user } = useAuth();
-  const userGender = KNOWN.includes(user?.gender) ? user.gender : 'male';
-
-  // Defaults to the logged-in user's gender; switchable to preview the other outline. Not persisted.
-  const [gender, setGender] = useState(userGender);
-  useEffect(() => setGender(userGender), [userGender]);
+  // Outline follows the gender in the user's profile; other/unset falls back to the male outline.
+  const gender = KNOWN.includes(user?.gender) ? user.gender : 'male';
 
   const [selected, setSelected] = useState(METRICS[0].key);
   const active = METRICS.find((m) => m.key === selected);
@@ -75,16 +71,6 @@ export default function BodyFigure({ metrics = {}, sleepGoalH = 8 }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <PillTabs
-        size="sm"
-        value={gender}
-        onChange={setGender}
-        tabs={[
-          { value: 'male', label: 'Male' },
-          { value: 'female', label: 'Female' },
-        ]}
-      />
-
       {/* Panel sits on the canvas colour so it blends with either theme; body stays white. */}
       <div className="relative aspect-square w-full max-w-[440px] overflow-hidden rounded-3xl border border-ink/10 bg-canvas shadow-card">
         {/* Body container: white base + coloured fill rising from the feet, clipped to the silhouette */}
