@@ -37,3 +37,20 @@ test('chart summaries give screen readers the gist', async () => {
   assert.equal(describeSeries('Weight', []), 'Weight: no data.');
   assert.equal(describeParts('Macros', [{ name: 'Protein', value: 120 }, { name: 'Fat', value: 50 }], 'g'), 'Macros: Protein 120 g, Fat 50 g.');
 });
+
+test('landing figure glides at a natural pace instead of jumping per scroll tick', async () => {
+  const { glideStep, MAX_SPEED } = await import('../src/utils/glide.js');
+  const run = (from, to, ms) => { let x = from; for (let t = 0; t < ms; t += 16) x = glideStep(x, to, 16); return x; };
+  // A tick that asks for half a stage change is still under way after half a second
+  // (speed-capped at ~0.26; plain smoothing alone would already be at ~0.41)…
+  assert.ok(run(0, 0.5, 500) < 0.3);
+  assert.ok(MAX_SPEED <= 0.5);
+  // …and settles exactly on the target, without overshooting, a moment later.
+  assert.equal(run(0, 0.5, 3000), 0.5);
+  let x = 0, peak = 0;
+  for (let t = 0; t < 3000; t += 16) { x = glideStep(x, 1, 16); peak = Math.max(peak, x); }
+  assert.ok(peak <= 1);
+  // Scrolling back works the same way.
+  assert.equal(run(2, 1, 4000), 1);
+});
+

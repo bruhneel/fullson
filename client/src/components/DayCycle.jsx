@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Bot, Check, ChevronDown, Dumbbell, GlassWater, Moon, Sparkles, Sun, Utensils } from 'lucide-react';
 import WaterRing from './WaterRing.jsx';
 import { useDemoLogin } from '../hooks/useDemoLogin.js';
+import { glideStep } from '../utils/glide.js';
 import { cn } from '../utils/cn.js';
 
 // Joints as [x, y] in a 240×190 box, in this order:
@@ -133,11 +134,11 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const pts = (...joints) => joints.map((j) => j.join(',')).join(' ');
 const deg = (x, y) => (Math.atan2(y, x) * 180) / Math.PI;
 
-// Raw scroll progress → eased stage position: each pose holds for the outer 30% of its
-// segment and morphs through the middle 40%, so props and figure settle between scrolls.
+// Scroll progress → eased stage position: each pose holds for the outer 15% of its segment and
+// morphs through the middle 70%, so a transition spreads over several scroll ticks.
 function easeStage(p) {
   const k = Math.min(Math.floor(p), LAST - 1);
-  const t = clamp((p - k - 0.3) / 0.4);
+  const t = clamp((p - k - 0.15) / 0.7);
   return k + t * t * (3 - 2 * t);
 }
 
@@ -449,9 +450,9 @@ export function HeroFigure({ className }) {
 export default function DayCycle() {
   const blocks = useRef([]);
   const pinned = useRef(null);
-  const [p, setP] = useState(0);
+  const [raw, setRaw] = useState(0); // where the scroll actually is (drives the copy)
+  const [e, setE] = useState(0); // the figure's stage position, gliding after the scroll
   const demo = useDemoLogin();
-  const e = easeStage(p);
   const active = Math.round(e);
 
   // Reading line: mid-screen on desktop; mid-way between the pinned figure and the
@@ -467,6 +468,19 @@ export default function DayCycle() {
 
   useEffect(() => {
     let raf = 0;
+    let glide = 0;
+    let shown = null;
+    let target = 0;
+    let last = 0;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (now) => {
+      const dt = last ? Math.min(now - last, 64) : 16;
+      last = now;
+      shown = glideStep(shown, target, dt);
+      setE(shown);
+      glide = shown === target ? 0 : requestAnimationFrame(step);
+      if (!glide) last = 0;
+    };
     const update = () => {
       raf = 0;
       const f = focusLine();
@@ -475,7 +489,11 @@ export default function DayCycle() {
       for (let i = 0; i < LAST; i += 1) {
         if (f >= c[i] && f < c[i + 1]) next = i + (f - c[i]) / (c[i + 1] - c[i]);
       }
-      setP(next);
+      target = easeStage(next);
+      setRaw(next);
+      // First paint (or reduced motion): jump straight there instead of replaying the day.
+      if (still || shown === null) setE((shown = target));
+      else if (!glide) glide = requestAnimationFrame(step);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -483,6 +501,7 @@ export default function DayCycle() {
     window.addEventListener('resize', onScroll);
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(glide);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -528,7 +547,7 @@ export default function DayCycle() {
             key={label}
             ref={(el) => { blocks.current[i] = el; }}
             className="flex min-h-[60svh] flex-col justify-center py-10 md:h-[75svh]"
-            style={{ opacity: 0.2 + 0.8 * clamp(1 - Math.abs(p - i) * 1.3) }}
+            style={{ opacity: 0.2 + 0.8 * clamp(1 - Math.abs(raw - i) * 1.3) }}
           >
             {i === 0 && <p className="mb-4 text-label-sm uppercase tracking-widest text-accent">A day with VitalSync</p>}
             <div className="flex items-center gap-2 text-muted">
