@@ -141,7 +141,7 @@ export default function Dashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={nutrition.bars} barCategoryGap={3}>
                   <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} />
-                  <Bar dataKey="value" fill={CHART.green} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="value" fill={CHART.blue} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -208,13 +208,13 @@ export default function Dashboard() {
                 <AreaChart data={activity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="act" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={CHART.green} stopOpacity={0.35} />
-                      <stop offset="100%" stopColor={CHART.green} stopOpacity={0} />
+                      <stop offset="0%" stopColor={CHART.blue} stopOpacity={0.35} />
+                      <stop offset="100%" stopColor={CHART.blue} stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} min`, 'Active']} />
-                  <Area type="monotone" dataKey="value" stroke={CHART.green} strokeWidth={2.5} fill="url(#act)" />
+                  <Area type="monotone" dataKey="value" stroke={CHART.blue} strokeWidth={2.5} fill="url(#act)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>

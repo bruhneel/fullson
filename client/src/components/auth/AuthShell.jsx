@@ -7,7 +7,7 @@ const POINTS = [
   { icon: Moon, text: 'Trends, goals and progress — no wearable required' },
 ];
 
-// Split-screen auth layout: green promo panel (left, desktop only) + form area (right).
+// Split-screen auth layout: blue promo panel (left, desktop only) + form area (right).
 export default function AuthShell({ children }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">

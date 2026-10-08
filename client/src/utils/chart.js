@@ -1,8 +1,8 @@
 // Recharts needs literal color strings, not Tailwind classes. Neutral chrome uses the themeable
-// CSS-var channels so charts follow light/dark; data series use the constant brand greens.
+// CSS-var channels so charts follow light/dark; data series use the constant brand blues.
 export const CHART = {
-  green: '#2F5D3A',
-  greenSoft: '#8FB39A',
+  blue: '#0B6BCB',
+  blueSoft: '#8EC5F0',
   crimson: '#C0392B',
   axis: 'rgb(var(--c-muted))',
   grid: 'rgb(var(--c-ink) / 0.08)',

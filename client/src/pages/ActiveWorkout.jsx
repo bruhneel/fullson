@@ -267,7 +267,7 @@ export default function ActiveWorkout() {
               <span className="relative grid h-10 w-10 place-items-center">
                 <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
                   <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgb(var(--c-sage-mist))" strokeWidth="3" />
-                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#2F5D3A" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${restPct} 100`} />
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0B6BCB" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${restPct} 100`} />
                 </svg>
                 <Timer size={16} className="text-accent" />
               </span>

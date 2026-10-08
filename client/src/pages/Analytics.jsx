@@ -13,7 +13,7 @@ import { CHART, axisTick, describeParts, describeSeries, tooltipStyle } from '..
 import PageHeader from '../components/PageHeader.jsx';
 import { Button, Card, ChartCard, EmptyState, Input, Loader, PillTabs, Select, Table } from '../components/ui/index.js';
 
-const PIE = ['#2F5D3A', '#8FB39A', '#C0392B', '#244C2E', '#6B7280', '#E57373', '#1E4327', '#B0BEC5', '#A5D6A7'];
+const PIE = ['#0B6BCB', '#8EC5F0', '#C0392B', '#0A5A9E', '#6B7280', '#E57373', '#08497F', '#B0BEC5', '#B5D9F5'];
 const PRESETS = [
   { value: '7D', label: '7D' },
   { value: '30D', label: '30D' },
@@ -123,15 +123,15 @@ export default function Analytics() {
                     <AreaChart data={data.trend} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
                       <defs>
                         <linearGradient id="an" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={CHART.green} stopOpacity={0.35} />
-                          <stop offset="100%" stopColor={CHART.green} stopOpacity={0} />
+                          <stop offset="0%" stopColor={CHART.blue} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={CHART.blue} stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid vertical={false} stroke={CHART.grid} />
                       <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} minTickGap={24} />
                       <YAxis tick={axisTick} axisLine={false} tickLine={false} width={44} />
                       <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} ${data.meta.unit}`, data.meta.label]} />
-                      <Area type="monotone" dataKey="value" stroke={CHART.green} strokeWidth={2.5} fill="url(#an)" connectNulls />
+                      <Area type="monotone" dataKey="value" stroke={CHART.blue} strokeWidth={2.5} fill="url(#an)" connectNulls />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -146,7 +146,7 @@ export default function Analytics() {
                         <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} minTickGap={8} />
                         <YAxis tick={axisTick} axisLine={false} tickLine={false} width={44} />
                         <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} formatter={(v) => [`${v} ${data.meta.unit}`, 'Total']} />
-                        <Bar dataKey="value" fill={CHART.green} radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="value" fill={CHART.blue} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

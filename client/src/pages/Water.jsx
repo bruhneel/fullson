@@ -116,9 +116,9 @@ export default function Water() {
                   <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} minTickGap={8} />
                   <YAxis tick={axisTick} axisLine={false} tickLine={false} width={44} />
                   <Tooltip cursor={{ fill: 'transparent' }} contentStyle={tooltipStyle} formatter={(v) => [`${v} ml`, 'Intake']} />
-                  <ReferenceLine y={target} stroke={CHART.green} strokeDasharray="5 4" label={{ value: `Goal ${target}`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
+                  <ReferenceLine y={target} stroke={CHART.blue} strokeDasharray="5 4" label={{ value: `Goal ${target}`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
                   <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {week.map((d) => <Cell key={d.iso} fill={d.iso === todayISO() ? CHART.green : CHART.greenSoft} />)}
+                    {week.map((d) => <Cell key={d.iso} fill={d.iso === todayISO() ? CHART.blue : CHART.blueSoft} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

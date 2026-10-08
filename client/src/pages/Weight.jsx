@@ -99,9 +99,9 @@ export default function Weight() {
                   <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={axisTick} axisLine={false} tickLine={false} width={40} />
                   <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} kg`, 'Weight']} />
                   {target != null && (
-                    <ReferenceLine y={target} stroke={CHART.green} strokeDasharray="5 4" label={{ value: `Target ${target}kg`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
+                    <ReferenceLine y={target} stroke={CHART.blue} strokeDasharray="5 4" label={{ value: `Target ${target}kg`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
                   )}
-                  <Line type="monotone" dataKey="weightKg" stroke={CHART.green} strokeWidth={2.5} dot={{ r: 2 }} />
+                  <Line type="monotone" dataKey="weightKg" stroke={CHART.blue} strokeWidth={2.5} dot={{ r: 2 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

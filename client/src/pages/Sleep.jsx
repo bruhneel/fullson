@@ -138,16 +138,16 @@ export default function Sleep() {
                   <AreaChart data={last7.map((d) => ({ ...d, label: fmtDate(d.date) }))} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                     <defs>
                       <linearGradient id="sleep" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={CHART.green} stopOpacity={0.35} />
-                        <stop offset="100%" stopColor={CHART.green} stopOpacity={0} />
+                        <stop offset="0%" stopColor={CHART.blue} stopOpacity={0.35} />
+                        <stop offset="100%" stopColor={CHART.blue} stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} stroke={CHART.grid} />
                     <XAxis dataKey="label" tick={axisTick} axisLine={false} tickLine={false} minTickGap={8} />
                     <YAxis domain={[0, 10]} tick={axisTick} axisLine={false} tickLine={false} width={30} />
                     <Tooltip contentStyle={tooltipStyle} formatter={(v) => [fmtHM(v), 'Slept']} />
-                    <ReferenceLine y={targetH} stroke={CHART.green} strokeDasharray="5 4" label={{ value: `${targetH}h target`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
-                    <Area type="monotone" dataKey="durationH" stroke={CHART.green} strokeWidth={2.5} fill="url(#sleep)" />
+                    <ReferenceLine y={targetH} stroke={CHART.blue} strokeDasharray="5 4" label={{ value: `${targetH}h target`, position: 'insideTopRight', fill: CHART.axis, fontSize: 11 }} />
+                    <Area type="monotone" dataKey="durationH" stroke={CHART.blue} strokeWidth={2.5} fill="url(#sleep)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

@@ -17,7 +17,7 @@ import {
 
 // Macro targets are fixed defaults; the calorie target comes from the user's daily targets.
 const MACRO_TARGETS = { proteinG: 150, carbsG: 245, fatG: 65 };
-const MACRO_COLORS = { Protein: '#2F5D3A', Carbs: '#8FB39A', Fat: '#C0392B' };
+const MACRO_COLORS = { Protein: '#0B6BCB', Carbs: '#8EC5F0', Fat: '#C0392B' };
 const mealOptions = MEAL_TYPES.map((t) => ({ value: t, label: t }));
 const BLANK = { date: todayISO(), type: '', name: '', calories: '', proteinG: '', carbsG: '', fatG: '' };
 

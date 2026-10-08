@@ -2,7 +2,7 @@
 // VitalSync design tokens — source of truth: Google Stitch project "VitalSync Fitness Dashboard".
 // Themeable surfaces/text are CSS variables (see src/index.css :root / .dark) exposed as
 // rgb(var(--x) / <alpha-value>) so opacity utilities (bg-canvas/50, border-ink/10) still work and
-// auto-invert between light and dark. Brand greens + danger stay constant across themes.
+// auto-invert between light and dark. Brand blues + danger stay constant across themes.
 // Components consume tokens only (bg-canvas, text-ink, text-accent, rounded-card...), never raw hex.
 export default {
   darkMode: 'class',
@@ -15,17 +15,17 @@ export default {
         card: 'rgb(var(--c-card) / <alpha-value>)', // card surface
         ink: 'rgb(var(--c-ink) / <alpha-value>)', // primary text + (via /alpha) borders
         muted: 'rgb(var(--c-muted) / <alpha-value>)', // meta, units, axes, inactive
-        accent: 'rgb(var(--c-accent) / <alpha-value>)', // green text/icons ON surfaces (readable both themes)
-        // text/icons ON green fills — constant light in both themes
-        'on-primary': '#F1F2EF',
-        // brand greens (constant)
+        accent: 'rgb(var(--c-accent) / <alpha-value>)', // blue text/icons ON surfaces (readable both themes)
+        // text/icons ON blue fills — constant light in both themes
+        'on-primary': '#F6F9FC',
+        // brand blues (constant)
         primary: {
-          DEFAULT: '#2F5D3A', // brand green — active metrics, focal points, focus border
-          dark: '#1E4327', // deep forest — button/badge fills
-          deep: '#244C2E', // avatar background
+          DEFAULT: '#0B6BCB', // brand blue — active metrics, focal points, focus border
+          dark: '#08497F', // deep ocean — button/badge fills
+          deep: '#0A5A9E', // avatar background
         },
         sage: {
-          DEFAULT: '#8FB39A', // secondary sage (borders, hover) — constant
+          DEFAULT: '#8EC5F0', // secondary sky (borders, hover) — constant
           soft: 'rgb(var(--c-sage-soft) / <alpha-value>)', // active chip / nav bg (themed)
           mist: 'rgb(var(--c-sage-mist) / <alpha-value>)', // input bg, icon buttons, bubbles (themed)
         },
@@ -60,9 +60,9 @@ export default {
         xl: '3rem',
       },
       boxShadow: {
-        card: '0 4px 20px -2px rgba(36, 76, 46, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02)',
-        'card-hover': '0 10px 24px -4px rgba(36, 76, 46, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.03)',
-        modal: '0 20px 32px -6px rgba(30, 67, 39, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04)',
+        card: '0 4px 20px -2px rgba(10, 60, 110, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02)',
+        'card-hover': '0 10px 24px -4px rgba(10, 60, 110, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.03)',
+        modal: '0 20px 32px -6px rgba(8, 73, 127, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04)',
       },
       spacing: {
         gutter: '1.5rem',
@@ -70,7 +70,7 @@ export default {
         margin: '2rem',
       },
       maxWidth: { app: '1440px' },
-      ringColor: { focus: 'rgba(47, 93, 58, 0.35)' },
+      ringColor: { focus: 'rgba(11, 107, 203, 0.35)' },
       // Landing day-cycle figure: idle breathing + drifting sleep "z"s
       keyframes: {
         breathe: { '50%': { transform: 'translateY(-1.5px)' } },

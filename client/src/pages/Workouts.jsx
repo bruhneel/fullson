@@ -18,7 +18,7 @@ import {
   Button, Card, ChartCard, ConfirmDialog, EmptyState, KpiCard, Loader, PillTabs, Select, Table,
 } from '../components/ui/index.js';
 
-const PIE = ['#2F5D3A', '#8FB39A', '#C0392B', '#244C2E', '#6B7280', '#E57373', '#1E4327', '#B0BEC5', '#A5D6A7'];
+const PIE = ['#0B6BCB', '#8EC5F0', '#C0392B', '#0A5A9E', '#6B7280', '#E57373', '#08497F', '#B0BEC5', '#B5D9F5'];
 const INTENSITY_TAG = { Low: 'bg-sage-mist text-accent', Medium: 'bg-sage-soft text-accent', High: 'bg-body/10 text-body' };
 const TABS = [{ value: 'history', label: 'History' }, { value: 'routines', label: 'Routines' }];
 

@@ -13,7 +13,7 @@ export default function WaterRing({ value, target, size = 'lg' }) {
       <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
         <circle cx="100" cy="100" r={R} fill="none" stroke="rgb(var(--c-sage-mist))" strokeWidth="16" />
         <circle
-          cx="100" cy="100" r={R} fill="none" stroke={CHART.green} strokeWidth="16" strokeLinecap="round"
+          cx="100" cy="100" r={R} fill="none" stroke={CHART.blue} strokeWidth="16" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={dash} className="transition-all duration-500"
         />
       </svg>

@@ -3,25 +3,25 @@
 @tailwind utilities;
 
 /* Themeable tokens as RGB channels — consumed via rgb(var(--x)/<alpha>) in tailwind.config.js.
-   .dark values invert surfaces + text and darken the sage tints while keeping greens readable. */
+   .dark values invert surfaces + text and darken the tints while keeping blues readable. */
 :root {
-  --c-canvas: 230 231 227; /* #E6E7E3 */
-  --c-card: 241 242 239; /* #F1F2EF */
-  --c-ink: 28 28 28; /* #1C1C1C */
-  --c-muted: 107 114 128; /* #6B7280 */
-  --c-accent: 30 67 39; /* #1E4327 deep forest — on light surfaces */
-  --c-sage-soft: 214 227 216; /* #D6E3D8 */
-  --c-sage-mist: 226 236 229; /* #E2ECE5 */
+  --c-canvas: 232 238 243; /* #E8EEF3 */
+  --c-card: 246 249 252; /* #F6F9FC */
+  --c-ink: 15 34 51; /* #0F2233 */
+  --c-muted: 93 114 133; /* #5D7285 */
+  --c-accent: 8 73 127; /* #08497F deep ocean — on light surfaces */
+  --c-sage-soft: 214 232 248; /* #D6E8F8 */
+  --c-sage-mist: 230 239 247; /* #E6EFF7 */
 }
 
 .dark {
-  --c-canvas: 19 22 20; /* #131614 */
-  --c-card: 29 35 31; /* #1D231F */
-  --c-ink: 231 233 228; /* #E7E9E4 */
-  --c-muted: 155 163 156; /* #9BA39C */
-  --c-accent: 160 211 167; /* #A0D3A7 light green — readable on dark surfaces */
-  --c-sage-soft: 46 59 49; /* #2E3B31 */
-  --c-sage-mist: 34 41 35; /* #222923 */
+  --c-canvas: 13 19 26; /* #0D131A */
+  --c-card: 22 30 40; /* #161E28 */
+  --c-ink: 230 236 242; /* #E6ECF2 */
+  --c-muted: 150 165 180; /* #96A5B4 */
+  --c-accent: 142 197 240; /* #8EC5F0 sky blue — readable on dark surfaces */
+  --c-sage-soft: 30 50 72; /* #1E3248 */
+  --c-sage-mist: 26 36 48; /* #1A2430 */
 }
 
 @layer base {
