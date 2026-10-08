@@ -1,15 +1,6 @@
-import { getStore, isoDaysAgo, nextId } from './seed.js';
-import { USER_KEY } from '../api/client.js';
-
-const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
-
-function currentUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY));
-  } catch {
-    return null;
-  }
-}
+import { getStore, isoDaysAgo } from './seed.js';
+import { userAfterDelay } from './storage.js';
+import { makeMockCrud } from './crud.js';
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
 const round = (n, d = 0) => Math.round(n * 10 ** d) / 10 ** d;
@@ -76,37 +67,14 @@ export function computeGoals(user) {
   return (data.goals || []).map((g) => enrichGoal(g, data, user));
 }
 
-// In-session mock CRUD for goals; list() returns enriched goals.
+const crud = makeMockCrud('goals');
 export const goalsMock = {
+  ...crud,
   async list() {
-    await delay();
-    const user = currentUser();
-    if (!user) throw new Error('Not signed in.');
+    const user = await userAfterDelay();
     return computeGoals(user);
   },
-  async create(payload) {
-    await delay();
-    const user = currentUser();
-    if (!user) throw new Error('Not signed in.');
-    const goal = { id: nextId('goal'), createdAt: isoDaysAgo(0), ...payload };
-    getStore(user).goals.unshift(goal);
-    return goal;
-  },
-  async update(id, payload) {
-    await delay();
-    const user = currentUser();
-    const arr = getStore(user).goals;
-    const i = arr.findIndex((g) => g.id === id);
-    if (i === -1) throw new Error('Goal not found.');
-    arr[i] = { ...arr[i], ...payload, id };
-    return arr[i];
-  },
-  async remove(id) {
-    await delay();
-    const user = currentUser();
-    const arr = getStore(user).goals;
-    const i = arr.findIndex((g) => g.id === id);
-    if (i !== -1) arr.splice(i, 1);
-    return { id };
+  create(payload) {
+    return crud.create({ ...payload, createdAt: isoDaysAgo(0) });
   },
 };

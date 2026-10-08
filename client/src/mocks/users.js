@@ -38,6 +38,6 @@ export const demoUsers = [
 
 // Strip the password before a user object leaves the mock layer.
 export function publicUser(u) {
-  const { password, ...rest } = u;
+  const { password, auth, ...rest } = u;
   return rest;
 }

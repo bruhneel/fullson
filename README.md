@@ -98,6 +98,30 @@ sleep, 19 weigh-ins — and 6 goals spanning in-progress / completed / overdue.
 These match the backend seed. The gender drives the dashboard **BodyFigure**, so log in as each to see
 the male/female silhouette. The login page also has one-click ♂/♀ demo buttons.
 
+## Offline account persistence
+
+With `VITE_USE_MOCK=true`, registration and login use the same browser-local account registry.
+New accounts start with empty workouts, meals, water, sleep, weight history, goals, routines and
+coach conversations. Only the fixed Aarav/Diya demo IDs receive generated sample data. Profile
+measurements entered during signup and daily target settings are not fitness logs.
+
+- `vitalsync_users`: persistent profiles and salted PBKDF2 password verifiers for registered users.
+- `vitalsync_data:<userId>`: that user's logs, routines, goals and coach conversation history.
+- `vitalsync_active_workout:<userId>`: that user's unfinished workout.
+- `vitalsync_token` and `vitalsync_user`: current session only; logout removes just these two keys.
+
+Offline accounts belong to the current browser and origin (use the same hostname and port).
+Refresh and logout preserve them; clearing site data removes them. This remains the course/demo
+mode; the existing MongoDB/bcrypt API is used when `VITE_USE_MOCK=false`.
+Accounts created by the old in-memory mock implementation cannot be recovered after its module
+was reloaded: no credential record was saved. Those accounts need to be registered once again.
+Old workout drafts without an owner key are not shown to another account.
+
+Regression checks: `npm --prefix client test`, `npm --prefix client run lint`, and `npm run build`.
+To verify in the UI, register a unique email, check the empty dashboard, add 250 ml water, reload,
+log out, reload the login page and log back in. The 250 ml must remain. Register a second account
+and confirm it is empty, then log into both demos and confirm their sample data remains.
+
 ## Frontend folder structure (`client/`)
 
 ```
@@ -108,7 +132,7 @@ public/images/body/ BodyFigure models: male-model.png / female-model.png — eac
                     with a Male/Female preview toggle.
 src/
   api/       client.js (+ JWT interceptor) and one module per domain (authApi, ...)
-  mocks/     demo users + in-session mock implementations
+  mocks/     demo users + persistent, per-user offline implementations
   context/   AuthContext, ThemeContext
   components/ ui/ (Button, Input, Select, Card, Modal, Table, Toggle, PillTabs, KpiCard,
              ChartCard, EmptyState, Loader), auth/, plus BodyFigure (integrated model panel)

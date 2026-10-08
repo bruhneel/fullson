@@ -11,7 +11,7 @@ export const passwordSchema = z
   .regex(/[^A-Za-z0-9]/, 'One special character');
 
 export const loginSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
   remember: z.boolean().optional(),
 });
@@ -20,7 +20,7 @@ export const loginSchema = z.object({
 export const registerSchema = z
   .object({
     name: z.string().min(2, 'Enter your full name'),
-    email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+    email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
     password: passwordSchema,
     confirmPassword: z.string().min(1, 'Confirm your password'),
     age: z.preprocess(
@@ -58,7 +58,7 @@ const floatField = (msg, min, max) =>
 // Same field rules as register, without the password fields.
 export const profileSchema = z.object({
   name: z.string().min(2, 'Enter your full name'),
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
   age: intField('Age is required', 10, 100),
   gender: z.enum(GENDER_VALUES, { errorMap: () => ({ message: 'Select a gender' }) }),
   heightCm: floatField('Height is required', 100, 250),
@@ -96,7 +96,7 @@ export function passwordScore(pw = '') {
 
 // ── Password reset ─────────────────────────────────────────────────────────
 export const forgotSchema = z.object({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email address'),
+  email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
 });
 
 export const resetSchema = z

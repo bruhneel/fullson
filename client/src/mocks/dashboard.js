@@ -46,7 +46,7 @@ export function getDashboardMock(user) {
   const burned = sum(onDay(data.workouts, today), 'calories');
   const waterToday = sum(onDay(data.water, today), 'amountMl');
   const sleepToday = onDay(data.sleep, today)[0];
-  const latestWeight = data.weight[data.weight.length - 1]?.weightKg ?? user.weightKg;
+  const latestWeight = [...data.weight].sort((a, b) => b.date.localeCompare(a.date))[0]?.weightKg ?? user.weightKg;
 
   // Last 14 days calorie bars
   const nutritionBars = Array.from({ length: 14 }, (_, i) => {
@@ -82,11 +82,9 @@ export function getDashboardMock(user) {
       sleepQuality: sleepToday ? `${sleepToday.quality * 20}%` : '—', // 1–5 stars → 20–100 %
       workoutLoad: `${Math.min(100, Math.round((burned / 600) * 100))}%`,
     },
-    upcoming: [
-      { id: 1, name: 'Strength Training', when: 'Next up', time: '4:00 PM' },
-      { id: 2, name: 'Cycling Session', when: 'After that', time: '6:30 PM' },
-      { id: 3, name: 'Swimming', when: 'After that', time: '7:00 AM' },
-    ],
+    upcoming: (data.routines[0]?.days || []).slice(0, 3).map((day, i) => ({
+      id: day.id || i, name: day.name, when: i === 0 ? 'Next up' : 'After that', time: null,
+    })),
     week: weekSummary(data, targets.waterMl),
     streak: streakOf(data),
   };

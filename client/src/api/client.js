@@ -1,9 +1,7 @@
 import axios from 'axios';
 
-export const TOKEN_KEY = 'vitalsync_token';
-export const USER_KEY = 'vitalsync_user';
-// Fired after any successful write (POST/PUT/PATCH/DELETE) so mounted screens can refresh.
-export const DATA_CHANGED = 'vitalsync:data-changed';
+import { TOKEN_KEY, DATA_CHANGED, clearSession } from '../utils/session.js';
+export { TOKEN_KEY, USER_KEY, DATA_CHANGED } from '../utils/session.js';
 
 // Central axios client. Base URL from env; JWT attached per request; 401 clears the
 // session and bounces to /login. Used only when VITE_USE_MOCK=false.
@@ -27,9 +25,8 @@ client.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-      // Let AuthContext's storage listener update state; redirect if not already on login.
+      clearSession();
+      // Notify AuthContext in this tab as well; redirect if not already on login.
       if (!window.location.pathname.startsWith('/login')) window.location.assign('/login');
     }
     return Promise.reject(error);

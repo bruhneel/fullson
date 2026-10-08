@@ -1,29 +1,12 @@
-import { getStore, isoDaysAgo } from './seed.js';
+import { getStore, saveStore, isoDaysAgo } from './seed.js';
 import { computeGoals } from './goals.js';
-import { USER_KEY } from '../api/client.js';
-
-const delay = (ms = 700) => new Promise((r) => setTimeout(r, ms));
-
-function currentUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY));
-  } catch {
-    return null;
-  }
-}
+import { requireUser, userAfterDelay } from './storage.js';
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
 const mean = (arr, key) => (arr.length ? sum(arr, key) / arr.length : 0);
 const round = (n, d = 0) => Math.round(n * 10 ** d) / 10 ** d;
 const between = (arr, lo, hi) => arr.filter((x) => x.date >= lo && x.date <= hi);
 const fmtHM = (h) => `${Math.floor(h)}h ${Math.round((h % 1) * 60)}m`;
-
-// Per-session chat history, kept in module memory so it survives navigation (resets on reload).
-const histories = new Map();
-function history(userId) {
-  if (!histories.has(userId)) histories.set(userId, []);
-  return histories.get(userId);
-}
 
 function stats(user) {
   const data = getStore(user);
@@ -142,6 +125,8 @@ function pickProgram(m) {
 function reply(user, message) {
   const s = stats(user);
   const m = message.toLowerCase();
+  const hasLogs = ['workouts', 'meals', 'water', 'sleep', 'weight'].some((key) => s.data[key].length);
+  if (!hasLogs) return { text: 'You have no fitness logs yet. Log a workout, meal, water or sleep to get insights based on your data.' };
   const trendWord = (d) => (d > 0 ? `up from ${s.workoutsLastWeek}` : d < 0 ? `down from ${s.workoutsLastWeek}` : `level with last week`);
 
   if (/(split|program|routine|full body|dumbbell|plan for|build me|regenerate)/.test(m)) {
@@ -162,6 +147,7 @@ function reply(user, message) {
       + (over.length ? `Consider re-scoping “${over[0].title}” — its deadline has passed.` : 'Keep the momentum going!') };
   }
   if (/(sleep|rest|tired|recovery)/.test(m)) {
+    if (!s.sleepNights7) return { text: 'No sleep is logged this week yet. Log a night to review your recovery.' };
     return { text: `Over the last 7 nights you've averaged ${s.sleepNights7 ? fmtHM(s.avgSleep7) : 'no logged'} sleep at ${s.avgQuality7 || '—'}/5 quality. `
       + (s.avgSleep7 && s.avgSleep7 < (s.target.sleepHours || 8) ? `That's below your ${s.target.sleepHours || 8}h target — an earlier bedtime could help recovery.` : `You're at or above your ${s.target.sleepHours || 8}h target — nicely done.`) };
   }
@@ -170,6 +156,7 @@ function reply(user, message) {
       + (s.waterHitRate < 70 ? 'Try front-loading water earlier in the day to close the gap.' : 'Solid hydration consistency.') };
   }
   if (/(suggest|workout|train|exercise|next)/.test(m)) {
+    if (!s.workoutsThisWeek) return { text: 'No workouts are logged this week yet. Log a session before I can assess your training load.' };
     const recent = new Set(between(s.data.workouts, isoDaysAgo(2), isoDaysAgo(0)).map((w) => w.type));
     const pick = recent.has('Strength') ? 'a Cardio or mobility session' : 'a Strength session';
     return { text: `You've logged ${s.workoutsThisWeek} workouts (${s.minutesThisWeek} min) this week. Based on your recent sessions, I'd suggest ${pick} next to balance your load — keep intensity moderate if sleep has been short.` };
@@ -184,17 +171,15 @@ function reply(user, message) {
 }
 
 export async function chatMock({ message }) {
-  await delay();
-  const user = currentUser();
-  if (!user) throw new Error('Not signed in.');
+  const user = await userAfterDelay(700);
   const { text, program } = reply(user, message);
-  const h = history(user.id);
-  h.push({ role: 'user', content: message }, { role: 'assistant', content: text, program });
+  const data = getStore(user);
+  data.history.push({ role: 'user', content: message }, { role: 'assistant', content: text, program });
+  saveStore(user, data);
   return { reply: text, program, insights: computeInsights(user) };
 }
 
 export async function getHistoryMock() {
-  const user = currentUser();
-  if (!user) return { history: [], insights: [] };
-  return { history: [...history(user.id)], insights: computeInsights(user) };
+  const user = requireUser();
+  return { history: getStore(user).history, insights: computeInsights(user) };
 }

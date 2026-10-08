@@ -1,18 +1,8 @@
 import { getStore, isoDaysAgo } from './seed.js';
 import { computeGoals } from './goals.js';
-import { USER_KEY } from '../api/client.js';
+import { userAfterDelay } from './storage.js';
 import { fmtDate } from '../utils/format.js';
 import { WORKOUT_TYPES } from '../schemas/logSchemas.js';
-
-const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
-
-function currentUser() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY));
-  } catch {
-    return null;
-  }
-}
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
 const mean = (arr, key) => (arr.length ? sum(arr, key) / arr.length : 0);
@@ -64,9 +54,7 @@ function computeStreak(data) {
 
 // GET /api/analytics/summary — everything the Analytics page needs, computed from the mock logs.
 export async function analyticsSummaryMock(filters = {}) {
-  await delay();
-  const user = currentUser();
-  if (!user) throw new Error('Not signed in.');
+  const user = await userAfterDelay();
   const data = getStore(user);
 
   const cat = filters.category || 'all';

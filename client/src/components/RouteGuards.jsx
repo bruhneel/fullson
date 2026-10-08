@@ -3,10 +3,10 @@ import { useAuth } from '../hooks/useAuth.js';
 
 // Gate for authenticated pages: bounce guests to /login, remembering where they were.
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
   if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
-  return <Outlet />;
+  return <Outlet key={user.id} />;
 }
 
 // Gate for /login and /register: send already-authenticated users to the dashboard.

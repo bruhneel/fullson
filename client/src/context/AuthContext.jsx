@@ -1,61 +1,59 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { TOKEN_KEY, USER_KEY, SESSION_CHANGED, readSession, writeSession, clearSession } from '../utils/session.js';
+import { currentUser, USERS_KEY } from '../mocks/storage.js';
 
 export const AuthContext = createContext(null);
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
-const TOKEN_KEY = 'vitalsync_token';
-const USER_KEY = 'vitalsync_user';
-
-function readUser() {
+function restoreSession() {
+  const session = readSession();
+  if (!USE_MOCK || !session.token) return session;
+  // An old in-memory registration has no persistent credential record; don't invent an account.
   try {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const user = currentUser();
+    return user ? { ...session, user } : { token: null, user: null };
   } catch {
-    return null;
+    return { token: null, user: null };
   }
 }
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [user, setUser] = useState(readUser);
+  const [{ token, user }, setState] = useState(restoreSession);
 
-  // Persist the { token, user } pair returned by the auth API (real or mock).
-  const setSession = useCallback(({ token: t, user: u }) => {
-    localStorage.setItem(TOKEN_KEY, t);
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
-    setToken(t);
-    setUser(u);
+  const setSession = useCallback((session) => {
+    writeSession(session);
+    setState(session);
   }, []);
 
-  // Merge updated profile fields into the session user (after a profile/targets save).
   const updateUser = useCallback((patch) => {
-    setUser((prev) => {
-      const next = { ...prev, ...patch };
-      localStorage.setItem(USER_KEY, JSON.stringify(next));
-      return next;
-    });
+    const session = readSession();
+    if (session.user && (!patch.id || patch.id === session.user.id)) {
+      const next = { ...session, user: { ...session.user, ...patch } };
+      writeSession(next);
+      setState(next);
+    }
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    setToken(null);
-    setUser(null);
+    clearSession();
+    setState({ token: null, user: null });
   }, []);
 
-  // Cross-tab sync + reaction to the axios 401 interceptor clearing the token.
   useEffect(() => {
+    const sync = () => setState(restoreSession());
     const onStorage = (e) => {
-      if (e.key === TOKEN_KEY) {
-        setToken(e.newValue);
-        setUser(readUser());
-      }
+      if (e.key === null || [TOKEN_KEY, USER_KEY, USERS_KEY].includes(e.key)) sync();
     };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(SESSION_CHANGED, sync);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(SESSION_CHANGED, sync);
+    };
   }, []);
 
   const value = useMemo(
-    () => ({ token, user, isAuthenticated: Boolean(token), setSession, updateUser, logout }),
+    () => ({ token, user, isAuthenticated: Boolean(token && user), setSession, updateUser, logout }),
     [token, user, setSession, updateUser, logout],
   );
 

@@ -10,7 +10,7 @@ export function chat({ message, history, analytics }) {
   return client.post('/ai/chat', { message, history, ...(analytics && { analytics }) }).then((r) => r.data);
 }
 
-// Mock: in-session history + insights. Real: GET /api/ai/insights → { history: [], insights }
+// Mock: persistent per-user history + insights. Real: GET /api/ai/insights → { history: [], insights }
 // (the server computes insights from the DB; chat history stays in the page).
 export function getHistory() {
   if (USE_MOCK) return getHistoryMock();

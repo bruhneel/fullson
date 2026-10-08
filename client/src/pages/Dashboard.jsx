@@ -16,7 +16,7 @@ import { waterApi } from '../api/waterApi.js';
 import { todayISO } from '../schemas/logSchemas.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { useAuth } from '../hooks/useAuth.js';
-import { Button, Card, Loader } from '../components/ui/index.js';
+import { Button, Card, EmptyState, Loader } from '../components/ui/index.js';
 import BodyFigure from '../components/BodyFigure.jsx';
 import GetStarted from '../components/GetStarted.jsx';
 import { useStreakMilestone } from '../hooks/useStreakMilestone.js';
@@ -136,6 +136,9 @@ export default function Dashboard() {
                 {nutrition.remaining} left
               </span>
             </div>
+            {nutrition.bars.every((d) => !d.value) ? (
+              <EmptyState title="No meals logged" description="Log a meal to see your nutrition history." />
+            ) : <>
             <p className="sr-only">{describeSeries('Calories per day, last 14 days', nutrition.bars, { unit: 'kcal' })}</p>
             <div className="mt-4 h-24" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
@@ -145,6 +148,7 @@ export default function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            </>}
           </Card>
 
           <Card title="Health Stats" action={<span className="text-label-sm text-muted">Today</span>}>
@@ -184,7 +188,7 @@ export default function Dashboard() {
           <Card title="Progress Statistics" action={<CardLink to="/goals">Goals</CardLink>}>
             <div className="flex items-center gap-4">
               <p className="tnum font-display text-metric-xl text-primary">{progress.percent}%</p>
-              <p className="text-body-sm text-muted">of your weekly plan completed</p>
+              <p className="text-body-sm text-muted">{progress.total ? 'of your goals completed' : 'No goals yet'}</p>
             </div>
             <div className="mt-4 flex gap-2">
               {Array.from({ length: 7 }, (_, i) => (
@@ -202,6 +206,9 @@ export default function Dashboard() {
         {/* Right column */}
         <div className="space-y-gutter">
           <Card title="Today’s Activity" action={<span className="text-label-sm text-muted">This week</span>}>
+            {activity.every((d) => !d.value) ? (
+              <EmptyState title="No workouts logged" description="Log a workout to see your activity." />
+            ) : <>
             <p className="sr-only">{describeSeries('Active minutes per day, this week', activity, { unit: 'min' })}</p>
             <div className="h-40" aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
@@ -218,13 +225,16 @@ export default function Dashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+            </>}
           </Card>
 
           <Card
             title="Upcoming Workouts"
             action={<CardLink to="/log/workouts">View all</CardLink>}
           >
-            <ul className="divide-y divide-ink/[0.06]">
+            {upcoming.length === 0 ? (
+              <EmptyState title="No upcoming workouts" description="Create a routine to plan your training." />
+            ) : <ul className="divide-y divide-ink/[0.06]">
               {upcoming.map((w) => (
                 <li key={w.id} className="flex items-center justify-between py-3">
                   <div className="flex items-center gap-3">
@@ -239,7 +249,7 @@ export default function Dashboard() {
                   <span className="tnum text-body-sm text-muted">{w.time}</span>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </Card>
         </div>
       </div>

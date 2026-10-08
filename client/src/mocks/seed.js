@@ -1,5 +1,7 @@
-// Deterministic ~30-day mock dataset per user, held in a module-level store so CRUD from the
-// tracker pages persists for the session (reload re-seeds). Shared by dashboard + Stage 7 modules.
+import { isDemoUser, readJson, writeJson } from './storage.js';
+import { DATA_CHANGED } from '../utils/session.js';
+
+// Only demo accounts receive generated history. All stores persist by user ID.
 
 function mulberry32(seed) {
   return function rng() {
@@ -221,9 +223,18 @@ function build(user) {
   return { workouts, meals, water, sleep, weight, goals, routines };
 }
 
-const store = new Map();
+const storeKey = (user) => `vitalsync_data:${user.id}`;
+const emptyStore = () => ({ workouts: [], meals: [], water: [], sleep: [], weight: [], goals: [], routines: [], history: [] });
 export function getStore(user) {
-  if (!store.has(user.id)) store.set(user.id, build(user));
-  return store.get(user.id);
+  if (!user?.id) throw new Error('Not signed in.');
+  const saved = readJson(storeKey(user), null);
+  if (saved) return { ...emptyStore(), ...saved };
+  const data = { ...emptyStore(), ...(isDemoUser(user) ? build(user) : {}) };
+  writeJson(storeKey(user), data);
+  return data;
+}
+export function saveStore(user, data) {
+  writeJson(storeKey(user), data);
+  window.dispatchEvent(new Event(DATA_CHANGED));
 }
 export { nextId };

@@ -1,3 +1,4 @@
+import { userStorageKey } from './session.js';
 import {
   Activity, Bike, Dumbbell, Flower2, Footprints, HeartPulse, Trophy, Waves, Zap,
 } from 'lucide-react';
@@ -82,13 +83,21 @@ export function previousByExercise(sessions = []) {
 export const ACTIVE_KEY = 'vitalsync_active_workout';
 export function loadActive() {
   try {
-    return JSON.parse(localStorage.getItem(ACTIVE_KEY));
+    const key = userStorageKey(ACTIVE_KEY);
+    return key ? JSON.parse(localStorage.getItem(key)) : null;
   } catch {
     return null;
   }
 }
-export const saveActive = (s) => localStorage.setItem(ACTIVE_KEY, JSON.stringify(s));
-export const clearActive = () => localStorage.removeItem(ACTIVE_KEY);
+export const saveActive = (s) => {
+  const key = userStorageKey(ACTIVE_KEY);
+  if (!key) throw new Error('Not signed in.');
+  localStorage.setItem(key, JSON.stringify(s));
+};
+export const clearActive = () => {
+  const key = userStorageKey(ACTIVE_KEY);
+  if (key) localStorage.removeItem(key);
+};
 
 let uid = 0;
 export const localId = (p = 'x') => `${p}_${Date.now()}_${uid++}`;

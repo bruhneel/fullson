@@ -1,76 +1,73 @@
-import { demoUsers, publicUser } from './users.js';
-import { USER_KEY } from '../api/client.js';
+import { publicUser } from './users.js';
+import { USERS_KEY, readUsers, writeJson, userAfterDelay } from './storage.js';
 import { DEFAULT_TARGETS } from '../utils/options.js';
 
-// In-session user store (seeded with the demo accounts). New registrations + profile edits persist
-// for the session so the flow visibly works; a reload resets to the seeds.
-const users = [...demoUsers];
+const normalizeEmail = (email) => String(email).trim().toLowerCase();
+const makeToken = (user) => `mock.${user.id}.${crypto.randomUUID()}`;
+const conflict = () => Object.assign(new Error('An account with this email already exists.'), { status: 409 });
 
-const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
-const makeToken = (user) => `mock.${user.id}.${Date.now()}`;
+// Browser-local offline authentication. Persist a salted verifier, never a new user's password.
+async function passwordRecord(password, salt = crypto.randomUUID()) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 210000, hash: 'SHA-256' }, key, 256);
+  return { salt, hash: Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('') };
+}
 
-function currentUserId() {
-  try {
-    return JSON.parse(localStorage.getItem(USER_KEY))?.id || null;
-  } catch {
-    return null;
-  }
+async function matchesPassword(user, password) {
+  if (user.auth) return (await passwordRecord(password, user.auth.salt)).hash === user.auth.hash;
+  return user.password === password; // built-in demo credentials only
 }
 
 export async function loginMock({ email, password }) {
-  await delay();
-  const user = users.find((u) => u.email.toLowerCase() === String(email).toLowerCase());
-  if (!user || user.password !== password) {
-    const err = new Error('Invalid email or password.');
-    err.status = 401;
-    throw err;
+  const user = readUsers().find((u) => normalizeEmail(u.email) === normalizeEmail(email));
+  if (!user || !(await matchesPassword(user, password))) {
+    throw Object.assign(new Error('Invalid email or password.'), { status: 401 });
   }
   return { token: makeToken(user), user: publicUser(user) };
 }
 
 export async function registerMock(payload) {
-  await delay();
-  if (users.some((u) => u.email.toLowerCase() === String(payload.email).toLowerCase())) {
-    const err = new Error('An account with this email already exists.');
-    err.status = 409;
-    throw err;
-  }
-  const { confirmPassword, ...rest } = payload;
+  const email = normalizeEmail(payload.email);
+  const auth = await passwordRecord(payload.password);
+  const users = readUsers();
+  if (users.some((u) => normalizeEmail(u.email) === email)) throw conflict();
+  const { name, age, gender, heightCm, weightKg, goal } = payload;
   const user = {
-    id: `u_${Date.now()}`,
-    ...rest,
+    id: `u_${crypto.randomUUID()}`, email, auth, name, age, gender, heightCm, weightKg, goal,
     dailyTargets: { ...DEFAULT_TARGETS },
-    targetWeightKg: rest.weightKg,
+    targetWeightKg: weightKg,
     unitPreference: 'kg',
     favoriteActivityTypes: [],
   };
-  users.push(user);
+  writeJson(USERS_KEY, [...users, user]);
   return { token: makeToken(user), user: publicUser(user) };
 }
 
-// PUT /api/users/me — merge editable profile fields (incl. dailyTargets/targetWeightKg).
 export async function updateProfileMock(patch) {
-  await delay();
-  const id = currentUserId();
-  const user = users.find((u) => u.id === id);
-  if (!user) throw new Error('Not signed in.');
-  const { password, email, ...safe } = patch; // password never changes here; email handled below
-  if (email) user.email = email;
-  Object.assign(user, safe);
+  const current = await userAfterDelay();
+  const users = readUsers();
+  const user = users.find((u) => u.id === current.id);
+  const email = patch.email === undefined ? user.email : normalizeEmail(patch.email);
+  if (users.some((u) => u.id !== user.id && normalizeEmail(u.email) === email)) throw conflict();
+  const fields = ['name', 'age', 'gender', 'heightCm', 'weightKg', 'goal', 'dailyTargets', 'targetWeightKg', 'unitPreference', 'favoriteActivityTypes'];
+  for (const key of fields) if (patch[key] !== undefined) user[key] = patch[key];
+  user.email = email;
+  writeJson(USERS_KEY, users);
   return publicUser(user);
 }
 
-// PUT /api/users/me/password — verify current, then set new.
 export async function updatePasswordMock({ currentPassword, newPassword }) {
-  await delay();
-  const id = currentUserId();
-  const user = users.find((u) => u.id === id);
-  if (!user) throw new Error('Not signed in.');
-  if (user.password !== currentPassword) {
-    const err = new Error('Current password is incorrect.');
-    err.status = 400;
-    throw err;
+  const current = await userAfterDelay();
+  const user = readUsers().find((u) => u.id === current.id);
+  if (!(await matchesPassword(user, currentPassword))) {
+    throw Object.assign(new Error('Current password is incorrect.'), { status: 400 });
   }
-  user.password = newPassword;
+  const auth = await passwordRecord(newPassword);
+  const users = readUsers();
+  const account = users.find((u) => u.id === current.id);
+  account.auth = auth;
+  delete account.password;
+  writeJson(USERS_KEY, users);
   return { ok: true };
 }
