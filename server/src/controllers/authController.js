@@ -28,8 +28,29 @@ export async function login(req, res) {
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const RESET_TTL_MS = 30 * 60 * 1000;
 
+const canMail = Boolean(env.resendApiKey && env.mailFrom);
+
+// Sends the reset link through Resend's HTTP API (no SDK needed). Throws on a non-2xx answer.
+async function sendResetEmail(to, link) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.resendApiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.mailFrom,
+      to,
+      subject: 'Reset your VitalSync password',
+      text: `Use this link to choose a new password. It expires in 30 minutes.\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error(`Resend answered ${res.status}`);
+}
+
 // POST /api/auth/forgot-password → { ok: true } whether or not the email exists (no account probing).
 export async function forgotPassword(req, res) {
+  // No mail sender outside development = nobody could receive the link. Say so (for every email
+  // alike) instead of claiming a link is on its way.
+  if (!canMail && !env.isDev) throw new HttpError(503, 'Password reset by email isn’t set up on this server yet.');
   const user = await User.findOne({ email: req.body.email.toLowerCase() });
   if (user) {
     const token = crypto.randomBytes(32).toString('hex');
@@ -37,9 +58,13 @@ export async function forgotPassword(req, res) {
     user.resetTokenExpires = new Date(Date.now() + RESET_TTL_MS);
     await user.save();
     const link = `${env.clientUrl}/reset-password?token=${token}`;
-    // ponytail: no mail provider yet. Dev prints the link; production needs an email sender here
-    // (e.g. Resend/SES) before reset works — never log reset links outside development.
-    if (env.isDev) console.log(`[auth] password reset link for ${user.email}: ${link}`);
+    if (canMail) {
+      // A failed send is logged (never the link) and still answers ok, so the reply doesn't
+      // reveal whether the account exists.
+      await sendResetEmail(user.email, link).catch((err) => console.error(`[auth] reset email failed: ${err.message}`));
+    } else {
+      console.log(`[auth] password reset link for ${user.email}: ${link}`); // development only
+    }
   }
   res.json({ ok: true });
 }

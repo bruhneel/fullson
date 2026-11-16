@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { ROUTINE_SOURCES } from '../models/Routine.js';
+import { exerciseName, muscleList } from './sessions.js';
 
 const objectId = z.string().regex(/^[0-9a-f]{24}$/i, 'Invalid id');
 
 const routineExercise = z.object({
   exerciseId: objectId.optional(),
-  name: z.string().trim().min(1, 'Exercise name is required'),
-  muscles: z.array(z.string().trim().min(1)).default([]),
+  name: exerciseName,
+  muscles: muscleList,
   sets: z.coerce.number().int('Whole number').min(1, 'Min 1 set').max(20, 'Max 20 sets'),
   // Client sends "6-8" or 8; stored as a string either way.
   reps: z.union([z.number(), z.string()]).transform(String).pipe(z.string().trim().min(1, 'Reps are required').max(10)),
@@ -19,9 +20,9 @@ const routineExercise = z.object({
 
 const routineDay = z.object({
   id: objectId.optional(),
-  name: z.string().trim().min(1, 'Day name is required'),
-  muscles: z.array(z.string().trim().min(1)).default([]),
-  exercises: z.array(routineExercise).min(1, 'Add at least one exercise'),
+  name: z.string().trim().min(1, 'Day name is required').max(80, 'Keep day names under 80 characters'),
+  muscles: muscleList,
+  exercises: z.array(routineExercise).min(1, 'Add at least one exercise').max(40, 'Max 40 exercises per day'),
 }).strip();
 
 export const routineSchema = z.object({

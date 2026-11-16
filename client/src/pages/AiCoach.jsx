@@ -63,7 +63,8 @@ export default function AiCoach() {
     setSending(true);
     setFailed(null);
     try {
-      const res = await aiApi.chat({ message: msg, history: prior.map(({ role, content }) => ({ role, content })), analytics });
+      // The server reads only the last 10 turns and rejects more than 50, so never send the whole chat.
+      const res = await aiApi.chat({ message: msg, history: prior.slice(-10).map(({ role, content }) => ({ role, content })), analytics });
       setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program, plan: res.plan, chips: res.chips }]);
       if (res.insights) setInsights(res.insights);
     } catch (e) {

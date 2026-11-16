@@ -11,12 +11,20 @@ import { Weight } from '../models/Weight.js';
 const OWNED = [Session, Routine, Goal, Meal, Water, Sleep, Weight];
 import { HttpError } from '../utils/httpError.js';
 import { signToken } from '../middleware/auth.js';
+import { DEMO_EMAILS } from '../seed/demoReset.js';
+
+// The demo accounts are shared and their password is public, so a visitor must not be able to
+// lock everyone else out (change the email or password) or delete them.
+function forbidOnDemo(user) {
+  if (DEMO_EMAILS.includes(user.email)) throw new HttpError(403, 'Not available on the demo account.');
+}
 
 // PUT /api/users/me → updated user
 export async function updateMe(req, res) {
   const patch = req.body;
   const user = req.user;
   if (patch.email && patch.email.toLowerCase() !== user.email) {
+    forbidOnDemo(user);
     if (await User.exists({ email: patch.email.toLowerCase(), _id: { $ne: user._id } })) {
       throw new HttpError(409, 'An account with this email already exists.');
     }
@@ -32,6 +40,7 @@ export async function updateMe(req, res) {
 
 // PUT /api/users/me/password → { ok: true } (400 if current is wrong)
 export async function updatePassword(req, res) {
+  forbidOnDemo(req.user);
   const user = await User.findById(req.user._id).select('+password +tokenVersion');
   if (!(await user.comparePassword(req.body.currentPassword))) {
     throw new HttpError(400, 'Current password is incorrect.');
@@ -60,6 +69,7 @@ export async function exportMe(req, res) {
 
 // DELETE /api/users/me { password } → 204. Removes the account and everything it logged.
 export async function deleteMe(req, res) {
+  forbidOnDemo(req.user);
   const user = await User.findById(req.user._id).select('+password');
   if (!(await user.comparePassword(req.body.password))) {
     throw new HttpError(400, 'Password is incorrect.');

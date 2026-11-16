@@ -21,7 +21,7 @@ import clientErrorRoutes from './routes/clientErrors.js';
 
 export const app = express();
 
-app.set('trust proxy', 1);
+app.set('trust proxy', env.trustProxy);
 app.use(helmet());
 // maxAge caches CORS preflights (every request now carries the custom X-Time-Zone header).
 app.use(cors({ origin: env.clientUrl, credentials: true, maxAge: 600 }));

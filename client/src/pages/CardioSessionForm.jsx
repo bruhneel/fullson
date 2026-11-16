@@ -75,12 +75,14 @@ export default function CardioSessionForm() {
   const onSubmit = async (v) => {
     const payload = {
       date: v.date, startTime: v.startTime, type: v.type, name: editing?.name || activity.label,
-      durationMin: v.durationMin, intensity: v.intensity, calories: v.calories, rpe: v.rpe, notes: v.notes || undefined,
+      durationMin: v.durationMin, intensity: v.intensity, calories: v.calories, rpe: v.rpe, notes: v.notes ?? '',
     };
-    if (activity.metric === 'km' && v.distanceKm != null) payload.distanceM = Math.round(v.distanceKm * 1000);
+    // Blank optional fields go as null (not left out): the server merges the body into the saved
+    // session, so a missing key would keep the old value when editing.
+    if (activity.metric === 'km') payload.distanceM = v.distanceKm != null ? Math.round(v.distanceKm * 1000) : null;
     if (activity.metric === 'swim') {
-      if (v.distanceM != null) payload.distanceM = v.distanceM;
-      if (v.laps != null) payload.laps = v.laps;
+      payload.distanceM = v.distanceM ?? null;
+      payload.laps = v.laps ?? null;
     }
     try {
       if (editing) await sessionsApi.update(editing.id, payload);

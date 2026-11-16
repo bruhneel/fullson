@@ -20,11 +20,15 @@ const setSchema = z.object({
   message: 'Completed sets need weightKg (0–500) and reps (1–100)',
 });
 
+// Caps keep one session small: these strings are stored, aggregated and (muscles) sent to the AI coach.
+export const exerciseName = z.string().trim().min(1, 'Exercise name is required').max(80, 'Keep exercise names under 80 characters');
+export const muscleList = z.array(z.string().trim().min(1).max(40)).max(12).default([]);
+
 const exerciseEntry = z.object({
-  name: z.string().trim().min(1, 'Exercise name is required'),
-  muscles: z.array(z.string().trim().min(1)).default([]),
+  name: exerciseName,
+  muscles: muscleList,
   note: z.string().max(280, 'Keep notes under 280 characters').optional(),
-  sets: z.array(setSchema).default([]),
+  sets: z.array(setSchema).max(50, 'Max 50 sets per exercise').default([]),
 }).strip();
 
 // Mirrors cardioSessionSchema + the strength payload ActiveWorkout sends. volumeKg/totalSets
@@ -41,7 +45,7 @@ export const sessionSchema = z.object({
   rpe: optNum(1, 10, true),
   distanceM: optNum(0, 100000),
   laps: optNum(0, 500, true),
-  exercises: z.array(exerciseEntry).optional(),
+  exercises: z.array(exerciseEntry).max(40, 'Max 40 exercises per session').optional(),
   routineId: z.string().max(40).optional(),
   dayId: z.string().max(40).optional(),
 }).strip();
@@ -55,5 +59,5 @@ export const listSessionsQuery = z.object({
 }).strip();
 
 export const lastPerformanceQuery = z.object({
-  exercise: z.string().trim().min(1, 'exercise is required'),
+  exercise: z.string().trim().min(1, 'exercise is required').max(80),
 }).strip();
