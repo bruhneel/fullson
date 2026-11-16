@@ -5,7 +5,7 @@ import {
   Check, Dumbbell, MessageSquare, Plus, SkipForward, Timer, Trash2, Trophy, X,
 } from 'lucide-react';
 import { sessionsApi } from '../api/sessionsApi.js';
-import { INTENSITIES, setSchema, todayISO } from '../schemas/logSchemas.js';
+import { INTENSITIES, setSchema, localISO } from '../schemas/logSchemas.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { useFetch } from '../hooks/useFetch.js';
 import {
@@ -119,7 +119,8 @@ export default function ActiveWorkout() {
       .filter((ex) => ex.sets.length);
     try {
       await sessionsApi.create({
-        date: todayISO(), startTime: new Date(session.startedAt).toTimeString().slice(0, 5), type: 'Strength', name: session.name,
+        // Dated by when it started, so a session that runs past midnight stays on its own day.
+        date: localISO(new Date(session.startedAt)), startTime: new Date(session.startedAt).toTimeString().slice(0, 5), type: 'Strength', name: session.name,
         durationMin, intensity: summary.intensity, calories: Number(summary.calories) || 0,
         routineId: session.routineId || undefined, dayId: session.dayId || undefined, exercises, volumeKg: volume, totalSets: doneSets,
       });
@@ -128,7 +129,7 @@ export default function ActiveWorkout() {
       navigate('/log/workouts');
     } catch (e) {
       setSummary((s) => ({ ...s, saving: false }));
-      toast.error(e?.message || 'Could not save workout');
+      toast.error(e?.response?.data?.message || e?.message || 'Could not save workout');
     }
   };
   const discard = () => { clearActive(); setSession(null); setConfirmDiscard(false); navigate('/log/workouts'); };
@@ -245,7 +246,7 @@ export default function ActiveWorkout() {
               </label>
             </div>
             {ex.noteOpen && (
-              <textarea rows={2} value={ex.note} onChange={(e) => patchEx(ex.id, (x) => ({ ...x, note: e.target.value }))} placeholder="Form cues, how it felt…" className="mt-3 w-full rounded-card border border-transparent bg-sage-mist px-4 py-3 text-body-md text-ink placeholder:text-muted focus:border-primary focus:bg-card focus:outline-none" />
+              <textarea rows={2} maxLength={280} value={ex.note} onChange={(e) => patchEx(ex.id, (x) => ({ ...x, note: e.target.value }))} placeholder="Form cues, how it felt…" className="mt-3 w-full rounded-card border border-transparent bg-sage-mist px-4 py-3 text-body-md text-ink placeholder:text-muted focus:border-primary focus:bg-card focus:outline-none" />
             )}
           </Card>
         );

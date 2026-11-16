@@ -1,5 +1,5 @@
 import { getStore, isoDaysAgo } from './seed.js';
-import { userAfterDelay } from './storage.js';
+import { requireUser, userAfterDelay } from './storage.js';
 import { makeMockCrud } from './crud.js';
 
 const sum = (arr, key) => arr.reduce((a, x) => a + (x[key] || 0), 0);
@@ -21,7 +21,7 @@ export function enrichGoal(goal, data, user, today = isoDaysAgo(0)) {
   switch (goal.type) {
     case 'weight': {
       const latest = data.weight[data.weight.length - 1]?.weightKg ?? user.weightKg;
-      const baseline = user.weightKg;
+      const baseline = goal.startValue ?? user.weightKg; // weight when the goal was set
       current = round(latest, 1);
       const denom = target - baseline;
       progress = denom === 0 ? 100 : ((current - baseline) / denom) * 100;
@@ -75,6 +75,10 @@ export const goalsMock = {
     return computeGoals(user);
   },
   create(payload) {
-    return crud.create({ ...payload, createdAt: isoDaysAgo(0) });
+    // Weight goals remember the starting weight (latest weigh-in, else profile), like the server.
+    const user = payload.type === 'weight' ? requireUser() : null;
+    const weights = user ? getStore(user).weight : [];
+    const startValue = user ? weights[weights.length - 1]?.weightKg ?? user.weightKg : undefined;
+    return crud.create({ ...payload, ...(user && { startValue }), createdAt: isoDaysAgo(0) });
   },
 };

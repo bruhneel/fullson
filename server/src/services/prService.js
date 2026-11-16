@@ -6,7 +6,9 @@ export async function bestBefore(userId, names, excludeId = null) {
   if (!names.length) return {};
   const filter = { userId, 'exercises.name': { $in: names } };
   if (excludeId) filter._id = { $ne: excludeId };
-  const docs = await Session.find(filter).select('exercises.name exercises.sets');
+  // ponytail: reads every earlier session containing these exercises (plain objects, two fields).
+  // Fine for years of logs; move the max-e1RM into an aggregation if saves ever get slow.
+  const docs = await Session.find(filter).select('exercises.name exercises.sets').lean();
   const best = {};
   for (const doc of docs) {
     for (const ex of doc.exercises) {

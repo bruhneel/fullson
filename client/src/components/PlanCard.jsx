@@ -6,9 +6,10 @@ import { updateProfile } from '../api/userApi.js';
 import { goalsApi } from '../api/goalsApi.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { fmtWeight } from '../utils/workout.js';
+import { localISO } from '../schemas/logSchemas.js';
 import Button from './ui/Button.jsx';
 
-const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const plusDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return localISO(d); }; // local day, not UTC
 const msg = (e, f) => e?.response?.data?.message || e?.message || f;
 
 // Coach-computed daily targets. "Apply" writes dailyTargets (+ targetWeightKg); "Add as goals"

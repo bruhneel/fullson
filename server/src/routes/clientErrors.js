@@ -18,7 +18,8 @@ router.post(
   validate({ body: schema }),
   (req, res) => {
     const { message, stack, url } = req.body;
-    console.error(`[client-error] ${message} @ ${url || '?'}${stack ? `\n${stack}` : ''}`);
+    // One JSON line per report: this endpoint is public, so raw text could forge extra log lines.
+    console.error(`[client-error] ${JSON.stringify({ message, url, stack })}`);
     res.status(204).end();
   },
 );

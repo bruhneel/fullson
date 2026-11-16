@@ -47,6 +47,7 @@ export default function Profile() {
     defaultValues: {
       name: user?.name || '', email: user?.email || '', age: user?.age ?? '',
       gender: user?.gender || '', heightCm: user?.heightCm ?? '', weightKg: user?.weightKg ?? '', goal: user?.goal || '',
+      currentPassword: '',
     },
   });
   const targetsForm = useForm({
@@ -61,9 +62,16 @@ export default function Profile() {
     defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
   });
 
-  const saveProfile = async (v) => {
+  // The server only accepts a new email together with the current password.
+  const emailChanged = (profileForm.watch('email') || '').trim().toLowerCase() !== (user?.email || '').toLowerCase();
+  const saveProfile = async ({ currentPassword, ...v }) => {
+    if (emailChanged && !currentPassword) {
+      profileForm.setError('currentPassword', { message: 'Enter your current password to change your email' });
+      return;
+    }
     try {
-      const updated = await updateProfile(v);
+      const updated = await updateProfile(emailChanged ? { ...v, currentPassword } : v);
+      profileForm.resetField('currentPassword');
       updateUser(updated);
       toast.success('Profile updated');
     } catch (e) {
@@ -192,6 +200,9 @@ export default function Profile() {
                   <Input label="Full name" error={profileForm.formState.errors.name?.message} {...pf('name')} />
                   <Input label="Email address" type="email" error={profileForm.formState.errors.email?.message} {...pf('email')} />
                 </div>
+                {emailChanged && (
+                  <PasswordInput label="Current password" autoComplete="current-password" helper="Needed to change your email address" error={profileForm.formState.errors.currentPassword?.message} {...pf('currentPassword')} />
+                )}
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Input label="Age" type="number" error={profileForm.formState.errors.age?.message} {...pf('age')} />
                   <Select label="Gender" placeholder="Select" options={GENDERS} error={profileForm.formState.errors.gender?.message} {...pf('gender')} />

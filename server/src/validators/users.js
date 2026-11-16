@@ -20,6 +20,8 @@ export const updateProfileSchema = z.object({
   targetWeightKg: z.coerce.number().min(30, 'Min 30').max(300, 'Max 300'),
   unitPreference: z.enum(UNITS, { errorMap: () => ({ message: 'Unit must be kg or lbs' }) }),
   favoriteActivityTypes: z.array(z.enum(ACTIVITY_TYPES)).max(ACTIVITY_TYPES.length),
+  // Only read when the email changes: proves the caller knows the password, not just a token.
+  currentPassword: z.string().max(200),
 }).partial().strict();
 
 export const deleteAccountSchema = z.object({

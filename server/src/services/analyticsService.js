@@ -45,9 +45,10 @@ async function dailyValues(cat, userId, from, to, workoutType) {
     case 'water':
       return toMap(await Water.aggregate([{ $match: m }, ...byDate({ $sum: '$amountMl' })]));
     case 'sleep':
-      return toMap(await Sleep.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, ...byDate({ $first: '$durationH' })]));
+    // Several entries on one day: the latest wins, same as the dashboard and the AI coach.
+      return toMap(await Sleep.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, ...byDate({ $last: '$durationH' })]));
     case 'weight':
-      return toMap(await Weight.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, ...byDate({ $first: '$weightKg' })]));
+      return toMap(await Weight.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, ...byDate({ $last: '$weightKg' })]));
     default:
       return {};
   }

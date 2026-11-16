@@ -8,6 +8,12 @@ if (missing.length) {
   process.exit(1);
 }
 
+// A short signing secret can be brute-forced offline from any one token.
+if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.trim().length < 32) {
+  console.error('JWT_SECRET must be at least 32 characters in production — see server/.env.example');
+  process.exit(1);
+}
+
 export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',

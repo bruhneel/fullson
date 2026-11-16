@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
 import { Session } from '../models/Session.js';
 import { Routine } from '../models/Routine.js';
@@ -21,10 +22,15 @@ function forbidOnDemo(user) {
 
 // PUT /api/users/me → updated user
 export async function updateMe(req, res) {
-  const patch = req.body;
+  const { currentPassword, ...patch } = req.body;
   const user = req.user;
   if (patch.email && patch.email.toLowerCase() !== user.email) {
     forbidOnDemo(user);
+    // The email is the account-recovery address, so a stolen session alone must not move it.
+    const { password } = await User.findById(user._id).select('+password');
+    if (!currentPassword || !(await bcrypt.compare(currentPassword, password))) {
+      throw new HttpError(400, 'Enter your current password to change your email.');
+    }
     if (await User.exists({ email: patch.email.toLowerCase(), _id: { $ne: user._id } })) {
       throw new HttpError(409, 'An account with this email already exists.');
     }

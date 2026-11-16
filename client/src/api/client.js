@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { TOKEN_KEY, DATA_CHANGED, clearSession } from '../utils/session.js';
+import { DATA_CHANGED, clearSession, readSession } from '../utils/session.js';
 export { TOKEN_KEY, USER_KEY, DATA_CHANGED } from '../utils/session.js';
 
 // Central axios client. Base URL from env; JWT attached per request; 401 clears the
@@ -11,7 +11,7 @@ const client = axios.create({
 });
 
 client.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const { token } = readSession();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   // Lets the server resolve "today" in the user's time zone rather than its own clock.
   config.headers['X-Time-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;

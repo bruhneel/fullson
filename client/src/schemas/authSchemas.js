@@ -64,6 +64,7 @@ export const profileSchema = z.object({
   heightCm: floatField('Height is required', 100, 250),
   weightKg: floatField('Weight is required', 30, 300),
   goal: z.enum(GOAL_VALUES, { errorMap: () => ({ message: 'Select a goal' }) }),
+  currentPassword: z.string().optional(), // asked for only when the email is being changed
 });
 
 export const targetsSchema = z.object({

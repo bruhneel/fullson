@@ -24,7 +24,7 @@ export function enrichGoal(goal, data, user, today = todayISO()) {
   switch (goal.type) {
     case 'weight': {
       const latest = data.latestWeightKg ?? user.weightKg;
-      const baseline = user.weightKg;
+      const baseline = goal.startValue ?? user.weightKg;
       current = round(latest, 1);
       const denom = target - baseline;
       progress = denom === 0 ? 100 : ((current - baseline) / denom) * 100;

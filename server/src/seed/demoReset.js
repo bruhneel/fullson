@@ -6,17 +6,19 @@ import { Sleep } from '../models/Sleep.js';
 import { Weight } from '../models/Weight.js';
 import { Goal } from '../models/Goal.js';
 import { computePrs } from '../services/prService.js';
-import { isoDaysAgo } from '../utils/dates.js';
 import { demoUsers } from './demoUsers.js';
 import { buildRoutines, buildDemoData } from './demoData.js';
 
 const LOGS = [Routine, Session, Meal, Water, Sleep, Weight, Goal];
+// The once-a-day rebuild is keyed on the server's (UTC) date, never the caller's X-Time-Zone:
+// otherwise alternating time zones would make every demo login wipe and regenerate the data.
+const serverDay = () => new Date().toISOString().slice(0, 10);
 export const DEMO_EMAILS = demoUsers.map((u) => u.email);
 
 // Wipes a demo user's logs and regenerates ~8 weeks of them ending today. Returns counts for logging.
 export async function rebuildDemoLogs(user) {
   await Promise.all(LOGS.map((M) => M.deleteMany({ userId: user._id })));
-  await user.constructor.updateOne({ _id: user._id }, { demoSeededOn: isoDaysAgo(0) });
+  await user.constructor.updateOne({ _id: user._id }, { demoSeededOn: serverDay() });
   const routines = await Routine.create(buildRoutines(user.gender === 'female' ? 0.6 : 1).map((r) => ({ ...r, userId: user._id })));
   const { sessions, meals, water, sleep, weight, goals } = buildDemoData(user, routines);
 
@@ -37,6 +39,6 @@ export async function rebuildDemoLogs(user) {
 export async function freshenDemo(user) {
   if (!DEMO_EMAILS.includes(user.email)) return;
   // Claim today's rebuild atomically so simultaneous demo logins don't both regenerate.
-  const claimed = await user.constructor.updateOne({ _id: user._id, demoSeededOn: { $ne: isoDaysAgo(0) } }, { demoSeededOn: isoDaysAgo(0) });
+  const claimed = await user.constructor.updateOne({ _id: user._id, demoSeededOn: { $ne: serverDay() } }, { demoSeededOn: serverDay() });
   if (claimed.modifiedCount) await rebuildDemoLogs(user);
 }

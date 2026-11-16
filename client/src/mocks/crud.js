@@ -11,6 +11,12 @@ export function makeMockCrud(collection) {
       const user = await userAfterDelay();
       return getStore(user)[collection].sort(byDateDesc);
     },
+    async get(id) {
+      const user = await userAfterDelay();
+      const item = getStore(user)[collection].find((x) => x.id === id);
+      if (!item) throw new Error('Record not found.');
+      return item;
+    },
     async create(payload) {
       const user = await userAfterDelay();
       const data = getStore(user);

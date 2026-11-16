@@ -51,7 +51,8 @@ export function computePlan(user, { activityLevel, pace, sessionsLast30 = 0, avg
   const floor = FLOOR[user.gender] || FLOOR.other;
   const floored = calories < floor;
   if (floored) calories = floor;
-  calories = round(calories, 10);
+  // Ceilings match what PUT /users/me accepts (validators/users.js), so "Apply" can't be rejected.
+  calories = Math.min(8000, round(calories, 10));
 
   // Macros: protein by body weight (higher in a deficit), fat 25–30 % of kcal, carbs fill the rest.
   const proteinPerKg = direction === 'lose' ? 2.0 : direction === 'gain' ? 1.8 : 1.6;
@@ -61,7 +62,7 @@ export function computePlan(user, { activityLevel, pace, sessionsLast30 = 0, avg
 
   // Water: ~35 ml/kg plus ~400 ml per training day averaged over the week. Sleep: 7–9 h band.
   const trainingDaysPerWeek = Math.min(7, Math.round((sessionsLast30 / 30) * 7));
-  const waterMl = round(weightKg * 35 + (trainingDaysPerWeek * 400) / 7, 50);
+  const waterMl = Math.min(8000, round(weightKg * 35 + (trainingDaysPerWeek * 400) / 7, 50));
   const sleepHours = goal === 'build_muscle' ? 8 : 7.5;
 
   const weeklyChange = direction === 'maintain' ? 0 : Math.round(((calories - tdee) * 7) / KCAL_PER_KG * 100) / 100;

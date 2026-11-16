@@ -143,6 +143,27 @@ test('both demos retain sample data without seeding other accounts', async () =>
   assertEmpty(user);
 });
 
+test('"Remember me" off keeps the session out of localStorage', async () => {
+  const tab = new Map();
+  globalThis.sessionStorage = { getItem: (k) => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, String(v)), removeItem: (k) => tab.delete(k) };
+  try {
+    const session = await registerMock(payload());
+    writeSession(session, false);
+    assert.equal(localStorage.getItem(TOKEN_KEY), null);
+    assert.equal(readSession().user.id, session.user.id);
+    writeSession({ ...session, user: { ...session.user, name: 'Renamed' } }); // profile edit: stays in the tab
+    assert.equal(localStorage.getItem(TOKEN_KEY), null);
+    assert.equal(readSession().user.name, 'Renamed');
+    writeSession(session, true);
+    assert.equal(tab.get(TOKEN_KEY), undefined);
+    assert.equal(localStorage.getItem(TOKEN_KEY), session.token);
+    clearSession();
+    assert.equal(readSession().token, null);
+  } finally {
+    delete globalThis.sessionStorage;
+  }
+});
+
 test('a pending write is rejected when the session changes', async () => {
   const a = await signUp();
   const b = await registerMock(payload('second@example.test'));

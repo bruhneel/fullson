@@ -29,7 +29,7 @@ export default function Login() {
   const doLogin = async (values) => {
     try {
       const res = await login(values);
-      setSession(res);
+      setSession(res, Boolean(values.remember));
       toast.success(`Welcome back, ${res.user.name.split(' ')[0]}!`);
       navigate(from, { replace: true });
     } catch (err) {

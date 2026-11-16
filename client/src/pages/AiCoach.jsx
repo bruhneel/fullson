@@ -118,6 +118,9 @@ export default function AiCoach() {
         prefilled.current = true;
         send(q);
       }
+    }).catch(() => {
+      // Insights failed to load: still open the chat instead of spinning forever.
+      if (alive) setLoadingHistory(false);
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,7 +186,7 @@ export default function AiCoach() {
 
             {failed && !sending && (
               <div className="flex justify-center">
-                <button type="button" onClick={() => callApi(failed, messages)} className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-4 py-2 text-label-sm text-danger hover:bg-danger/15">
+                <button type="button" onClick={() => callApi(failed, messages.slice(0, -1)) /* last bubble is the failed message itself */} className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-4 py-2 text-label-sm text-danger hover:bg-danger/15">
                   <RotateCcw size={14} /> Retry last message
                 </button>
               </div>

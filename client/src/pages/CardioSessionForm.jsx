@@ -24,8 +24,8 @@ export default function CardioSessionForm() {
   const { user } = useAuth();
   const activity = ACTIVITY_BY_TYPE[activityType];
 
-  const { data: sessions, loading: loadingEdit } = useFetch(() => (editId ? sessionsApi.list() : Promise.resolve(null)), [editId]);
-  const editing = editId ? (sessions || []).find((s) => s.id === editId) : null;
+  // One record by id (missing or foreign id → null → "Session not found"), not the whole history.
+  const { data: editing, loading: loadingEdit } = useFetch(() => (editId ? sessionsApi.get(editId).catch(() => null) : Promise.resolve(null)), [editId]);
 
   const {
     register: field, handleSubmit, reset, watch, setValue, getValues,

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { User, DEFAULT_TARGETS } from '../models/User.js';
 import { signToken } from '../middleware/auth.js';
@@ -15,10 +16,15 @@ export async function register(req, res) {
   res.status(201).json({ token: signToken(user), user });
 }
 
+// Same cost factor as User.js; the password behind it is random and thrown away.
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 10);
+
 // POST /api/auth/login → { token, user }
 export async function login(req, res) {
   const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+password +tokenVersion');
-  if (!user || !(await user.comparePassword(req.body.password))) {
+  // Unknown email still pays for one bcrypt compare, so response time doesn't reveal which emails exist.
+  const ok = await bcrypt.compare(req.body.password, user ? user.password : DUMMY_HASH);
+  if (!user || !ok) {
     throw new HttpError(401, 'Invalid email or password.');
   }
   await freshenDemo(user);

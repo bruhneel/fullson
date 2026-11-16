@@ -13,6 +13,9 @@ const goalSchema = new mongoose.Schema(
     targetValue: { type: Number, required: true, min: 0.1, max: 1000000 },
     unit: { type: String, required: true, trim: true },
     current: { type: Number, min: 0 },
+    // Weight goals: body weight when the goal was set (server-set). Progress is measured from
+    // here, so editing the profile weight later doesn't move it. Older goals have none.
+    startValue: { type: Number, min: 0 },
     deadline: { type: String, required: true, match: DATE_RE },
     createdAt: { type: String, required: true, match: DATE_RE },
   },

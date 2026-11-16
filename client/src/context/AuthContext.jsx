@@ -20,8 +20,8 @@ function restoreSession() {
 export function AuthProvider({ children }) {
   const [{ token, user }, setState] = useState(restoreSession);
 
-  const setSession = useCallback((session) => {
-    writeSession(session);
+  const setSession = useCallback((session, remember) => {
+    writeSession(session, remember);
     setState(session);
   }, []);
 

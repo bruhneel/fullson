@@ -193,6 +193,7 @@ async function generate(contents, config) {
     if (!text) throw new Error('Empty response');
     return text;
   } catch (err) {
+    if (err instanceof HttpError) throw err; // e.g. "not configured": keep its own message
     // Log the failure class only — never the key or prompt contents.
     console.error(`[ai] ${env.geminiModel} failed: ${err?.name || 'Error'}: ${String(err?.message || '').slice(0, 160)}`);
     throw new HttpError(503, 'The coach is taking too long to answer — please try again in a moment.');

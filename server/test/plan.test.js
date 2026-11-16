@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bmr, computePlan } from '../src/services/planService.js';
+import { enrichGoal } from '../src/services/goalProgressService.js';
+
+test('plan targets stay inside what the profile accepts', () => {
+  const p = computePlan({ gender: 'male', age: 20, weightKg: 300, heightCm: 250, goal: 'build_muscle', dailyTargets: {} }, { activityLevel: 'very', pace: 'faster' });
+  assert.ok(p.waterMl <= 8000, `water ${p.waterMl}`);
+  assert.ok(p.calories <= 8000, `calories ${p.calories}`);
+});
+
+test('weight goal progress is measured from the weight when the goal was set', () => {
+  const goal = (extra) => ({ type: 'weight', targetValue: 70, createdAt: '2026-01-01', deadline: '2099-01-01', toJSON() { return { ...this }; }, ...extra });
+  const user = { weightKg: 75 }; // profile weight edited after the goal was created at 80 kg
+  assert.equal(enrichGoal(goal({ startValue: 80 }), { latestWeightKg: 75 }, user, '2026-06-01').progressReal, 50);
+  assert.equal(enrichGoal(goal(), { latestWeightKg: 75 }, user, '2026-06-01').progressReal, 0); // older goals: profile weight
+});
 
 const man = { gender: 'male', age: 30, weightKg: 80, heightCm: 180, goal: 'maintain' };
 

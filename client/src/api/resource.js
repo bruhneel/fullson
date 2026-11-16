@@ -10,6 +10,7 @@ export function makeResourceApi(path, collection) {
   return {
     list: (params) =>
       USE_MOCK ? mock.list(params) : client.get(`/${path}`, { params }).then((r) => r.data),
+    get: (id) => (USE_MOCK ? mock.get(id) : client.get(`/${path}/${id}`).then((r) => r.data)),
     create: (body) => (USE_MOCK ? mock.create(body) : client.post(`/${path}`, body).then((r) => r.data)),
     update: (id, body) =>
       USE_MOCK ? mock.update(id, body) : client.put(`/${path}/${id}`, body).then((r) => r.data),

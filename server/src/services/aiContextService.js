@@ -20,7 +20,7 @@ async function dailyBuckets(userId, days) {
     Session.aggregate([{ $match: m }, { $group: { _id: '$date', sessions: { $sum: 1 }, minutes: { $sum: '$durationMin' }, kcalOut: { $sum: '$calories' }, volumeKg: { $sum: { $ifNull: ['$volumeKg', 0] } }, strength: { $sum: { $cond: [{ $isArray: '$exercises' }, 1, 0] } } } }]),
     Meal.aggregate([{ $match: m }, { $group: { _id: '$date', kcalIn: { $sum: '$calories' }, proteinG: { $sum: '$proteinG' }, carbsG: { $sum: '$carbsG' }, fatG: { $sum: '$fatG' } } }]),
     Water.aggregate([{ $match: m }, { $group: { _id: '$date', waterMl: { $sum: '$amountMl' } } }]),
-    Sleep.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, { $group: { _id: '$date', sleepH: { $first: '$durationH' }, quality: { $first: '$quality' } } }]),
+    Sleep.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, { $group: { _id: '$date', sleepH: { $last: '$durationH' }, quality: { $last: '$quality' } } }]),
     Weight.aggregate([{ $match: m }, { $sort: { createdAt: 1 } }, { $group: { _id: '$date', weightKg: { $last: '$weightKg' } } }]),
     // Completed working sets per muscle group, per day.
     Session.aggregate([
