@@ -15,3 +15,9 @@ export function GuestRoute() {
   if (isAuthenticated) return <Navigate to="/dashboard" replace />;
   return <Outlet />;
 }
+
+// Inside ProtectedRoute: non-admins get the dashboard (the server also refuses them with 403).
+export function AdminRoute() {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <Outlet /> : <Navigate to="/dashboard" replace />;
+}

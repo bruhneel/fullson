@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import AppLayout from './layouts/AppLayout.jsx';
-import { ProtectedRoute, GuestRoute } from './components/RouteGuards.jsx';
+import { ProtectedRoute, GuestRoute, AdminRoute } from './components/RouteGuards.jsx';
 
 import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
@@ -25,6 +25,7 @@ const Goals = lazy(() => import('./pages/Goals.jsx'));
 const Analytics = lazy(() => import('./pages/Analytics.jsx'));
 const AiCoach = lazy(() => import('./pages/AiCoach.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Admin = lazy(() => import('./pages/Admin.jsx'));
 import NotFound from './pages/NotFound.jsx';
 
 // Dev-only component gallery. In production `import.meta.env.DEV` is false, so the branch
@@ -79,6 +80,9 @@ export default function App() {
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/ai-coach" element={<AiCoach />} />
           <Route path="/profile" element={<Profile />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<Admin />} />
+          </Route>
 
           {/* Legacy routes (bookmarks, old links) */}
           <Route path="/workouts/*" element={<RedirectSplat to="/log/workouts" />} />

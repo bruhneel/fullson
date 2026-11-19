@@ -17,4 +17,7 @@ export const protect = asyncHandler(async (req, res, next) => {
   next();
 });
 
+// After `protect`: only admins pass.
+export const adminOnly = (req, res, next) => next(req.user.role === 'admin' ? undefined : new HttpError(403, 'Admins only.'));
+
 export const signToken = (user) => jwt.sign({ sub: user.id, tv: user.tokenVersion ?? 0 }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });

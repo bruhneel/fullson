@@ -8,6 +8,7 @@ import {
   MessageCircle,
   Moon,
   Settings,
+  Shield,
   Sun,
   User,
   X,
@@ -35,6 +36,7 @@ const TABS = [
 const MENU = [
   { to: '/profile', label: 'Profile & Settings', icon: User },
 ];
+const ADMIN_ITEM = { to: '/admin', label: 'Admin panel', icon: Shield };
 
 function pillClass({ isActive }) {
   return [
@@ -142,7 +144,7 @@ export default function AppLayout() {
                     <p className="text-body-sm text-muted">{user?.email}</p>
                   </div>
                   <div className="my-1 h-px bg-ink/[0.06]" />
-                  {MENU.map(({ to, label, icon: Icon }) => (
+                  {(user?.role === 'admin' ? [...MENU, ADMIN_ITEM] : MENU).map(({ to, label, icon: Icon }) => (
                     <NavLink
                       key={to}
                       to={to}

@@ -12,3 +12,8 @@ export const chatSchema = z.object({
   // Filters from the Analytics page's "Ask AI about this" button (optional).
   analytics: summaryQuery.optional(),
 }).strip();
+
+// POST /api/admin/ai — `userId` focuses the answer on one user (their full 30-day context).
+export const adminChatSchema = chatSchema.omit({ analytics: true }).extend({
+  userId: z.string().regex(/^[0-9a-f]{24}$/i, 'Invalid user id').optional(),
+}).strip();

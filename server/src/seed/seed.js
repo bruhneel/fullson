@@ -18,8 +18,19 @@ const LOGS = [Routine, Session, Meal, Water, Sleep, Weight, Goal];
 // npm run seed — upserts the global exercise library (ids stay stable), wipes the demo accounts and
 // everything they own, then recreates ~8 weeks of logs for each.
 // npm run seed -- --library — only upserts the exercise library (leaves users/logs untouched).
+// npm run seed -- --admin <email> — only promotes that existing account to admin.
 async function main() {
   await mongoose.connect(env.mongoUri);
+
+  const adminAt = process.argv.indexOf('--admin');
+  if (adminAt !== -1) {
+    const email = String(process.argv[adminAt + 1] || '').toLowerCase();
+    const r = await User.updateOne({ email }, { role: 'admin' });
+    await mongoose.disconnect();
+    if (!r.matchedCount) throw new Error(`No account with email "${email}" — register it first.`);
+    console.log(`${email} is now an admin.`);
+    return;
+  }
 
   const lib = await Exercise.bulkWrite(
     exercises.map((ex) => ({ updateOne: { filter: { name: ex.name }, update: { $set: ex }, upsert: true } })),

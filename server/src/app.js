@@ -17,6 +17,7 @@ import goalsRoutes from './routes/goals.js';
 import dashboardRoutes from './routes/dashboard.js';
 import analyticsRoutes from './routes/analytics.js';
 import aiRoutes from './routes/ai.js';
+import adminRoutes from './routes/admin.js';
 import clientErrorRoutes from './routes/clientErrors.js';
 
 export const app = express();
@@ -44,6 +45,7 @@ app.use('/api/goals', goalsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/client-errors', clientErrorRoutes);
 
 app.use(notFound);

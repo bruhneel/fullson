@@ -6,6 +6,7 @@ export const GENDERS = ['male', 'female', 'other'];
 export const GOALS = ['lose_weight', 'build_muscle', 'improve_endurance', 'maintain', 'general_fitness'];
 export const UNITS = ['kg', 'lbs'];
 export const ACTIVITY_TYPES = ['Strength', 'Cardio', 'Cycling', 'Running', 'Swimming', 'Yoga', 'HIIT', 'Sports', 'Other'];
+export const ROLES = ['user', 'admin'];
 export const DEFAULT_TARGETS = { waterMl: 2500, calories: 2150, sleepHours: 8 };
 
 const userSchema = new mongoose.Schema(
@@ -20,6 +21,9 @@ const userSchema = new mongoose.Schema(
     demoSeededOn: { type: String, select: false },
     // Bumped on password change/reset; tokens signed with an older value stop working.
     tokenVersion: { type: Number, default: 0, select: false },
+    // Never settable through the API (register/profile validators strip or reject it); promote with
+    // `npm run seed -- --admin <email>`.
+    role: { type: String, enum: ROLES, default: 'user' },
     gender: { type: String, enum: GENDERS, required: true },
     age: { type: Number, required: true, min: 10, max: 100 },
     heightCm: { type: Number, required: true, min: 100, max: 250 },
