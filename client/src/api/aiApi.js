@@ -5,9 +5,9 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 // POST /api/ai/chat → { reply, insights?, program?, chips? }
 // `analytics` = optional filters from the Analytics page's "Ask AI about this" button.
-export function chat({ message, history, analytics }) {
+export function chat({ message, history, analytics, pending }) {
   if (USE_MOCK) return chatMock({ message, history });
-  return client.post('/ai/chat', { message, history, ...(analytics && { analytics }) }).then((r) => r.data);
+  return client.post('/ai/chat', { message, history, pending, ...(analytics && { analytics }) }).then((r) => r.data);
 }
 
 // Mock: persistent per-user history + insights. Real: GET /api/ai/insights → { history: [], insights }

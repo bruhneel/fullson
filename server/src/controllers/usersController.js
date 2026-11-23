@@ -11,10 +11,10 @@ import { Weight } from '../models/Weight.js';
 import { Activity } from '../models/Activity.js';
 
 // Every collection holding per-user documents (keyed by userId). Add new ones here.
-const OWNED = [Activity, Session, Routine, Goal, Meal, Water, Sleep, Weight];
+const OWNED = [Session, Routine, Goal, Meal, Water, Sleep, Weight];
 import { HttpError } from '../utils/httpError.js';
 import { signToken } from '../middleware/auth.js';
-import { DEMO_EMAILS } from '../seed/demoReset.js';
+import { DEMO_EMAILS } from '../seed/demoUsers.js';
 
 // The demo accounts are shared and their password is public, so a visitor must not be able to
 // lock everyone else out (change the email or password) or delete them.
@@ -28,6 +28,7 @@ export async function updateMe(req, res) {
   const user = req.user;
   if (patch.email && patch.email.toLowerCase() !== user.email) {
     forbidOnDemo(user);
+    if (DEMO_EMAILS.includes(patch.email.toLowerCase())) throw new HttpError(409, 'This email is reserved for a VitalSync demo account.');
     // The email is the account-recovery address, so a stolen session alone must not move it.
     const { password } = await User.findById(user._id).select('+password');
     if (!currentPassword || !(await bcrypt.compare(currentPassword, password))) {
@@ -82,7 +83,7 @@ export async function deleteMe(req, res) {
   if (!(await user.comparePassword(req.body.password))) {
     throw new HttpError(400, 'Password is incorrect.');
   }
-  await Promise.all(OWNED.map((Model) => Model.deleteMany({ userId: user._id })));
+  await Promise.all([Activity, ...OWNED].map((Model) => Model.deleteMany({ userId: user._id })));
   await user.deleteOne();
   res.status(204).end();
 }

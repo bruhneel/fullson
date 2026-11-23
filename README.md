@@ -21,12 +21,12 @@ cors · helmet · morgan · express-rate-limit · dotenv.
 
 ```bash
 npm run install:all                 # root (concurrently) + client + server deps
-cp client/.env.example client/.env  # VITE_USE_MOCK=true runs the client offline
-cp server/.env.example server/.env  # fill MONGO_URI, JWT_SECRET, GEMINI_API_KEY
+cp client/.env.example client/.env  # set VITE_USE_MOCK=false for database-backed login and Coach
+cp server/.env.example server/.env  # fill MONGO_URI, JWT_SECRET and GROQ_API_KEY
 npm run dev                         # client :5173 + server :5000 together
 npm run dev:client                  # client only
 npm run dev:server                  # server only (node --watch)
-npm run seed                        # wipe + reseed the demo accounts (server)
+npm run seed                        # provision the demo accounts and exercise library
 npm run build                       # production client build → client/dist/
 ```
 
@@ -47,7 +47,8 @@ npm run build                       # production client build → client/dist/
 | `MONGO_URI` | MongoDB Atlas connection string — **required** |
 | `JWT_SECRET` · `JWT_EXPIRES_IN` | Token signing secret (64-char hex) and lifetime (`7d`) — **required** |
 | `CLIENT_URL` | The only CORS origin allowed (`http://localhost:5173`) |
-| `GEMINI_API_KEY` · `GEMINI_MODEL` | Google Gemini for the AI Coach (`gemini-3.5-flash-lite`) |
+| `GROQ_API_KEY` · `GROQ_MODEL` | Server-only Groq settings for the member AI Coach. Default model `openai/gpt-oss-120b`. |
+| `GEMINI_API_KEY` · `GEMINI_MODEL` | Server-only settings for Admin Intelligence. |
 
 `server/src/config/env.js` exits at startup if a required var is missing.
 
@@ -82,11 +83,7 @@ record is scoped to the authenticated user (another user's id → 404); auth rou
 `/api/goals` CRUD (enriched list), `GET /api/dashboard`, `GET /api/analytics/summary`, `POST /api/ai/chat` +
 `GET /api/ai/insights`. **The full client contract is implemented.**
 
-**Seed** (`npm run seed`; `npm run seed -- --library` for the library only): upserts the 298-exercise library (ids stable;
-`client/src/mocks/exercises.js` is generated from `server/src/seed/exercises.js`), wipes both demo accounts and all their
-records, then recreates each with 2 routines (user-made PPL + AI Upper/Lower), 8 weeks of logs — 27 progressive
-strength sessions (PRs computed in date order) + ~21 cardio sessions, ~190 meals, 112 water entries, 56 nights of
-sleep, 19 weigh-ins — and 6 goals spanning in-progress / completed / overdue.
+**Seed** (`npm run seed`) upserts the exercise library and provisions Aarav and Diya with separate sample records using the standard member authentication model. Run it after configuring the server and before using the demos in API mode. Demo provisioning requires a MongoDB replica set or sharded cluster. Repeating setup preserves existing demo account IDs and logs. The sample dates are anchored to first provisioning. Use `npm run seed -- --library` to update just the exercise library.
 
 ## Demo accounts (mock mode)
 
@@ -226,36 +223,11 @@ are treated as unset. Server-side every number comes from MongoDB aggregation pi
 `$unionWith` across the five log collections for the streak, `$project`ed table rows) — only the ≤ range-length daily
 buckets and the table rows are materialised in JS. `weight` trend values are `null` on days without a weigh-in.
 
-**AI Coach** — `POST /api/ai/chat` with the running `history` (last 10 messages are used) returns a `reply`,
-`insights` (5 cards computed **in code** from the DB, never by the model — `[{ key: workouts|energy|muscle|sleep|water,
-label, value, sub, delta?, empty }]`, `empty: true` → neutral "no data" state), and optionally a `program` (routine body
-without ids — rendered as a card with "Save to My Programs") or `chips` (follow-up choices the client renders as buttons).
-Not medical advice.
+**AI Coach** uses `POST /api/ai/chat` for authenticated member questions. Set `GROQ_API_KEY` and optional `GROQ_MODEL` in the server environment, then restart the API. The default model is `openai/gpt-oss-120b`. Use a model that supports JSON object mode. The member API sends at most ten recent messages and relevant aggregates for the authenticated user. It uses a structured request to identify topics and continue intake for target plans or workout programs. The browser can retry a failed request without adding another user message.
 
-- **Provider**: Google Gemini via `@google/genai`; model from `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). The key
-  never leaves the server.
-- **Context** (`services/aiContextService.js`): profile + daily targets; last 30 days as **aggregates only** (this
-  week / last week / 30-day rollups, 4-week trend, last 7 days per day: sessions, minutes, volume, sets per muscle,
-  kcal + macros, water vs target, sleep hours/quality, weight); active goals with progress. When the request carries
-  `analytics` filters (from Analytics › "Ask AI about this"), that filtered summary is included too. The exercise
-  library (ids + names) is added only for program generation. Everything is scoped to `req.user`.
-- **System prompt**: answers only from the context and says when data isn't logged; numbers-based; no diagnoses
-  (refers to a professional for pain/injury/symptoms); declines unsafe restriction or overtraining; concise; no
-  device/wearable suggestions.
-- **Programs**: a training-split request with missing days-per-week / equipment / experience returns a question +
-  `chips` instead of guessing (goal defaults from the profile). Once known, Gemini is called in JSON mode with a
-  `responseSchema`; the result is validated with zod and every `exerciseId` must exist in the library — invalid output
-  is sent back for one retry, then a friendly 502. Saved programs post to `/api/routines` with `source: "ai"` and keep
-  `exerciseId` per exercise.
-- **Daily-target plans** (`services/planService.js`): asking about calories / macros / water / sleep / "set my targets"
-  triggers a short intake — activity level (or "use my logged workouts") and, for lose/gain goals, pace; every
-  question has a Skip/default. Targets are **computed in code**: Mifflin-St Jeor BMR × activity factor → TDEE,
-  goal-adjusted by pace (deficit capped at 20 % of TDEE, never below 1500 / 1200 kcal), protein 1.6–2.0 g/kg, fat
-  25–30 %, carbs the remainder, water ≈ 35 ml/kg + training bonus, sleep 7.5–8 h. Gemini only explains the numbers.
-  The response carries `plan` and the client card can **Apply as daily targets** (`PUT /api/users/me`) or **Add as
-  goals** (water / sleep / weight via `POST /api/goals`).
-- **Safeguards**: 25 s timeout → 503 `{ message }`; per-user rate limit; failures logged by error class only (no key,
-  no prompt).
+- `aiContextService.js` calculates calendar-week comparisons, recent logs and relevant totals. Missing logs are represented explicitly and are separate from measured zeros. Data is scoped to the authenticated user. Admin Intelligence uses its own provider and authentication.
+- `planService.js` calculates personalized targets. The model explains the results and the existing card can apply the targets or create goals. Program generation uses exercise IDs checked against the server's library and the selected equipment.
+- Groq requests have a deadline and map rate-limit and provider failures to a retry prompt. The default model uses schema-constrained intent and program responses. Provider payloads and credentials are excluded from logs.
 - In mock mode (`VITE_USE_MOCK=true`) the client's keyword-routed mock coach still works unchanged.
 
 ## Routes

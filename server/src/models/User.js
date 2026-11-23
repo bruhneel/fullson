@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
     // Password reset: sha256 of the emailed token + expiry. Never returned by default.
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
-    // Demo accounts only: the day their sample logs were last generated (see seed/demoReset.js).
+    // Demo accounts only: trusted provisioning marker (see seed/demoProvision.js).
     demoSeededOn: { type: String, select: false },
     // Bumped on password change/reset; tokens signed with an older value stop working.
     tokenVersion: { type: Number, default: 0, select: false },

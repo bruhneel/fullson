@@ -20,6 +20,7 @@ export function errorHandler(err, req, res, next) { // eslint-disable-line no-un
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') { status = 401; message = 'Session expired. Please log in again.'; }
 
   if (status >= 500) console.error(err);
+  if (status === 429 && Number.isInteger(err.retryAfter)) res.set('Retry-After', String(err.retryAfter));
   const body = { message };
   if (errors) body.errors = errors;
   if (env.isDev && status >= 500) body.stack = err.stack;

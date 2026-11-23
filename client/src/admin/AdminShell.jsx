@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, BarChart3, ClipboardList, LayoutDashboard, Settings, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -16,6 +16,7 @@ const navigation = [
 ];
 
 export function AdminLogin() {
+  const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -23,6 +24,8 @@ export function AdminLogin() {
 
   async function submit(event) {
     event.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
     const { email, password } = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError(null);
@@ -33,6 +36,7 @@ export function AdminLogin() {
     } catch (err) {
       setError(adminError(err));
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }

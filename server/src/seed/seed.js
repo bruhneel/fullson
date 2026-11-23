@@ -1,55 +1,24 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
 import { Exercise } from '../models/Exercise.js';
-import { Routine } from '../models/Routine.js';
-import { Session } from '../models/Session.js';
-import { Meal } from '../models/Meal.js';
-import { Water } from '../models/Water.js';
-import { Sleep } from '../models/Sleep.js';
-import { Weight } from '../models/Weight.js';
-import { Goal } from '../models/Goal.js';
-import { demoUsers } from './demoUsers.js';
 import { exercises } from './exercises.js';
-import { rebuildDemoLogs } from './demoReset.js';
+import { provisionDemos } from './demoProvision.js';
 
-const LOGS = [Routine, Session, Meal, Water, Sleep, Weight, Goal];
-
-// npm run seed — upserts the global exercise library (ids stay stable), wipes the demo accounts and
-// everything they own, then recreates ~8 weeks of logs for each.
-// npm run seed -- --library — only upserts the exercise library (leaves users/logs untouched).
-async function main() {
+try {
   await mongoose.connect(env.mongoUri);
-
-  const lib = await Exercise.bulkWrite(
-    exercises.map((ex) => ({ updateOne: { filter: { name: ex.name }, update: { $set: ex }, upsert: true } })),
+  const library = await Exercise.bulkWrite(
+    exercises.map((exercise) => ({
+      updateOne: { filter: { name: exercise.name }, update: { $set: exercise }, upsert: true },
+    })),
   );
-  console.log(`Exercise library: ${lib.upsertedCount} added, ${lib.modifiedCount} updated, ${exercises.length} total`);
-  if (process.argv.includes('--library')) {
-    await mongoose.disconnect();
-    console.log('Library-only seed complete.');
-    return;
+  console.log(`Exercise library: ${library.upsertedCount} added, ${exercises.length} total.`);
+  if (!process.argv.includes('--library')) {
+    await provisionDemos();
+    console.log('Aarav and Diya demo accounts are ready.');
   }
-
-  const emails = demoUsers.map((u) => u.email);
-  const old = await User.find({ email: { $in: emails } }).select('_id');
-  const ids = old.map((u) => u._id);
-  if (ids.length) {
-    const wiped = await Promise.all(LOGS.map((M) => M.deleteMany({ userId: { $in: ids } })));
-    console.log(`Wiped ${wiped.reduce((a, r) => a + r.deletedCount, 0)} records of ${ids.length} demo user(s)`);
-    await User.deleteMany({ _id: { $in: ids } });
-  }
-
-  for (const data of demoUsers) {
-    const user = await User.create(data);
-    const n = await rebuildDemoLogs(user);
-    console.log(`${user.email}: ${n.routines} routines, ${n.sessions} sessions (${n.strength} strength, ${n.prCount} PRs), ${n.meals} meals, ${n.water} water, ${n.sleep} sleep, ${n.weight} weight, ${n.goals} goals`);
-  }
+} catch (error) {
+  console.error('Seed setup failed:', error.message);
+  process.exitCode = 1;
+} finally {
   await mongoose.disconnect();
-  console.log('Seed complete.');
 }
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});

@@ -28,6 +28,8 @@ export const env = {
   // Password-reset email (Resend HTTP API). Unset = reset links are only printed in development.
   resendApiKey: process.env.RESEND_API_KEY || '',
   mailFrom: process.env.MAIL_FROM || '',
+  groqApiKey: process.env.GROQ_API_KEY?.trim() || '',
+  groqModel: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
 };

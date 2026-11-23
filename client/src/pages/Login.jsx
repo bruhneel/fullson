@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -10,7 +11,10 @@ import AuthShell from '../components/auth/AuthShell.jsx';
 import PasswordInput from '../components/auth/PasswordInput.jsx';
 import { Button, Input } from '../components/ui/index.js';
 
+const DEMO_EMAILS = new Set(demoUsers.map(({ email }) => email));
+
 export default function Login() {
+  const pending = useRef(false);
   const { setSession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,17 +31,22 @@ export default function Login() {
   });
 
   const doLogin = async (values) => {
+    if (pending.current) return;
+    pending.current = true;
     try {
       const res = await login(values);
       setSession(res, Boolean(values.remember));
       toast.success(`Welcome back, ${res.user.name.split(' ')[0]}!`);
-      navigate(from, { replace: true });
+      navigate(DEMO_EMAILS.has(values.email.toLowerCase()) ? '/dashboard' : from, { replace: true });
     } catch (err) {
       toast.error(err?.response?.data?.message || err.message || 'Login failed');
+    } finally {
+      pending.current = false;
     }
   };
 
   const fillDemo = (u) => {
+    if (pending.current || isSubmitting) return;
     setValue('email', u.email);
     setValue('password', DEMO_PASSWORD);
     handleSubmit(doLogin)();
@@ -86,12 +95,14 @@ export default function Login() {
           </Button>
         </form>
 
+        <Link to="/admin/login" className="block text-center text-body-sm font-medium text-accent hover:underline">Admin sign-in</Link>
+
         <div className="flex items-center gap-3 text-label-xs uppercase tracking-widest text-muted">
           <span className="h-px flex-1 bg-ink/10" /> Demo accounts <span className="h-px flex-1 bg-ink/10" />
         </div>
         <div className="grid grid-cols-2 gap-3">
           {demoUsers.map((u) => (
-            <Button key={u.id} variant="secondary" size="sm" onClick={() => fillDemo(u)}>
+            <Button key={u.id} variant="secondary" size="sm" disabled={isSubmitting} onClick={() => fillDemo(u)}>
               {u.gender === 'male' ? '♂' : '♀'} {u.name.split(' ')[0]}
             </Button>
           ))}

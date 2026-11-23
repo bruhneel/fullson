@@ -50,6 +50,7 @@ export default function AiCoach() {
   const [savingIdx, setSavingIdx] = useState(null);
   const scrollRef = useRef(null);
   const prefilled = useRef(false);
+  const inFlight = useRef(false);
   const { data: routines, refetch: refetchRoutines } = useFetch(routinesApi.list, []);
   const savedNames = new Set((routines || []).filter((r) => r.source === 'ai').map((r) => r.name));
   // Filters carried over from Analytics › "Ask AI about this" (only present on that hand-off).
@@ -58,31 +59,43 @@ export default function AiCoach() {
     return Object.keys(f).length ? f : undefined;
   }, [params]);
 
-  // Send to the API without re-pushing the user bubble (shared by send + retry).
-  const callApi = async (msg, prior) => {
+  async function callApi(request) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSending(true);
     setFailed(null);
     try {
-      // The server reads only the last 10 turns and rejects more than 50, so never send the whole chat.
-      const res = await aiApi.chat({ message: msg, history: prior.slice(-10).map(({ role, content }) => ({ role, content })), analytics });
-      setMessages((m) => [...m, { role: 'assistant', content: res.reply, program: res.program, plan: res.plan, chips: res.chips }]);
+      const res = await aiApi.chat(request);
+      setMessages((prior) => [
+        ...prior,
+        { role: 'assistant', content: res.reply, program: res.program, plan: res.plan, chips: res.chips, pending: res.pending },
+      ]);
       if (res.insights) setInsights(res.insights);
-    } catch (e) {
-      setFailed(msg);
-      toast.error('Coach is unavailable — tap retry.');
+    } catch (error) {
+      setFailed({
+        request,
+        message: error?.response?.data?.message || 'Coach could not connect. Please retry.',
+      });
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
-  };
+  }
 
-  const send = (text) => {
-    const msg = (text ?? input).trim();
-    if (!msg || sending) return;
+  function send(text, prior = messages) {
+    const message = (text ?? input).trim();
+    if (!message || inFlight.current) return;
+    const recent = prior.slice(-10);
+    const pending = recent.findLast((entry) => entry.role === 'assistant')?.pending;
     setInput('');
-    const prior = messages;
-    setMessages((m) => [...m, { role: 'user', content: msg }]);
-    callApi(msg, prior);
-  };
+    setMessages([...prior, { role: 'user', content: message }]);
+    callApi({
+      message,
+      history: recent.map(({ role, content }) => ({ role, content: content.slice(0, 4000) })),
+      analytics,
+      pending,
+    });
+  }
 
   const saveProgram = async (program, idx) => {
     setSavingIdx(idx);
@@ -116,7 +129,7 @@ export default function AiCoach() {
       const q = params.get('q');
       if (q && history.length === 0 && !prefilled.current) {
         prefilled.current = true;
-        send(q);
+        send(q, history);
       }
     }).catch(() => {
       // Insights failed to load: still open the chat instead of spinning forever.
@@ -131,7 +144,7 @@ export default function AiCoach() {
   }, [messages, sending]);
 
   const onKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       send();
     }
@@ -159,7 +172,7 @@ export default function AiCoach() {
             ) : (
               messages.map((msg, i) => (
                 <Bubble key={i} role={msg.role} chips={i === messages.length - 1 ? msg.chips : null} onChip={send} disabled={sending}>
-                  {msg.content}
+                  <p>{msg.content}</p>
                   {msg.plan && <PlanCard plan={msg.plan} disabled={sending} />}
                   {msg.program && (
                     <ProgramCard
@@ -185,8 +198,9 @@ export default function AiCoach() {
             )}
 
             {failed && !sending && (
-              <div className="flex justify-center">
-                <button type="button" onClick={() => callApi(failed, messages.slice(0, -1)) /* last bubble is the failed message itself */} className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-4 py-2 text-label-sm text-danger hover:bg-danger/15">
+              <div className="space-y-2 text-center">
+                <p role="alert" className="text-body-sm text-danger">{failed.message}</p>
+                <button type="button" onClick={() => callApi(failed.request)} className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-4 py-2 text-label-sm text-danger hover:bg-danger/15">
                   <RotateCcw size={14} /> Retry last message
                 </button>
               </div>
@@ -198,7 +212,7 @@ export default function AiCoach() {
             <p className="mb-1.5 flex items-center gap-1 text-label-xs uppercase tracking-wider text-muted"><Sparkles size={12} /> Suggested questions</p>
             <div className="flex flex-wrap gap-2">
               {CHIPS.map((c) => (
-                <button key={c} type="button" disabled={sending} onClick={() => send(c)} className="rounded-full border border-ink/10 bg-sage-mist px-3 py-1.5 text-label-sm text-ink transition-colors hover:border-primary/40 disabled:opacity-50">
+                <button key={c} type="button" disabled={sending || loadingHistory} onClick={() => send(c)} className="rounded-full border border-ink/10 bg-sage-mist px-3 py-1.5 text-label-sm text-ink transition-colors hover:border-primary/40 disabled:opacity-50">
                   {c}
                 </button>
               ))}
@@ -211,7 +225,8 @@ export default function AiCoach() {
               <textarea
                 rows={1}
                 value={input}
-                disabled={sending}
+                disabled={sending || loadingHistory}
+                maxLength={2000}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKeyDown}
                 placeholder="Ask VitalSync anything about your recovery, workouts or diet…"
@@ -220,7 +235,7 @@ export default function AiCoach() {
               <button
                 type="button"
                 onClick={() => send()}
-                disabled={sending || !input.trim()}
+                disabled={sending || loadingHistory || !input.trim()}
                 aria-label="Send"
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-dark text-on-primary transition-colors hover:bg-primary disabled:opacity-50"
               >

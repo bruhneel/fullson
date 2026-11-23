@@ -3,7 +3,6 @@ import { Meal } from '../models/Meal.js';
 import { Water } from '../models/Water.js';
 import { Sleep } from '../models/Sleep.js';
 import { Weight } from '../models/Weight.js';
-import { Exercise } from '../models/Exercise.js';
 import { computeGoals } from './goalProgressService.js';
 import { summary as analyticsSummary } from './analyticsService.js';
 import { isoDaysAgo, listDays } from '../utils/dates.js';
@@ -15,7 +14,7 @@ const fmtHM = (h) => `${Math.floor(h)}h ${Math.round((h % 1) * 60)}m`;
 // so at most N rows per collection reach JS.
 async function dailyBuckets(userId, days) {
   const from = isoDaysAgo(days - 1);
-  const m = { userId, date: { $gte: from } };
+  const m = { userId, date: { $gte: from, $lte: isoDaysAgo(0) } };
   const [sessions, meals, water, sleep, weight, muscles] = await Promise.all([
     Session.aggregate([{ $match: m }, { $group: { _id: '$date', sessions: { $sum: 1 }, minutes: { $sum: '$durationMin' }, kcalOut: { $sum: '$calories' }, volumeKg: { $sum: { $ifNull: ['$volumeKg', 0] } }, strength: { $sum: { $cond: [{ $isArray: '$exercises' }, 1, 0] } } } }]),
     Meal.aggregate([{ $match: m }, { $group: { _id: '$date', kcalIn: { $sum: '$calories' }, proteinG: { $sum: '$proteinG' }, carbsG: { $sum: '$carbsG' }, fatG: { $sum: '$fatG' } } }]),
@@ -61,17 +60,18 @@ function rollup(rows, target) {
   const sleep = present(rows, 'sleepH');
   const weights = present(rows, 'weightKg');
   return {
-    days: rows.length,
+    from: rows[0]?.date, through: rows.at(-1)?.date, days: rows.length,
     sessions: sumBy(rows, 'sessions'),
     strengthSessions: sumBy(rows, 'strength'),
     activeMinutes: sumBy(rows, 'minutes'),
     volumeKg: round(sumBy(rows, 'volumeKg')),
-    setsByMuscle: topMuscles(rows, 8),
+    setsByMuscle: topMuscles(rows, Infinity),
     avgKcalIn: kcal.length ? round(avg(kcal)) : null,
     avgProteinG: kcal.length ? round(avg(present(rows, 'proteinG'))) : null,
     avgCarbsG: kcal.length ? round(avg(present(rows, 'carbsG'))) : null,
     avgFatG: kcal.length ? round(avg(present(rows, 'fatG'))) : null,
     daysWithMeals: kcal.length,
+    totalWaterMl: water.length ? sumBy(rows, 'waterMl') : null,
     avgWaterMl: water.length ? round(avg(water)) : null,
     waterTargetHitDays: water.filter((v) => v >= (target.waterMl || 2500)).length,
     daysWithWater: water.length,
@@ -84,46 +84,96 @@ function rollup(rows, target) {
   };
 }
 
-// Compact, user-scoped context for the coach prompt. Aggregates only — never raw rows.
-export async function buildContext(user, { includeLibrary = false, analytics = null } = {}) {
-  const target = user.dailyTargets || {};
-  const [rows30, goals, library, analyticsSummaryData] = await Promise.all([
-    dailyBuckets(user._id, 30),
-    computeGoals(user),
-    includeLibrary ? Exercise.find().select('name primaryMuscle equipment').sort({ name: 1 }).lean() : null,
-    analytics ? analyticsSummary(user, analytics) : null,
-  ]);
-  const last7 = rows30.slice(-7);
-  const prev7 = rows30.slice(-14, -7);
-  const weeks = [0, 1, 2, 3].map((i) => {
-    const chunk = rows30.slice(Math.max(0, rows30.length - 7 * (i + 1)), rows30.length - 7 * i);
-    const r = rollup(chunk, target);
-    return { weekEnding: chunk.at(-1).date, sessions: r.sessions, activeMinutes: r.activeMinutes, volumeKg: r.volumeKg, avgKcalIn: r.avgKcalIn, avgSleepH: r.avgSleepH, avgWaterMl: r.avgWaterMl };
-  }).reverse();
+const fields = {
+  workouts: ['sessions', 'strengthSessions', 'activeMinutes', 'volumeKg', 'setsByMuscle'],
+  nutrition: ['avgKcalIn', 'avgProteinG', 'avgCarbsG', 'avgFatG', 'daysWithMeals'],
+  water: ['totalWaterMl', 'avgWaterMl', 'waterTargetHitDays', 'daysWithWater'],
+  sleep: ['avgSleepH', 'avgSleepQuality', 'nightsLogged'],
+  body: ['weightStartKg', 'weightEndKg', 'weighIns'],
+};
+const dayFields = {
+  workouts: ['sessions', 'minutes', 'volumeKg'],
+  nutrition: ['kcalIn', 'proteinG', 'carbsG', 'fatG'],
+  water: ['waterMl'], sleep: ['sleepH', 'quality'], body: ['weightKg'],
+};
+const pick = (record, names) => Object.fromEntries(names.map((name) => [name, record[name]]));
 
-  return {
-    today: isoDaysAgo(0),
-    profile: {
-      age: user.age, gender: user.gender, heightCm: user.heightCm, weightKg: user.weightKg, goal: String(user.goal).replace(/_/g, ' '),
-      dailyTargets: target, targetWeightKg: user.targetWeightKg, unitPreference: user.unitPreference,
-    },
-    thisWeek: rollup(last7, target),
-    lastWeek: rollup(prev7, target),
-    last30Days: rollup(rows30, target),
-    weeklyTrend: weeks,
-    last7Days: last7.map(({ setsByMuscle, ...r }) => r),
-    goals: goals.map((g) => ({ title: g.title, type: g.type, target: `${g.targetValue} ${g.unit}`, current: `${g.current} ${g.unit}`, progressPct: g.progressReal, status: g.status, deadline: g.deadline })),
-    ...(analyticsSummaryData && {
-      analyticsView: {
-        filters: analyticsSummaryData.meta,
-        kpis: analyticsSummaryData.kpis,
-        weeklyTotals: analyticsSummaryData.weekly,
-        workoutSplit: analyticsSummaryData.workoutSplit,
-        records: analyticsSummaryData.table.length,
-      },
-    }),
-    ...(library && { exerciseLibrary: library.map((e) => ({ id: e._id.toString(), name: e.name, muscle: e.primaryMuscle, equipment: e.equipment })) }),
-  };
+// Only the requested topics reach Groq. Database queries are always scoped to the authenticated user.
+export async function buildContext(user, { topics, analytics, window = 'general' }) {
+  const selected = topics.filter((topic) => fields[topic]);
+  const target = user.dailyTargets || {};
+  const today = isoDaysAgo(0);
+  const [rows, goals, analyticsData] = await Promise.all([
+    selected.length ? dailyBuckets(user._id, 30) : [],
+    topics.includes('goals') ? computeGoals(user) : [],
+    analytics && topics.includes('analytics') ? analyticsSummary(user, analytics) : null,
+  ]);
+  const context = { today };
+
+  if (rows.length) {
+    const weekdaysElapsed = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7 + 1;
+    const periods = {
+      thisWeek: rows.slice(-weekdaysElapsed),
+      lastWeek: rows.slice(-weekdaysElapsed - 7, -weekdaysElapsed),
+      lastSevenDays: rows.slice(-7),
+      precedingSevenDays: rows.slice(-14, -7),
+      last30Days: rows,
+    };
+    const aggregateFields = ['from', 'through', 'days', ...selected.flatMap((topic) => fields[topic])];
+    context.weekStartsOn = 'Monday';
+    const included = {
+      today: ['lastSevenDays'],
+      calendar_week: ['thisWeek', 'lastWeek'],
+      previous_week: ['lastWeek'],
+      rolling_week: ['lastSevenDays', 'precedingSevenDays'],
+      month: ['last30Days'],
+      general: ['thisWeek', 'lastWeek', 'last30Days'],
+    };
+    for (const key of included[window] || included.general) {
+      const days = periods[key];
+      const summary = rollup(days, target);
+      context[key] = pick(summary, aggregateFields);
+      if (selected.includes('workouts')) {
+        const lowest = summary.setsByMuscle.at(-1)?.sets;
+        context[key].leastTrainedAmongLoggedMuscles = summary.setsByMuscle.filter(({ sets }) => sets === lowest);
+      }
+    }
+    const [current, previous] = [context.thisWeek, context.lastWeek];
+    if (selected.includes('water') && current && previous) {
+      context.waterComparison = {
+        thisWeekToDate: current.totalWaterMl,
+        lastWeekFull: previous.totalWaterMl,
+        loggedTotalDifferenceMl: current.totalWaterMl == null || previous.totalWaterMl == null
+          ? null : current.totalWaterMl - previous.totalWaterMl,
+        thisWeekLoggedDays: current.daysWithWater,
+        lastWeekLoggedDays: previous.daysWithWater,
+      };
+    }
+    const daily = ['date', ...selected.flatMap((topic) => dayFields[topic])];
+    if (window === 'today' || window === 'general') {
+      context.todayLogs = pick(rows.at(-1), daily);
+      context.yesterday = pick(rows.at(-2), daily);
+    }
+    if (window === 'rolling_week') context.recentDays = rows.slice(-7).map((row) => pick(row, daily));
+  }
+
+  if (topics.includes('workouts') || topics.includes('body')) context.unitPreference = user.unitPreference;
+  if (topics.includes('workouts') || topics.includes('goals')) context.fitnessGoal = user.goal;
+  if (topics.includes('nutrition') || topics.includes('sleep') || topics.includes('water')) {
+    const targetFields = { nutrition: 'calories', sleep: 'sleepHours', water: 'waterMl' };
+    context.targets = pick(target, selected.map((topic) => targetFields[topic]).filter(Boolean));
+  }
+  if (topics.includes('goals')) {
+    context.goals = goals.slice(0, 12).map((goal) => pick(goal, ['type', 'unit', 'targetValue', 'current', 'progressReal', 'status', 'deadline']));
+  }
+  if (analyticsData) {
+    context.analyticsView = {
+      filters: analyticsData.meta, kpis: analyticsData.kpis,
+      weeklyTotals: analyticsData.weekly, workoutSplit: analyticsData.workoutSplit,
+      records: analyticsData.table.length,
+    };
+  }
+  return context;
 }
 
 // Insight cards — computed in code from the DB (never by the model). Same keys/shape as the

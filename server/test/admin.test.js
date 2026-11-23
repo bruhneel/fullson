@@ -16,6 +16,7 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
   process.env.CLIENT_URL = origin;
   process.env.JWT_SECRET = 'isolated-test-only-session-secret-long';
   process.env.GEMINI_API_KEY = 'fixture-provider-key';
+  process.env.GROQ_API_KEY = 'fixture-coach-key';
   process.env.TRUST_PROXY = '0';
   process.env.NODE_ENV = 'test';
   const { app } = await import('../src/app.js');
@@ -129,8 +130,17 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
   let sawMemberCoach = false;
   t.mock.method(globalThis, 'fetch', async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
-    assert.match(url, /generativelanguage\.googleapis\.com/);
     const request = JSON.parse(init?.body ?? await input.text());
+    if (url === 'https://api.groq.com/openai/v1/chat/completions') {
+      assert.doesNotMatch(JSON.stringify(request), /query_platform_analytics|earlier@example|ops@example/);
+      if (request.response_format) {
+        return Response.json({ choices: [{ message: { content: '{"kind":"chat","topics":[]}' } }] });
+      }
+      sawMemberCoach = true;
+      assert.match(JSON.stringify(request), /VitalSync Coach/);
+      return Response.json({ choices: [{ message: { content: 'I can help with your own activity.' } }] });
+    }
+    assert.match(url, /generativelanguage\.googleapis\.com/);
     if (request.tools?.length) {
       receivedPlan = true;
       assert.deepEqual(request.tools.flatMap((tool) => tool.functionDeclarations.map((definition) => definition.name)), ['query_platform_analytics']);
@@ -139,10 +149,7 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
         functionCall: { name: 'query_platform_analytics', args: { metric: 'registrations' } },
       }] } }] });
     }
-    sawMemberCoach = true;
-    assert.match(JSON.stringify(request), /VitalSync Coach/);
-    assert.doesNotMatch(JSON.stringify(request), /query_platform_analytics|earlier@example|ops@example/);
-    return Response.json({ candidates: [{ content: { role: 'model', parts: [{ text: 'I can help with your own activity.' }] } }] });
+    assert.fail('Unexpected provider request');
   });
   const response = await call('/admin/assistant', { method: 'POST', cookie, body: { message: 'Show me registrations', history: [], range } });
   assert.equal(response.status, 200, await response.clone().text());
@@ -178,4 +185,23 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
   assert.ok(entries.some((entry) => entry.action === 'assistant.query'));
   assert.equal((await call('/admin/logout', { method: 'POST', cookie })).status, 204);
   assert.equal((await call('/admin/me', { cookie })).status, 401);
+
+  const { provisionDemos } = await import('../src/seed/demoProvision.js');
+  const { demoUsers } = await import('../src/seed/demoUsers.js');
+  const { Session } = await import('../src/models/Session.js');
+  await provisionDemos();
+  const signatures = async () => Promise.all(demoUsers.map(async ({ email, password }) => {
+    const signIn = await call('/auth/login', { method: 'POST', body: { email, password } });
+    assert.equal(signIn.status, 200);
+    const { user } = await signIn.json();
+    const sessions = await Session.find({ userId: user.id }).select('_id').sort('_id').lean();
+    assert.ok(sessions.length > 0);
+    return { id: user.id, sessions: sessions.map(({ _id }) => String(_id)) };
+  }));
+  const initial = await signatures();
+  assert.notEqual(initial[0].id, initial[1].id);
+  await provisionDemos();
+  assert.deepEqual(await signatures(), initial);
+  const reserved = await call('/auth/register', { method: 'POST', body: { ...account, email: demoUsers[0].email } });
+  assert.equal(reserved.status, 409);
 });

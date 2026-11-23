@@ -31,3 +31,5 @@ export const demoUsers = [
     favoriteActivityTypes: ['Yoga', 'Swimming'],
   },
 ];
+
+export const DEMO_EMAILS = demoUsers.map(({ email }) => email);

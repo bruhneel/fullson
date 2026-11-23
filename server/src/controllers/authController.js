@@ -5,11 +5,12 @@ import { env } from '../config/env.js';
 import { User, DEFAULT_TARGETS } from '../models/User.js';
 import { signToken } from '../middleware/auth.js';
 import { HttpError } from '../utils/httpError.js';
-import { freshenDemo } from '../seed/demoReset.js';
+import { DEMO_EMAILS } from '../seed/demoUsers.js';
 
 // POST /api/auth/register → { token, user }
 export async function register(req, res) {
   const { confirmPassword, ...data } = req.body;
+  if (DEMO_EMAILS.includes(data.email.toLowerCase())) throw new HttpError(409, 'This email is reserved for a VitalSync demo account.');
   if (await User.exists({ email: data.email.toLowerCase() })) {
     throw new HttpError(409, 'An account with this email already exists.');
   }
@@ -29,7 +30,6 @@ export async function login(req, res) {
   if (!user || !ok || user.role === 'ADMIN' || user.status !== 'active') {
     throw new HttpError(401, 'Invalid email or password.');
   }
-  await freshenDemo(user);
   await User.updateOne({ _id: user._id }, { $max: { lastLoginAt: new Date() } }, { timestamps: false });
   recordActivity(user, 'Login');
   res.json({ token: signToken(user), user });
