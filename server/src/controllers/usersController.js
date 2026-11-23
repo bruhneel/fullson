@@ -8,8 +8,10 @@ import { Water } from '../models/Water.js';
 import { Sleep } from '../models/Sleep.js';
 import { Weight } from '../models/Weight.js';
 
+import { Activity } from '../models/Activity.js';
+
 // Every collection holding per-user documents (keyed by userId). Add new ones here.
-const OWNED = [Session, Routine, Goal, Meal, Water, Sleep, Weight];
+const OWNED = [Activity, Session, Routine, Goal, Meal, Water, Sleep, Weight];
 import { HttpError } from '../utils/httpError.js';
 import { signToken } from '../middleware/auth.js';
 import { DEMO_EMAILS } from '../seed/demoReset.js';
@@ -52,7 +54,7 @@ export async function updatePassword(req, res) {
     throw new HttpError(400, 'Current password is incorrect.');
   }
   user.password = req.body.newPassword;
-  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // signs out every other device
+  user.$inc('tokenVersion', 1); // signs out every other device
   await user.save();
   res.json({ ok: true, token: signToken(user) }); // this device stays signed in
 }

@@ -18,6 +18,7 @@ import dashboardRoutes from './routes/dashboard.js';
 import analyticsRoutes from './routes/analytics.js';
 import aiRoutes from './routes/ai.js';
 import clientErrorRoutes from './routes/clientErrors.js';
+import adminRoutes from './admin/routes.js';
 
 export const app = express();
 
@@ -28,9 +29,10 @@ app.use(cors({ origin: env.clientUrl, credentials: true, maxAge: 600 }));
 app.use(express.json({ limit: '1mb' }));
 // Run each request in the caller's time zone so date helpers resolve their "today".
 app.use((req, res, next) => requestZone.run(req.get('X-Time-Zone') || null, next));
-if (env.isDev) app.use(morgan('dev'));
+if (env.isDev) app.use(morgan('dev', { skip: (req) => req.originalUrl.startsWith('/api/admin') }));
 
 app.use('/api/health', healthRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/exercises', exercisesRoutes);

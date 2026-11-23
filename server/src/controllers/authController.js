@@ -1,3 +1,4 @@
+import { recordActivity } from '../admin/activity.js';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
@@ -12,7 +13,8 @@ export async function register(req, res) {
   if (await User.exists({ email: data.email.toLowerCase() })) {
     throw new HttpError(409, 'An account with this email already exists.');
   }
-  const user = await User.create({ ...data, dailyTargets: { ...DEFAULT_TARGETS }, targetWeightKg: data.weightKg });
+  const user = await User.create({ ...data, role: 'USER', status: 'active', dailyTargets: { ...DEFAULT_TARGETS }, targetWeightKg: data.weightKg });
+  recordActivity(user, 'Registration');
   res.status(201).json({ token: signToken(user), user });
 }
 
@@ -24,10 +26,12 @@ export async function login(req, res) {
   const user = await User.findOne({ email: req.body.email.toLowerCase() }).select('+password +tokenVersion');
   // Unknown email still pays for one bcrypt compare, so response time doesn't reveal which emails exist.
   const ok = await bcrypt.compare(req.body.password, user ? user.password : DUMMY_HASH);
-  if (!user || !ok) {
+  if (!user || !ok || user.role === 'ADMIN' || user.status !== 'active') {
     throw new HttpError(401, 'Invalid email or password.');
   }
   await freshenDemo(user);
+  await User.updateOne({ _id: user._id }, { $max: { lastLoginAt: new Date() } }, { timestamps: false });
+  recordActivity(user, 'Login');
   res.json({ token: signToken(user), user });
 }
 
@@ -58,7 +62,7 @@ export async function forgotPassword(req, res) {
   // alike) instead of claiming a link is on its way.
   if (!canMail && !env.isDev) throw new HttpError(503, 'Password reset by email isn’t set up on this server yet.');
   const user = await User.findOne({ email: req.body.email.toLowerCase() });
-  if (user) {
+  if (user && user.role !== 'ADMIN' && user.status === 'active') {
     const token = crypto.randomBytes(32).toString('hex');
     user.resetTokenHash = sha256(token);
     user.resetTokenExpires = new Date(Date.now() + RESET_TTL_MS);
@@ -81,9 +85,9 @@ export async function resetPassword(req, res) {
     resetTokenHash: sha256(req.body.token),
     resetTokenExpires: { $gt: new Date() },
   }).select('+tokenVersion');
-  if (!user) throw new HttpError(400, 'Invalid or expired reset link.');
+  if (!user || user.role === 'ADMIN' || user.status !== 'active') throw new HttpError(400, 'Invalid or expired reset link.');
   user.password = req.body.password;
-  user.tokenVersion = (user.tokenVersion ?? 0) + 1; // whoever had the old password is signed out
+  user.$inc('tokenVersion', 1); // whoever had the old password is signed out
   user.resetTokenHash = undefined;
   user.resetTokenExpires = undefined;
   await user.save();

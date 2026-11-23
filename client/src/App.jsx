@@ -10,6 +10,7 @@ import Register from './pages/Register.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 // Signed-in pages load on demand so the landing/auth bundle stays small (charts etc. live here).
+const AdminRoutes = lazy(() => import('./admin/AdminRoutes.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const LogLayout = lazy(() => import('./pages/LogLayout.jsx'));
 const Workouts = lazy(() => import('./pages/Workouts.jsx'));
@@ -45,6 +46,7 @@ function RedirectSplat({ to }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/admin/*" element={<Suspense fallback={<p role="status">Loading administration…</p>}><AdminRoutes /></Suspense>} />
       {/* Public shell: landing + guest-only auth pages */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Landing />} />

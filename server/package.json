@@ -8,6 +8,7 @@
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node --env-file=.env src/server.js",
     "seed": "node --env-file=.env src/seed/seed.js",
+    "admin:create": "node --env-file=.env src/admin/provision.js",
     "test": "node --test"
   },
   "dependencies": {

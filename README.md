@@ -282,3 +282,21 @@ Legacy redirects (query string preserved): `/workouts/*` → `/log/workouts/*`, 
 (cardio form, prefilled). The in-progress strength session lives in `localStorage['vitalsync_active_workout']`;
 a "Resume workout" banner shows on every other page until it is finished or discarded. Finish → summary
 (duration, volume, sets, PRs vs. previous sessions) → `POST /api/workouts`.
+
+## Administration
+
+Administration is served by the same application at `/admin/login` and uses the real API and MongoDB even when the member-facing client runs in mock mode. Provision a dedicated account from a trusted shell. Use an email reserved for administration and a unique password of at least 16 characters, with an uppercase letter, number, and special character. Provide `ADMIN_EMAIL` and `ADMIN_PASSWORD` through protected environment variables for this one command, then remove them from the shell environment.
+
+```sh
+npm --prefix server run admin:create
+```
+
+Run the regular API and client. Use the exact client origin in `CLIENT_URL`, including the local port. In production, use HTTPS and forward `/api/admin` to Express on the application's origin. A separate API subdomain also works when the client and API are same-site and `VITE_ADMIN_API_URL` points to that API's `/api/admin`. Account changes use MongoDB transactions and require a replica set or a sharded cluster. Analytics aggregation requires MongoDB 5.0 or later. Set the API's existing `GEMINI_API_KEY` and `GEMINI_MODEL` for Intelligence.
+
+Administrator sessions use a separate, short-lived HttpOnly cookie and are revocable on logout. Only the provisioning command creates administrator accounts. The member sign-in and password reset flows serve members. The administration UI can activate, deactivate, or suspend member accounts. Status changes revoke existing member sessions, and the audit entry commits in the same transaction.
+
+Analytics use UTC calendar dates. Activity collection starts when this version first connects to MongoDB. A successful member sign-in, registration, or tracked feature API response counts as activity. Events are deduplicated by member, feature, and UTC hour. Last recorded activity is sampled at most once per five minutes per API process. DAU, WAU, and MAU use rolling 1-, 7-, and 30-day windows. Day-seven retention uses fully observed signup cohorts and counts returns on the seventh UTC day after signup. Zero means the system observed no matching activity over a covered period. A dash means coverage is insufficient. The current day is partial. Historical registration figures reflect currently retained accounts. Member account deletion removes associated activity.
+
+The dashboard and CSV use the same bounded MongoDB aggregations. Administrative Intelligence uses Gemini to choose a read-only query from an allowlist. Query parameters are validated on the server, and reply statistics and chart values are assembled from the results. The model receives the administrator's question and recent conversation text, so avoid submitting private account details or credentials. Account records, tokens, and fitness payloads are excluded from the analytics tools. Session duration, geographic distribution, and historical infrastructure telemetry are currently unavailable.
+
+The admin integration test uses a uniquely named disposable database on a test MongoDB replica set. To run it, set `ADMIN_TEST_MONGO_URI` to that test server's connection string and run `npm --prefix server test`. The test uses a simulated Gemini response for tool selection and real MongoDB data for results.
