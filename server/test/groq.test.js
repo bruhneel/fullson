@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { completeCoach } from '../src/services/groq.js';
+import { completeGroq } from '../src/services/groq.js';
 import { env } from '../src/config/env.js';
 
 test('Groq failures are retryable and sanitized', async (t) => {
@@ -20,20 +20,20 @@ test('Groq failures are retryable and sanitized', async (t) => {
   });
 
   env.groqApiKey = 'replace_with_server_groq_key';
-  await assert.rejects(completeCoach(messages), { status: 503 });
+  await assert.rejects(completeGroq(messages), { status: 503 });
   assert.equal(attempts, 0);
 
   env.groqApiKey = 'fixture-key';
   for (const [provider, api] of [[429, 429], [401, 503], [503, 502]]) {
     outcome = new Response('private provider response', { status: provider });
-    await assert.rejects(completeCoach(messages), (error) => {
+    await assert.rejects(completeGroq(messages), (error) => {
       assert.equal(error.status, api);
       assert.doesNotMatch(error.message, /private provider response|fixture-key/);
       return true;
     });
   }
   outcome = new DOMException('request expired', 'TimeoutError');
-  await assert.rejects(completeCoach(messages), { status: 504 });
+  await assert.rejects(completeGroq(messages), { status: 504 });
   outcome = Response.json({ choices: [{ message: { content: 'Coach is available.' } }] });
-  assert.equal(await completeCoach(messages), 'Coach is available.');
+  assert.equal(await completeGroq(messages), 'Coach is available.');
 });

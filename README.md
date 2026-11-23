@@ -47,8 +47,7 @@ npm run build                       # production client build → client/dist/
 | `MONGO_URI` | MongoDB Atlas connection string — **required** |
 | `JWT_SECRET` · `JWT_EXPIRES_IN` | Token signing secret (64-char hex) and lifetime (`7d`) — **required** |
 | `CLIENT_URL` | The only CORS origin allowed (`http://localhost:5173`) |
-| `GROQ_API_KEY` · `GROQ_MODEL` | Server-only Groq settings for the member AI Coach. Default model `openai/gpt-oss-120b`. |
-| `GEMINI_API_KEY` · `GEMINI_MODEL` | Server-only settings for Admin Intelligence. |
+| `GROQ_API_KEY` · `GROQ_MODEL` | Server-only Groq settings for Coach and Admin Intelligence. Default model `openai/gpt-oss-120b`. |
 
 `server/src/config/env.js` exits at startup if a required var is missing.
 
@@ -176,7 +175,7 @@ All four log lists accept `?from=YYYY-MM-DD&to=YYYY-MM-DD` and return newest fir
 | PUT | `/api/users/me` | any editable subset of `{ name, email, age, gender, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }` (`dailyTargets` merges partially; unknown keys → 400) | updated `user` · 409 email taken |
 | PUT | `/api/users/me/password` | `{ currentPassword, newPassword }` | `{ ok: true }` · 400 if current is wrong |
 | GET | `/api/analytics/summary` | query params (see below) | `{ kpis, trend, weekly, workoutSplit, table, meta }` |
-| POST | `/api/ai/chat` | `{ message, history: [{ role: user\|assistant, content }], analytics? }` | `{ reply, insights, program?, plan?, chips? }` · 503 if Gemini is slow/unavailable · per-user limit 30 / 15 min |
+| POST | `/api/ai/chat` | `{ message, history: [{ role: user\|assistant, content }], analytics? }` | `{ reply, insights, program?, plan?, chips? }` · retryable provider errors · per-user limit 30 / 15 min |
 | GET | `/api/ai/insights` | — | `{ history: [], insights }` (insight cards computed from the DB) |
 
 `user` = `{ id, name, email, gender, age, heightCm, weightKg, goal, dailyTargets, targetWeightKg, unitPreference, favoriteActivityTypes }`
@@ -225,7 +224,7 @@ buckets and the table rows are materialised in JS. `weight` trend values are `nu
 
 **AI Coach** uses `POST /api/ai/chat` for authenticated member questions. Set `GROQ_API_KEY` and optional `GROQ_MODEL` in the server environment, then restart the API. The default model is `openai/gpt-oss-120b`. Use a model that supports JSON object mode. The member API sends at most ten recent messages and relevant aggregates for the authenticated user. It uses a structured request to identify topics and continue intake for target plans or workout programs. The browser can retry a failed request without adding another user message.
 
-- `aiContextService.js` calculates calendar-week comparisons, recent logs and relevant totals. Missing logs are represented explicitly and are separate from measured zeros. Data is scoped to the authenticated user. Admin Intelligence uses its own provider and authentication.
+- `aiContextService.js` calculates calendar-week comparisons, recent logs and relevant totals. Missing logs are represented explicitly and are separate from measured zeros. Data is scoped to the authenticated user. Admin Intelligence uses separate authentication and analytics access.
 - `planService.js` calculates personalized targets. The model explains the results and the existing card can apply the targets or create goals. Program generation uses exercise IDs checked against the server's library and the selected equipment.
 - Groq requests have a deadline and map rate-limit and provider failures to a retry prompt. The default model uses schema-constrained intent and program responses. Provider payloads and credentials are excluded from logs.
 - In mock mode (`VITE_USE_MOCK=true`) the client's keyword-routed mock coach still works unchanged.
@@ -263,12 +262,12 @@ Administration is served by the same application at `/admin/login` and uses the 
 npm --prefix server run admin:create
 ```
 
-Run the regular API and client. Use the exact client origin in `CLIENT_URL`, including the local port. In production, use HTTPS and forward `/api/admin` to Express on the application's origin. A separate API subdomain also works when the client and API are same-site and `VITE_ADMIN_API_URL` points to that API's `/api/admin`. Account changes use MongoDB transactions and require a replica set or a sharded cluster. Analytics aggregation requires MongoDB 5.0 or later. Set the API's existing `GEMINI_API_KEY` and `GEMINI_MODEL` for Intelligence.
+Run the regular API and client. Use the exact client origin in `CLIENT_URL`, including the local port. In production, use HTTPS and forward `/api/admin` to Express on the application's origin. A separate API subdomain also works when the client and API are same-site and `VITE_ADMIN_API_URL` points to that API's `/api/admin`. Account changes use MongoDB transactions and require a replica set or a sharded cluster. Analytics aggregation requires MongoDB 5.0 or later. Intelligence uses the API's server-only `GROQ_API_KEY` and `GROQ_MODEL`.
 
 Administrator sessions use a separate, short-lived HttpOnly cookie and are revocable on logout. Only the provisioning command creates administrator accounts. The member sign-in and password reset flows serve members. The administration UI can activate, deactivate, or suspend member accounts. Status changes revoke existing member sessions, and the audit entry commits in the same transaction.
 
 Analytics use UTC calendar dates. Activity collection starts when this version first connects to MongoDB. A successful member sign-in, registration, or tracked feature API response counts as activity. Events are deduplicated by member, feature, and UTC hour. Last recorded activity is sampled at most once per five minutes per API process. DAU, WAU, and MAU use rolling 1-, 7-, and 30-day windows. Day-seven retention uses fully observed signup cohorts and counts returns on the seventh UTC day after signup. Zero means the system observed no matching activity over a covered period. A dash means coverage is insufficient. The current day is partial. Historical registration figures reflect currently retained accounts. Member account deletion removes associated activity.
 
-The dashboard and CSV use the same bounded MongoDB aggregations. Administrative Intelligence uses Gemini to choose a read-only query from an allowlist. Query parameters are validated on the server, and reply statistics and chart values are assembled from the results. The model receives the administrator's question and recent conversation text, so avoid submitting private account details or credentials. Account records, tokens, and fitness payloads are excluded from the analytics tools. Session duration, geographic distribution, and historical infrastructure telemetry are currently unavailable.
+The dashboard and CSV use the same bounded MongoDB aggregations. Administrative Intelligence uses Groq to choose a read-only query from an allowlist. Query parameters are validated on the server, and reply statistics and chart values are assembled from the results. The model receives the administrator's question and recent conversation text, so avoid submitting private account details or credentials. Account records, tokens, and fitness payloads are excluded from the analytics tools. Session duration, geographic distribution, and historical infrastructure telemetry are currently unavailable.
 
-The admin integration test uses a uniquely named disposable database on a test MongoDB replica set. To run it, set `ADMIN_TEST_MONGO_URI` to that test server's connection string and run `npm --prefix server test`. The test uses a simulated Gemini response for tool selection and real MongoDB data for results.
+The admin integration test uses a uniquely named disposable database on a test MongoDB replica set. To run it, set `ADMIN_TEST_MONGO_URI` to that test server's connection string and run `npm --prefix server test`. The test uses a simulated Groq response for tool selection and real MongoDB data for results.

@@ -8,9 +8,9 @@ export const jsonObject = (properties) => ({
   type: 'object', properties, required: Object.keys(properties), additionalProperties: false,
 });
 
-export async function completeCoach(messages, { schema, maxTokens = 1200, signal } = {}) {
+export async function completeGroq(messages, { schema, maxTokens = 1200, signal, feature = 'Coach' } = {}) {
   if (!env.groqApiKey || env.groqApiKey === 'replace_with_server_groq_key') {
-    throw new HttpError(503, 'Coach is not configured. Ask your administrator to configure Groq, then retry.');
+    throw new HttpError(503, feature + ' is not configured. Ask your administrator to configure Groq, then retry.');
   }
 
   try {
@@ -35,24 +35,24 @@ export async function completeCoach(messages, { schema, maxTokens = 1200, signal
       const seconds = Number(response.headers.get('Retry-After'));
       const wait = Number.isInteger(seconds) && seconds > 0 && seconds <= 86400 ? seconds : null;
       const hint = wait ? ' Retry in ' + wait + ' seconds.' : ' Wait a moment, then retry.';
-      const error = new HttpError(429, 'Coach is at its request limit.' + hint);
+      const error = new HttpError(429, feature + ' is at its request limit.' + hint);
       if (wait) error.retryAfter = wait;
       throw error;
     }
     if ([401, 403, 404].includes(response.status)) {
-      throw new HttpError(503, 'The Coach provider rejected its configuration. Ask your administrator to check it, then retry.');
+      throw new HttpError(503, 'The ' + feature + ' provider rejected its configuration. Ask your administrator to check it, then retry.');
     }
-    if (!response.ok) throw new HttpError(502, 'The Coach provider is unavailable. Try again shortly.');
+    if (!response.ok) throw new HttpError(502, 'The ' + feature + ' provider is unavailable. Try again shortly.');
     const { choices } = await response.json();
     const content = choices?.[0]?.message?.content?.trim();
-    if (!content) throw new HttpError(502, 'Coach returned an empty response. Please retry.');
+    if (!content) throw new HttpError(502, feature + ' returned an empty response. Please retry.');
     return content;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     if (error.name === 'TimeoutError' || error.name === 'AbortError') {
-      throw new HttpError(504, 'Coach took too long to respond. Please retry.');
+      throw new HttpError(504, feature + ' took too long to respond. Please retry.');
     }
     // Provider bodies can contain prompts and credential information. Never log them.
-    throw new HttpError(502, 'Could not reach the Coach provider. Please retry.');
+    throw new HttpError(502, 'Could not reach the ' + feature + ' provider. Please retry.');
   }
 }

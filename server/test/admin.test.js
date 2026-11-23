@@ -15,8 +15,8 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
   process.env.MONGO_URI = mongoUri;
   process.env.CLIENT_URL = origin;
   process.env.JWT_SECRET = 'isolated-test-only-session-secret-long';
-  process.env.GEMINI_API_KEY = 'fixture-provider-key';
   process.env.GROQ_API_KEY = 'fixture-coach-key';
+  process.env.GROQ_MODEL = 'openai/gpt-oss-120b';
   process.env.TRUST_PROXY = '0';
   process.env.NODE_ENV = 'test';
   const { app } = await import('../src/app.js');
@@ -129,27 +129,21 @@ test('admin routes, account controls, audit, and Intelligence against MongoDB', 
   let receivedPlan = false;
   let sawMemberCoach = false;
   t.mock.method(globalThis, 'fetch', async (input, init) => {
-    const url = typeof input === 'string' ? input : input.url;
-    const request = JSON.parse(init?.body ?? await input.text());
-    if (url === 'https://api.groq.com/openai/v1/chat/completions') {
-      assert.doesNotMatch(JSON.stringify(request), /query_platform_analytics|earlier@example|ops@example/);
-      if (request.response_format) {
-        return Response.json({ choices: [{ message: { content: '{"kind":"chat","topics":[]}' } }] });
-      }
-      sawMemberCoach = true;
-      assert.match(JSON.stringify(request), /VitalSync Coach/);
-      return Response.json({ choices: [{ message: { content: 'I can help with your own activity.' } }] });
-    }
-    assert.match(url, /generativelanguage\.googleapis\.com/);
-    if (request.tools?.length) {
+    assert.equal(input, 'https://api.groq.com/openai/v1/chat/completions');
+    const request = JSON.parse(init.body);
+    assert.doesNotMatch(JSON.stringify(request), /earlier@example|ops@example|tokenVersion/);
+    const reply = (content) => Response.json({ choices: [{ message: { content } }] });
+    const schema = request.response_format?.json_schema?.name;
+    if (schema === 'admin_analytics_queries') {
       receivedPlan = true;
-      assert.deepEqual(request.tools.flatMap((tool) => tool.functionDeclarations.map((definition) => definition.name)), ['query_platform_analytics']);
-      assert.doesNotMatch(JSON.stringify(request), /earlier@example|ops@example|tokenVersion/);
-      return Response.json({ candidates: [{ content: { role: 'model', parts: [{
-        functionCall: { name: 'query_platform_analytics', args: { metric: 'registrations' } },
-      }] } }] });
+      assert.match(request.messages[0].content, /read-only analytics/);
+      return reply(JSON.stringify({ queries: [{ metric: 'registrations', from: null, to: null, compareFrom: null, compareTo: null }] }));
     }
-    assert.fail('Unexpected provider request');
+    assert.doesNotMatch(request.messages[0].content, /read-only analytics/);
+    if (schema === 'coach_request') return reply('{"kind":"chat","topics":[]}');
+    sawMemberCoach = true;
+    assert.match(request.messages[0].content, /VitalSync Coach/);
+    return reply('I can help with your own activity.');
   });
   const response = await call('/admin/assistant', { method: 'POST', cookie, body: { message: 'Show me registrations', history: [], range } });
   assert.equal(response.status, 200, await response.clone().text());

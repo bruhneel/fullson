@@ -30,6 +30,4 @@ export const env = {
   mailFrom: process.env.MAIL_FROM || '',
   groqApiKey: process.env.GROQ_API_KEY?.trim() || '',
   groqModel: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
-  geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
 };
