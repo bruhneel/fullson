@@ -29,7 +29,7 @@ const FAQ = [
   { q: 'Is VitalSync free?', a: 'Yes. Creating an account is free, and every tracker, the dashboard and the AI coach are included.' },
   { q: 'How does the AI coach work?', a: 'It reads the sleep, meals, water, workouts and goals you log, works out daily calorie, protein and water targets, and can apply them or add goals for you in one tap.' },
   { q: 'Can I plan my own workouts?', a: 'Yes. Build routines from the exercise library, run them live set by set, and log cardio sessions too.' },
-  { q: 'Is my data private?', a: 'Your logs are private to your account and passwords are stored hashed. When you chat with the AI coach, your targets and a summary of your recent logs are sent to Google Gemini to write its reply.' },
+  { q: 'Is my data private?', a: 'Your logs are private to your account and passwords are stored hashed. When you chat with the AI coach, your targets and a summary of your recent logs are sent to the Groq-hosted language model to write its reply.' },
 ];
 
 function CtaButtons({ className = '' }) {
