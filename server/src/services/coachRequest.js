@@ -22,6 +22,7 @@ const programDetails = z.object({
 
 export const requestSchema = z.object({
   kind: kinds,
+  offTopic: z.boolean().optional(),
   window: z.enum(windows).nullish(),
   workoutLookup: z.boolean().optional(),
   compareWaterWeeks: z.boolean().optional(),
@@ -35,6 +36,7 @@ export const requestFormat = {
   name: 'coach_request',
   body: jsonObject({
     kind: alternatives(kinds.options),
+    offTopic: { type: 'boolean' },
     window: alternatives(windows),
     workoutLookup: { type: 'boolean' },
     compareWaterWeeks: { type: 'boolean' },

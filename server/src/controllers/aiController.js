@@ -1,5 +1,5 @@
 import { buildContext, computeInsights } from '../services/aiContextService.js';
-import { chatReply, generateProgram, understandRequest } from '../services/aiService.js';
+import { OFF_TOPIC_REPLY, chatReply, generateProgram, understandRequest } from '../services/aiService.js';
 import { intake } from '../services/coachRequest.js';
 import { computePlan } from '../services/planService.js';
 
@@ -22,6 +22,7 @@ export async function chat(req, res) {
     .map((item) => ({ ...item, content: item.content.slice(0, 1400) }));
   const signal = AbortSignal.timeout(25000);
   const request = await understandRequest(message, recent, pending, { signal, hasAnalytics: Boolean(analytics) });
+  if (request.offTopic) return res.json({ reply: OFF_TOPIC_REPLY });
   const user = req.user;
   if (request.kind === 'plan' && user.age < 18) {
     return res.json({ reply: 'If you are under 18, a clinician or registered dietitian can help you choose energy and nutrition targets that support your growth and activity.' });

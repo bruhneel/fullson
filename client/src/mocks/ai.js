@@ -122,9 +122,16 @@ function pickProgram(m) {
   return PROGRAMS.upperLower;
 }
 
+// Mirrors the server Coach: product answers and a fixed refusal for unrelated questions.
+const PRODUCT = 'VitalSync is a personal fitness and wellness tracker. You log strength workouts set by set from a library of more than 370 exercises (with saved routines and a rest timer), other sessions such as running, cycling, swimming, yoga or HIIT, plus meals, water, sleep and body weight. The dashboard shows your day at a glance, Goals tracks progress toward targets, Analytics shows trends, Profile lets you edit targets, download your data or delete your account, and I can answer questions about your logs, calculate daily calorie and macro targets, and build training programs you can save as routines. Everything is logged manually; there are no wearable or device integrations.';
+const OFF_TOPIC = 'Sorry, I can only help with health, fitness, nutrition, sleep, hydration and your VitalSync data. Try asking about your workouts, meals, goals or how VitalSync works.';
+const HEALTH = /\b(hi|hello|hey|thanks)\b|\b(thank you|split|program|routine|plan|goal|progress|target|track|sleep|rest|tired|recover|water|hydrat|drink|workout|train|exercise|gym|lift|squat|bench|run|cardio|walk|swim|cycl|yoga|hiit|muscle|strength|stretch|calor|kcal|protein|carb|fat|diet|meal|eat|food|nutri|weight|body|bmi|health|fit|wellness|energy|stress|week|summary|overall|how am i|suggest|next|streak|log)/;
+
 function reply(user, message) {
   const s = stats(user);
   const m = message.toLowerCase();
+  if (/(what|tell me about|explain).*(vital ?sync|this app)|^(vital ?sync|what can you do)/.test(m)) return { text: PRODUCT };
+  if (!HEALTH.test(m)) return { text: OFF_TOPIC };
   const hasLogs = ['workouts', 'meals', 'water', 'sleep', 'weight'].some((key) => s.data[key].length);
   if (!hasLogs) return { text: 'You have no fitness logs yet. Log a workout, meal, water or sleep to get insights based on your data.' };
   const trendWord = (d) => (d > 0 ? `up from ${s.workoutsLastWeek}` : d < 0 ? `down from ${s.workoutsLastWeek}` : `level with last week`);
